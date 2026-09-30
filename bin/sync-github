@@ -1,0 +1,213 @@
+#!/usr/bin/env python3
+"""Sync the user's GitHub library into registry/github.json.
+
+Sources (via the authenticated `gh` CLI):
+  - starred repositories (most recent first)
+  - GitHub star lists ("Lists" on the Stars page) and their repos
+  - repositories owned by the user
+
+Each repo gets objective signals used when evaluating reuse: language,
+license, last push, archived, fork, stars, topics, plus derived flags
+(archived, stale, no-license). The file is generated: never edit it by hand.
+
+Usage: bin/sync-github [--quiet]
+"""
+
+import datetime as dt
+import json
+import os
+import subprocess
+import sys
+import tempfile
+import time
+from pathlib import Path
+
+STUDIO = Path(__file__).resolve().parent.parent
+OUT = STUDIO / "registry" / "github.json"
+LOCK = STUDIO / "registry" / ".github-sync.lock"
+STALE_DAYS = 540  # ~18 months without a push
+
+REPO_FIELDS = """
+  nameWithOwner description url isArchived isPrivate isFork stargazerCount pushedAt
+  primaryLanguage { name }
+  licenseInfo { spdxId }
+  repositoryTopics(first: 10) { nodes { topic { name } } }
+"""
+
+STARS_QUERY = """
+query($cursor: String) {
+  viewer {
+    login
+    starredRepositories(first: 100, after: $cursor, orderBy: {field: STARRED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      edges { starredAt node { %s } }
+    }
+  }
+}
+""" % REPO_FIELDS
+
+OWN_QUERY = """
+query($cursor: String) {
+  viewer {
+    repositories(first: 100, after: $cursor, ownerAffiliations: OWNER,
+                 orderBy: {field: PUSHED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes { %s }
+    }
+  }
+}
+""" % REPO_FIELDS
+
+LISTS_QUERY = """
+query($cursor: String) {
+  viewer {
+    lists(first: 50, after: $cursor) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        name description
+        items(first: 100) { totalCount nodes { ... on Repository { %s } } }
+      }
+    }
+  }
+}
+""" % REPO_FIELDS
+
+
+def log(msg, quiet):
+    if not quiet:
+        print(msg, file=sys.stderr)
+
+
+def gh_graphql(query, cursor=None):
+    cmd = ["gh", "api", "graphql", "-f", "query=" + query]
+    if cursor:
+        cmd += ["-f", "cursor=" + cursor]
+    res = subprocess.run(cmd, capture_output=True, text=True, timeout=60)
+    if res.returncode != 0:
+        raise RuntimeError(res.stderr.strip() or "gh api graphql failed")
+    data = json.loads(res.stdout)
+    if data.get("errors"):
+        raise RuntimeError(data["errors"][0].get("message", "GraphQL error"))
+    return data["data"]["viewer"]
+
+
+def paginate(query, key):
+    cursor, pages = None, []
+    while True:
+        viewer = gh_graphql(query, cursor)
+        conn = viewer[key]
+        pages.append((viewer, conn))
+        if not conn["pageInfo"]["hasNextPage"]:
+            return pages
+        cursor = conn["pageInfo"]["endCursor"]
+
+
+def repo_record(node):
+    pushed = node.get("pushedAt")
+    flags = []
+    if node.get("isArchived"):
+        flags.append("archived")
+    if pushed:
+        age = dt.datetime.now(dt.timezone.utc) - dt.datetime.fromisoformat(pushed.replace("Z", "+00:00"))
+        if age.days > STALE_DAYS:
+            flags.append("stale")
+    spdx = (node.get("licenseInfo") or {}).get("spdxId")
+    if not spdx:
+        flags.append("no-license")  # all rights reserved: don't copy code
+    elif spdx == "NOASSERTION":
+        flags.append("license-unclear")  # a license file GitHub can't identify
+    return {
+        "description": node.get("description") or "",
+        "url": node["url"],
+        "language": (node.get("primaryLanguage") or {}).get("name"),
+        "license": (node.get("licenseInfo") or {}).get("spdxId"),
+        "pushed_at": pushed,
+        "stars": node.get("stargazerCount", 0),
+        "topics": [t["topic"]["name"] for t in node["repositoryTopics"]["nodes"]],
+        "private": node.get("isPrivate", False),
+        "fork": node.get("isFork", False),
+        "flags": flags,
+        "starred": False,
+        "starred_at": None,
+        "own": False,
+        "lists": [],
+    }
+
+
+def acquire_lock():
+    try:
+        fd = os.open(LOCK, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+        return True
+    except FileExistsError:
+        # A crashed run leaves the lock behind; ignore locks older than 10 minutes.
+        if time.time() - LOCK.stat().st_mtime > 600:
+            LOCK.unlink()
+            return acquire_lock()
+        return False
+
+
+def main():
+    quiet = "--quiet" in sys.argv
+    if not acquire_lock():
+        log("sync-github: another sync is running", quiet)
+        return 0
+    try:
+        repos, login = {}, None
+
+        for viewer, conn in paginate(STARS_QUERY, "starredRepositories"):
+            login = viewer["login"]
+            for edge in conn["edges"]:
+                node = edge["node"]
+                rec = repos.setdefault(node["nameWithOwner"], repo_record(node))
+                rec["starred"], rec["starred_at"] = True, edge["starredAt"]
+
+        for _, conn in paginate(OWN_QUERY, "repositories"):
+            for node in conn["nodes"]:
+                repos.setdefault(node["nameWithOwner"], repo_record(node))["own"] = True
+
+        lists = []
+        for _, conn in paginate(LISTS_QUERY, "lists"):
+            for lst in conn["nodes"]:
+                names = []
+                for node in lst["items"]["nodes"]:
+                    if not node:  # non-repository items
+                        continue
+                    rec = repos.setdefault(node["nameWithOwner"], repo_record(node))
+                    rec["lists"].append(lst["name"])
+                    names.append(node["nameWithOwner"])
+                if lst["items"]["totalCount"] > len(lst["items"]["nodes"]):
+                    log("sync-github: list %r has more than 100 items; only the first 100 are synced" % lst["name"], quiet)
+                lists.append({"name": lst["name"], "description": lst.get("description") or "", "repos": names})
+
+        out = {
+            "generated_at": dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds"),
+            "login": login,
+            "counts": {
+                "starred": sum(r["starred"] for r in repos.values()),
+                "own": sum(r["own"] for r in repos.values()),
+                "lists": len(lists),
+            },
+            "lists": lists,
+            "repos": dict(sorted(repos.items())),
+        }
+
+        OUT.parent.mkdir(parents=True, exist_ok=True)
+        fd, tmp = tempfile.mkstemp(dir=OUT.parent, prefix=".github-", suffix=".json")
+        with os.fdopen(fd, "w") as f:
+            json.dump(out, f, indent=2, ensure_ascii=False)
+            f.write("\n")
+        os.replace(tmp, OUT)
+        log("sync-github: %(starred)d starred, %(own)d own, %(lists)d lists → registry/github.json" % out["counts"], quiet)
+        return 0
+    except Exception as exc:  # keep failures readable; the index reports stale data
+        log("sync-github: failed: %s" % exc, quiet)
+        return 1
+    finally:
+        if LOCK.exists():
+            LOCK.unlink()
+
+
+if __name__ == "__main__":
+    sys.exit(main())

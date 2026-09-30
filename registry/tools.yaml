@@ -1,0 +1,128 @@
+# External tools and how Claude can drive them.
+#
+# `detect` is checked live by bin/build-index at every session start:
+#   app: [paths]      installed if any path exists
+#   cli: name         installed if found on PATH (or in ~/.local/bin, /opt/homebrew/bin)
+#   builtin: true     provided by the Claude environment itself
+# `drive` says how Claude acts on the tool: cli | mcp | computer-use | none
+# `mcp` is the server prefix of its tools (mcp__<prefix>__*) when drive = mcp.
+
+tools:
+  # --- CAD / 3D -------------------------------------------------------------
+  - id: fusion
+    name: Autodesk Fusion
+    domain: cad
+    detect: {app: ["/Applications/Autodesk Fusion.app", "~/Applications/Autodesk Fusion.app"]}
+    drive: none
+    notes: >
+      GUI app with a Python API (scripts and add-ins). No active Claude bridge:
+      a "Autodesk Fusion" MCP server was configured in Claude desktop around
+      2026-08-28 (empty log) but no Fusion extension is installed now. Ask the
+      user what it was before proposing options (MCP server, local add-in
+      exposing the API, or computer-use for one-off actions).
+
+  - id: blender
+    name: Blender
+    domain: 3d-web
+    detect: {app: ["/Applications/Blender.app", "~/Applications/Blender.app"]}
+    drive: mcp
+    mcp: Blender
+    notes: >
+      The Blender MCP connector is available in the Claude desktop app
+      (extension blender-mcp, tools mcp__Blender__*). It only works while
+      Blender runs with the add-on enabled, and Blender itself was not found
+      on this Mac on 2026-09-30.
+
+  # --- Electronics / embedded ----------------------------------------------
+  - id: kicad
+    name: KiCad
+    domain: electronics
+    detect: {app: ["/Applications/KiCad/KiCad.app"], cli: kicad-cli}
+    drive: cli
+    notes: kicad-cli can export netlists, BOM, Gerbers and run ERC/DRC headlessly.
+
+  - id: arm-none-eabi-gcc
+    name: GNU Arm Embedded toolchain
+    domain: embedded
+    detect: {cli: arm-none-eabi-gcc}
+    drive: cli
+    notes: Compile STM32 firmware; use arm-none-eabi-size for flash/RAM usage.
+
+  - id: arduino-cli
+    name: arduino-cli
+    domain: embedded
+    detect: {cli: arduino-cli}
+    drive: cli
+    notes: Compile and upload sketches (arduino-cli compile / upload), manage cores and libraries.
+
+  - id: stm32cubeide
+    name: STM32CubeIDE
+    domain: embedded
+    detect: {app: ["/Applications/STM32CubeIDE.app"]}
+    drive: none
+
+  - id: openocd
+    name: OpenOCD
+    domain: embedded
+    detect: {cli: openocd}
+    drive: cli
+    notes: Flash and debug over ST-Link/J-Link.
+
+  - id: st-flash
+    name: stlink tools
+    domain: embedded
+    detect: {cli: st-flash}
+    drive: cli
+
+  # --- Mobile ------------------------------------------------------------------
+  - id: android-studio
+    name: Android Studio
+    domain: mobile
+    detect: {app: ["/Applications/Android Studio.app"]}
+    drive: none
+    notes: Gradle builds can run from the CLI via the project's ./gradlew.
+
+  # --- Design / browser --------------------------------------------------------
+  - id: figma
+    name: Figma
+    domain: web-design
+    detect: {app: ["/Applications/Figma.app"]}
+    drive: mcp
+    mcp: "plugin:design:figma"
+    notes: >
+      The Figma MCP from the design plugin needs authorization
+      (run /mcp in an interactive `claude` terminal). Unavailable until then.
+
+  - id: browser-pane
+    name: Claude desktop Browser pane
+    domain: qa
+    detect: {builtin: true}
+    drive: mcp
+    mcp: Claude_Browser
+    notes: >
+      Desktop app only. preview_start (dev servers via .claude/launch.json),
+      resize_window presets mobile/tablet/desktop, screenshots, console and
+      network reads.
+
+  - id: chrome
+    name: Google Chrome (Claude in Chrome)
+    domain: qa
+    detect: {app: ["/Applications/Google Chrome.app"]}
+    drive: mcp
+    mcp: claude-in-chrome
+    notes: The user's real Chrome with their sessions. Use only when asked.
+
+  # --- General -------------------------------------------------------------------
+  - id: gh
+    name: GitHub CLI
+    domain: library
+    detect: {cli: gh}
+    drive: cli
+
+  - id: code-review-graph
+    name: code-review-graph
+    domain: codebase
+    detect: {cli: code-review-graph}
+    drive: mcp
+    mcp: code-review-graph
+    notes: MCP server installed per project; used by the `map` skill.

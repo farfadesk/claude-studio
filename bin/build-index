@@ -1,0 +1,254 @@
+#!/usr/bin/env python3
+"""Build the studio capability index and print it for a SessionStart hook.
+
+Merges the declarative registry (registry/domains.yaml, tools.yaml,
+references.yaml) with what actually exists right now:
+  - skills and agents installed in ~/.claude and in the current project
+  - tools detected on this machine
+  - the synced GitHub library (registry/github.json)
+
+Output: a SessionStart hook JSON payload whose additionalContext is the
+index. With --plain, prints the index as text (for humans and debugging).
+
+Must never break session start: every failure degrades to a short note.
+It also refreshes registry/github.json in the background when it is older
+than SYNC_MAX_AGE_DAYS.
+"""
+
+import datetime as dt
+import json
+import os
+import re
+import shutil
+import subprocess
+import sys
+from pathlib import Path
+
+STUDIO = Path(__file__).resolve().parent.parent
+REGISTRY = STUDIO / "registry"
+CLAUDE_DIR = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+SYNC_MAX_AGE_DAYS = 7
+EXTRA_PATHS = [Path.home() / ".local/bin", Path("/opt/homebrew/bin"), Path("/usr/local/bin")]
+
+try:
+    import yaml
+except ImportError:  # the index still lists skills; registry needs PyYAML
+    yaml = None
+
+
+def load_yaml(path):
+    if yaml is None or not path.exists():
+        return {}
+    with open(path) as f:
+        return yaml.safe_load(f) or {}
+
+
+def frontmatter(path):
+    """Return the YAML frontmatter of a SKILL.md / agent file as a dict."""
+    try:
+        text = path.read_text(errors="replace")
+    except OSError:
+        return {}
+    m = re.match(r"^---\s*\n(.*?)\n---\s*\n", text, re.S)
+    if not m:
+        return {}
+    if yaml is not None:
+        try:
+            return yaml.safe_load(m.group(1)) or {}
+        except yaml.YAMLError:
+            return {}
+    name = re.search(r"^name:\s*(.+)$", m.group(1), re.M)
+    return {"name": name.group(1).strip()} if name else {}
+
+
+def scan_skills(root):
+    """{name: frontmatter} for every <root>/<name>/SKILL.md (symlinks followed)."""
+    found = {}
+    if not root.is_dir():
+        return found
+    for skill_md in sorted(root.glob("*/SKILL.md")):
+        fm = frontmatter(skill_md)
+        found[fm.get("name") or skill_md.parent.name] = fm
+    return found
+
+
+def scan_agents(root):
+    if not root.is_dir():
+        return []
+    return sorted((frontmatter(p).get("name") or p.stem) for p in root.glob("*.md"))
+
+
+def which(cmd):
+    if shutil.which(cmd):
+        return True
+    return any((p / cmd).exists() for p in EXTRA_PATHS)
+
+
+def tool_status(tool):
+    detect = tool.get("detect") or {}
+    if detect.get("builtin"):
+        return "builtin"
+    if any(Path(p).expanduser().exists() for p in detect.get("app", [])):
+        return "installed"
+    if detect.get("cli") and which(detect["cli"]):
+        return "installed"
+    return "missing"
+
+
+def tool_label(tool):
+    status = tool["status"]
+    if status == "missing":
+        return "%s ✗" % tool["name"]
+    if tool.get("drive") in (None, "none"):
+        return "%s ✓ (no Claude bridge)" % tool["name"]
+    return "%s ✓" % tool["name"]
+
+
+def github_summary():
+    path = REGISTRY / "github.json"
+    lines, stale = [], True
+    if not path.exists():
+        return ["Not synced yet (sync running in background; details: studio-library)."], True
+    try:
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return ["registry/github.json is unreadable; run bin/sync-github."], True
+    generated = dt.datetime.fromisoformat(data["generated_at"])
+    age = dt.datetime.now(dt.timezone.utc) - generated
+    stale = age.days >= SYNC_MAX_AGE_DAYS
+    c = data.get("counts", {})
+    lines.append("Synced %s · %d starred · %d own · %d lists%s" % (
+        generated.date(), c.get("starred", 0), c.get("own", 0), c.get("lists", 0),
+        " (refreshing in background)" if stale else ""))
+    repos = data.get("repos", {})
+    if data.get("lists"):
+        lines.append("Lists: " + ", ".join("%s (%d)" % (l["name"], len(l["repos"])) for l in data["lists"]))
+    else:
+        lines.append("Lists: none yet. Suggest star lists named after domains (see registry/domains.yaml).")
+    own = [n for n, r in repos.items() if r.get("own")]
+    own.sort(key=lambda n: repos[n].get("pushed_at") or "", reverse=True)
+    if own:
+        lines.append("Own repos: " + ", ".join(
+            "%s (%s)" % (n.split("/")[1], repos[n].get("language") or "?") for n in own[:12])
+            + (" …" if len(own) > 12 else ""))
+    starred = [n for n, r in repos.items() if r.get("starred")]
+    starred.sort(key=lambda n: repos[n].get("starred_at") or "", reverse=True)
+    if starred:
+        lines.append("Recent stars: " + ", ".join(starred[:8]) + (" …" if len(starred) > 8 else ""))
+    return lines, stale
+
+
+def refresh_github_in_background():
+    script = STUDIO / "bin" / "sync-github"
+    if not which("gh") or not script.exists():
+        return
+    subprocess.Popen(
+        [sys.executable, str(script), "--quiet"],
+        stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+        start_new_session=True,
+    )
+
+
+def build(cwd):
+    out = []
+    now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
+    out.append("# Studio index (generated %s by ~/claude-studio/bin/build-index)" % now)
+    out.append("Match the task to a domain, then load only what helps. Library, tools, references "
+               "and the gap procedure: skill `studio-library`. Registry: ~/claude-studio/registry/.")
+    if yaml is None:
+        out.append("Warning: PyYAML is missing for %s, so the registry was skipped (pip3 install --user pyyaml)."
+                   % sys.executable)
+
+    user_skills = scan_skills(CLAUDE_DIR / "skills")
+    project_root = Path(cwd) if cwd else None
+    project_skills = scan_skills(project_root / ".claude" / "skills") if project_root else {}
+    local_skills = dict(user_skills, **project_skills)
+
+    tools = {t["id"]: t for t in (load_yaml(REGISTRY / "tools.yaml").get("tools") or [])}
+    for t in tools.values():
+        t["status"] = tool_status(t)
+
+    domains = load_yaml(REGISTRY / "domains.yaml").get("domains") or []
+    # Skills may map themselves: metadata.domains in SKILL.md frontmatter.
+    for name, fm in local_skills.items():
+        for dom_id in ((fm.get("metadata") or {}).get("domains") or []):
+            for d in domains:
+                if d["id"] == dom_id and name not in (d.get("skills") or []):
+                    d.setdefault("skills", []).append(name)
+
+    if domains:
+        out.append("")
+        out.append("## Domains")
+        for d in domains:
+            parts = []
+            skills = d.get("skills") or []
+            if skills:
+                parts.append("skills " + ", ".join(skills))
+            dom_tools = [tools[t] for t in (d.get("tools") or []) if t in tools]
+            if dom_tools:
+                parts.append("tools " + ", ".join(tool_label(t) for t in dom_tools))
+            if not skills:
+                parts.append("GAP: no skill")
+            if d.get("planned"):
+                parts.append("planned: " + d["planned"])
+            out.append("- %s (%s): %s" % (d["id"], d.get("label", ""), " · ".join(parts)))
+
+        mapped = {s for d in domains for s in (d.get("skills") or [])}
+        unmapped = sorted(set(local_skills) - mapped)
+        if unmapped:
+            out.append("Unmapped skills: %s. Propose a domain for them in registry/domains.yaml."
+                       % ", ".join(unmapped))
+
+    agents = scan_agents(CLAUDE_DIR / "agents")
+    if agents:
+        out.append("")
+        out.append("## Agents")
+        out.append(", ".join(agents))
+
+    if project_root and (project_skills or scan_agents(project_root / ".claude" / "agents")):
+        out.append("")
+        out.append("## This project (%s)" % project_root)
+        if project_skills:
+            out.append("Project skills: " + ", ".join(sorted(project_skills)))
+        project_agents = scan_agents(project_root / ".claude" / "agents")
+        if project_agents:
+            out.append("Project agents: " + ", ".join(project_agents))
+
+    gh_lines, stale = github_summary()
+    out.append("")
+    out.append("## GitHub library")
+    out.extend(gh_lines)
+    if stale:
+        refresh_github_in_background()
+
+    refs = load_yaml(REGISTRY / "references.yaml").get("references") or []
+    if refs:
+        out.append("")
+        out.append("## Visual references (%d, registry/references.yaml; use via studio-design)" % len(refs))
+        out.append(" · ".join("%s (%s)" % (r["name"], r.get("reference_for", "")) for r in refs))
+
+    return "\n".join(out)
+
+
+def main():
+    plain = "--plain" in sys.argv
+    cwd = os.getcwd()
+    if not plain and not sys.stdin.isatty():
+        try:
+            payload = json.loads(sys.stdin.read() or "{}")
+            cwd = payload.get("cwd") or cwd
+        except ValueError:
+            pass
+    try:
+        text = build(cwd)
+    except Exception as exc:  # never block a session start
+        text = "# Studio index unavailable: %s: %s (run ~/claude-studio/bin/build-index --plain)" % (
+            type(exc).__name__, exc)
+    if plain:
+        print(text)
+    else:
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": text}}))
+
+
+if __name__ == "__main__":
+    main()

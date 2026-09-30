@@ -1,0 +1,208 @@
+# Visual references: principles to extract, never templates to copy.
+#
+# Each entry says what the site is a reference *for*, what was actually
+# observed (measured from the live DOM/computed styles on the date given, plus
+# screenshots where noted), which principles transfer, and what to avoid.
+# Different references carry different qualities: pick the 1–3 that match
+# the project's needs instead of blending all of them.
+#
+# Adding one: analyze it the same way (studio-design, "Analyzing a reference"),
+# then propose the entry to the user. Curated file: don't edit without approval.
+
+analyzed: 2026-09-30
+method: live DOM and computed-style probe at 1440×900 (fonts, sizes, palette, canvas/WebGL, libraries, heading structure) + page text; screenshots for Søstrene Grene and Apple
+
+references:
+  - id: sostrene-grene
+    name: Søstrene Grene
+    url: https://sostrenegrene.com/fr
+    reference_for: warm retail brand voice
+    observed: >
+      Cream background, editorial interior photography, handwritten script
+      accents laid over photos, hand-drawn line illustrations for category
+      icons and ornaments, seasonal collections told as small stories. Even
+      the cookie banner speaks in the brand voice (illustrated, handwritten
+      title) and offers a clear "strictly necessary only" choice.
+    principles:
+      - Carry brand warmth through one hand-made layer (illustration, script accents) used consistently, not scattered decoration.
+      - Present the catalog as inspiration and stories (collections, seasons, uses) before product grids.
+      - Utility UI (consent, newsletter, empty states) is part of the brand voice.
+      - Custom-drawn icons instead of a generic icon set give instant recognition.
+    avoid:
+      - Stacking overlays (cookie banner, then a newsletter modal) on arrival. It hurts the first impression.
+      - Copying their illustration style or script lettering, which is their signature.
+
+  - id: apple
+    name: Apple (France)
+    url: https://www.apple.com/fr/
+    reference_for: product-first storytelling
+    observed: >
+      Full-bleed tiles, one product per tile, alternating dark and light
+      surfaces. Short product name + one-line promise + two actions over
+      an exceptional product render. Strict typographic system (one family),
+      large whitespace, lazy-loaded media.
+    principles:
+      - When the product image is extraordinary, let it be the layout and keep copy to name + one specific promise.
+      - One rigorous type system and spacing rhythm across every tile creates a sense of quality more than any effect does.
+      - Alternate surfaces (light/dark) to pace a long page instead of adding decoration.
+      - Localize fully: French copy, pricing and legal lines, not a translated US page.
+    avoid:
+      - Borrowing the centered name + tagline + two buttons pattern without Apple-grade product imagery. Without it, this is exactly the generic AI hero.
+      - SF Pro look-alikes as a shortcut to "premium".
+
+  - id: ponpon-mania
+    name: Ponpon Mania
+    url: https://ponpon-mania.com/fr
+    reference_for: interactive narrative
+    observed: >
+      Interactive comic ("BD interactive") by Justine Soulié and Patrick Heng.
+      The whole experience runs in a single full-viewport canvas (Nuxt); DOM
+      chrome is reduced to "chapitres", "à propos", an EN|FR switch and a
+      cookie banner where "refuser" is as easy as "accepter". No page scroll.
+    principles:
+      - Navigation can follow the story structure (chapters) instead of site sections.
+      - Keep interface chrome minimal and quiet when the content is the experience.
+      - Bilingual switch and a symmetric consent choice are cheap signals of care.
+    avoid:
+      - Canvas-only content without a text or DOM alternative. It's invisible to search and screen readers. Provide a readable fallback.
+
+  - id: sun-metalon
+    name: Sun Metalon
+    url: https://sunmetalon.com
+    reference_for: industrial product clarity
+    observed: >
+      B2B metal-waste regeneration. Warm near-black background
+      (rgb 27,23,15) with white and a rust/furnace orange accent; custom
+      display face (Rector, light 300 at 80px) over a custom text face.
+      Headline "Scrap In. Supply Out."; the page walks through the physical
+      process (scrap types → Venus L‑6 unit → furnace-ready briquettes),
+      then applications, specs, news. Long single page (~10k px, 8 sections).
+    principles:
+      - Derive the palette from the material and process (metal, heat, rust) rather than from "tech" defaults.
+      - A four-word headline that states the transformation beats a vague value proposition.
+      - Explain a physical product as a process sequence: input → machine → output → applications.
+      - A light-weight display face can feel industrial and precise; weight is not the only way to be strong.
+    avoid:
+      - Pure dark themes without a reason. Here the dark comes from the furnace/metal world, which is what justifies it.
+
+  - id: ribbit
+    name: Ribbit
+    url: https://ribbit.dk
+    reference_for: typographic identity + playful voice
+    observed: >
+      Copenhagen motion agency. Off-white (rgb 250,250,250) and charcoal,
+      accents in brown and lilac. Display face FKT Echo set at 240px for the
+      H1, FK Grotesk Neue for text. GSAP, hundreds of images (frame sequences).
+      Playful copy ("Curious Fullservice Motion Agency", "RIBBIT WHO?") and a
+      transparent process section (script & references, technical, deadline,
+      voiceover & music, book a date).
+    principles:
+      - A single oversized display face can be the whole identity, with no illustration needed.
+      - If motion is what you sell, the site itself is the demo. Otherwise motion must earn its place.
+      - Make the process visible and concrete. It reassures clients more than testimonials do.
+      - A playful tone works when it stays specific (what they do, for whom, how).
+    avoid:
+      - Heavy image sequences on mobile without a budget. Check weight and fallbacks.
+
+  - id: symphony-of-vines
+    name: Symphony of Vines (Unseen Studio)
+    url: https://symphonyofvines.unseen.co
+    reference_for: immersive WebGL storytelling
+    observed: >
+      Fictional Château Oublié wine experience. Paper-cream background
+      (rgb 244,240,236) and deep ink; serif display (Bellefair, FreightText)
+      paired with Neue Montreal. A gate ("Enter experience", consent) before
+      a single-canvas WebGL journey; about/contact kept outside the experience.
+    principles:
+      - A deliberate entry gate sets expectations (sound, immersion) and gives a moment to load assets.
+      - Elegant serif + neutral grotesk and a paper/ink palette convey craft and heritage.
+      - Separate the immersive layer from practical information (about, contact) so both stay usable.
+    avoid:
+      - Immersive gates on sites whose visitors come for a quick task (shop, booking, docs).
+
+  - id: 1x
+    name: 1X
+    url: https://www.1x.tech
+    reference_for: calm confidence for advanced tech
+    observed: >
+      Humanoid home robot NEO. White and light grey surfaces, ABC Diatype at a
+      modest 44px/500 for the H1, video of the product in real homes. Short
+      nav (NEO, AI, Factory, Stories, Careers, About, Order) and a direct
+      commercial path ("$200 Deposit", "Order"). Next.js.
+    principles:
+      - Restraint signals confidence: modest type sizes, few words, real footage doing the persuading.
+      - Show the product in its actual context of use (a home), not in abstract space.
+      - Keep the transaction one step away even on a storytelling site.
+    avoid:
+      - Mistaking minimalism for emptiness. It only works with strong, real media.
+
+  - id: bruno-simon
+    name: Bruno Simon
+    url: https://bruno-simon.com
+    reference_for: playful 3D as navigation
+    observed: >
+      The portfolio is a drivable 3D world rendered with WebGPU (canvas at
+      2× DPR), Nunito UI. DOM controls are minimal ("Interact", "Unstuck").
+      There is no scrollable document.
+    principles:
+      - Game mechanics can be navigation when the audience expects play (portfolio, games, creative tech).
+      - Always ship an escape hatch ("Unstuck"), because experimental navigation fails in unexpected ways.
+      - Use modern rendering (WebGPU with WebGL fallback) with a clear performance budget.
+    avoid:
+      - Using a 3D world where users need to find information quickly. Offer a plain-HTML path to the same content.
+
+  - id: lando-norris
+    name: Lando Norris
+    url: https://landonorris.com
+    reference_for: personality-driven editorial motion
+    observed: >
+      F1 driver site on Webflow + Lenis smooth scroll, ~21 canvases (3D
+      helmets and effects), Mona Sans Variable + a handwritten face (Brier).
+      Dark olive (rgb 40,44,32) and off-white, very long page (~13.5k px).
+      Live data ("Next race: Singapore GP"), a personal message, a photo
+      journal captioned "Place, Year", helmets, hall of fame. Split-text
+      animations duplicate every heading in the DOM.
+    principles:
+      - Personal voice (a message, handwriting, captions) makes a big-brand site feel human.
+      - Live, specific data (next race) gives a reason to come back.
+      - A variable font lets one family carry many expressive weights and widths.
+      - Caption photos with place and date. It turns a gallery into a story.
+    avoid:
+      - Duplicated heading text for animation. Screen readers read it twice; mark duplicates aria-hidden or animate a single element.
+      - Smooth-scroll hijacking without respecting prefers-reduced-motion.
+
+  - id: microsoft-ai
+    name: Microsoft AI
+    url: https://microsoft.ai
+    reference_for: humanizing a tech brand
+    observed: >
+      Warm paper palette (rgb 254,249,237 and peach tones) instead of AI
+      blue/purple. Serif display Bradford LL at 125px/450 for "Humanist
+      Superintelligence", Segoe UI for text, Red Hat Mono for metadata (read
+      times, labels). Editorial structure: announcements with read times,
+      model cards, featured stories. Skip link present.
+    principles:
+      - Counter the category cliché on purpose: warm paper + serif makes AI feel humane.
+      - A mono face reserved for metadata (dates, durations, labels) adds precision without noise.
+      - An editorial/news structure fits organizations that ship often.
+    avoid:
+      - Heading text duplicated for animation (same issue as Lando Norris).
+
+  - id: terminal-industries
+    name: Terminal Industries
+    url: https://terminal-industries.com
+    reference_for: B2B clarity with one signal color
+    observed: >
+      Yard-logistics platform. Suisse Intl + Geist Mono; deep teal
+      (rgb 5,36,36) with an acid-lime signal color (rgb 171,255,2) on white
+      and light grey. Entry paths segmented by customer situation and
+      numbered 01/02/03 ("Fix one problem", "A few yards", "A network"), an
+      interactive "What's your yard costing you?" calculator, videos of the
+      product in use.
+    principles:
+      - Segment the path by the visitor's situation instead of listing features.
+      - An interactive calculator makes value concrete and doubles as lead qualification.
+      - One loud signal color on a deep neutral is enough for a strong identity.
+      - Numbering (01/02/03) and a mono face give B2B pages a precise, engineered rhythm.
+    avoid:
+      - Neon-on-dark as a default "tech" look. Here the lime is used sparingly as a signal.

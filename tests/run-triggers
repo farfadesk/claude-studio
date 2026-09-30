@@ -1,0 +1,138 @@
+#!/usr/bin/env python3
+"""Check which studio skills trigger on realistic prompts, in the real setup.
+
+Each case runs `claude -p` in a fresh empty directory with the user's actual
+~/.claude (CLAUDE.md, skills, SessionStart hook). The first few tool calls are
+recorded; a skill counts as triggered when Claude calls the Skill tool for it
+or reads its SKILL.md. Runs are read-only: file-writing tools are disabled
+and each session stops after a few tool calls.
+
+Usage:
+  tests/run-triggers                 run every case once
+  tests/run-triggers --runs 3        run each case 3 times (trigger rate)
+  tests/run-triggers --only a,b      run only these case ids
+  tests/run-triggers --model sonnet  use another model (default: the user's)
+"""
+
+import argparse
+import datetime as dt
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import time
+from concurrent.futures import ThreadPoolExecutor
+from pathlib import Path
+
+HERE = Path(__file__).resolve().parent
+MAX_TOOL_CALLS = 4
+TIMEOUT_S = 180
+PREFIX = "studio-"
+
+
+def run_case(case, model):
+    workdir = tempfile.mkdtemp(prefix="studio-trigger-")
+    cmd = ["claude", "-p", case["prompt"], "--output-format", "stream-json", "--verbose",
+           "--max-turns", "3", "--disallowedTools", "Edit", "Write", "NotebookEdit"]
+    if model:
+        cmd += ["--model", model]
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+    tools, skills, available, hook_ok, error = [], [], None, False, None
+    started = time.time()
+    proc = subprocess.Popen(cmd, cwd=workdir, env=env, stdout=subprocess.PIPE,
+                            stderr=subprocess.PIPE, text=True)
+    try:
+        for line in proc.stdout:
+            if time.time() - started > TIMEOUT_S:
+                error = "timeout"
+                break
+            try:
+                ev = json.loads(line)
+            except ValueError:
+                continue
+            if ev.get("type") == "system" and ev.get("subtype") == "init":
+                available = sorted(s for s in (ev.get("skills") or []) if isinstance(s, str))
+            if ev.get("type") == "system" and "hook" in str(ev.get("subtype", "")):
+                hook_ok = hook_ok or "Studio index" in json.dumps(ev)
+            if ev.get("type") == "assistant":
+                for block in ev["message"].get("content", []):
+                    if block.get("type") != "tool_use":
+                        continue
+                    name, inp = block.get("name"), block.get("input") or {}
+                    tools.append(name)
+                    if name == "Skill":
+                        skills.append(str(inp.get("skill", "")))
+                    elif name == "Read" and str(inp.get("file_path", "")).endswith("SKILL.md"):
+                        skills.append(Path(inp["file_path"]).parent.name)
+            if ev.get("type") == "result" and ev.get("is_error"):
+                # e.g. expired login or API error: the model never ran, so nothing was tested
+                error = str(ev.get("result") or ev.get("subtype") or "error")[:200]
+            if ev.get("type") == "result" or len(tools) >= MAX_TOOL_CALLS:
+                break
+    finally:
+        if proc.poll() is None:
+            proc.kill()
+        proc.wait()
+        shutil.rmtree(workdir, ignore_errors=True)
+    if not tools and error is None and proc.returncode not in (0, None, -9):
+        error = (proc.stderr.read() or "")[-300:] if proc.stderr else "exit %s" % proc.returncode
+
+    studio = [s for s in skills if s.split(":")[-1].startswith(PREFIX)]
+    expect = case["expect"]
+    passed = (any(e in [s.split(":")[-1] for s in studio] for e in expect) if expect else not studio)
+    passed = passed and error is None  # a run that errored proves nothing either way
+    return {"id": case["id"], "expect": expect, "skills": skills, "tools": tools,
+            "passed": passed, "error": error, "available_studio_skills":
+            [s for s in (available or []) if s.startswith(PREFIX)], "hook_seen": hook_ok,
+            "seconds": round(time.time() - started, 1)}
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--runs", type=int, default=1)
+    ap.add_argument("--only")
+    ap.add_argument("--model")
+    ap.add_argument("--workers", type=int, default=4)
+    args = ap.parse_args()
+
+    cases = json.loads((HERE / "triggers.json").read_text())["cases"]
+    if args.only:
+        wanted = set(args.only.split(","))
+        cases = [c for c in cases if c["id"] in wanted]
+    jobs = [c for c in cases for _ in range(args.runs)]
+
+    with ThreadPoolExecutor(max_workers=args.workers) as pool:
+        results = list(pool.map(lambda c: run_case(c, args.model), jobs))
+
+    by_case = {}
+    for r in results:
+        by_case.setdefault(r["id"], []).append(r)
+    total_pass = 0
+    for case in cases:
+        runs = by_case[case["id"]]
+        ok = sum(r["passed"] for r in runs)
+        total_pass += ok == len(runs)
+        seen = sorted({s for r in runs for s in r["skills"]}) or ["—"]
+        if any(r["error"] for r in runs):
+            mark = "ERROR"
+        else:
+            mark = "PASS" if ok == len(runs) else ("FLAKY" if ok else "FAIL")
+        print("%-5s %d/%d  %-26s expect=%-16s got=%s%s" % (
+            mark, ok, len(runs), case["id"], ",".join(case["expect"]) or "none",
+            ",".join(seen), ("  [" + runs[0]["error"] + "]") if runs[0]["error"] else ""))
+    print("\n%d/%d cases passed on every run" % (total_pass, len(cases)))
+    first = results[0] if results else {}
+    print("studio skills visible to claude -p: %s" % (", ".join(first.get("available_studio_skills") or []) or "unknown"))
+
+    out_dir = HERE / "results"
+    out_dir.mkdir(exist_ok=True)
+    out = out_dir / ("triggers-%s.json" % dt.datetime.now().strftime("%Y%m%d-%H%M%S"))
+    out.write_text(json.dumps(results, indent=2, ensure_ascii=False))
+    print("details: %s" % out)
+    return 0 if total_pass == len(cases) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
