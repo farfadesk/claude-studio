@@ -27,6 +27,8 @@ Prérequis : `python3` avec PyYAML, `gh` connecté (pour la bibliothèque GitHub
 
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
+Dernière mesure (2026-09-30, Opus, CLI) : 20 cas (12 qui doivent déclencher un skill, 8 pièges) × 3 passages = 59/60. Le cas restant (« quelle lib pour un configurateur 3D ») a été corrigé puis revalidé à 5/5, avec 14 passages de contrôle sans régression. Limite : ces tests tournent dans le CLI, qui n'a pas les plugins de l'app desktop (design, anthropic-skills). La concurrence entre skills y est donc un peu plus faible que dans l'app.
+
 ## Ajouter une capacité
 
 - **Un skill** : `skills/<nom>/SKILL.md`, puis `./install.sh`. Mets `metadata.domains` dans le frontmatter pour qu'il apparaisse dans la bonne ligne de l'index. Ajoute quelques cas dans `tests/triggers.json` et lance `tests/run-triggers --only …`.

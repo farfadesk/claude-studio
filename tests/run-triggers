@@ -5,7 +5,7 @@ Each case runs `claude -p` in a fresh empty directory with the user's actual
 ~/.claude (CLAUDE.md, skills, SessionStart hook). The first few tool calls are
 recorded; a skill counts as triggered when Claude calls the Skill tool for it
 or reads its SKILL.md. Runs are read-only: file-writing tools are disabled
-and each session stops after a few tool calls.
+and each session stops after 6 turns or 8 tool calls.
 
 Usage:
   tests/run-triggers                 run every case once
@@ -27,7 +27,7 @@ from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-MAX_TOOL_CALLS = 4
+MAX_TOOL_CALLS = 8
 TIMEOUT_S = 180
 PREFIX = "studio-"
 
@@ -35,7 +35,7 @@ PREFIX = "studio-"
 def run_case(case, model):
     workdir = tempfile.mkdtemp(prefix="studio-trigger-")
     cmd = ["claude", "-p", case["prompt"], "--output-format", "stream-json", "--verbose",
-           "--max-turns", "3", "--disallowedTools", "Edit", "Write", "NotebookEdit"]
+           "--max-turns", "6", "--disallowedTools", "Edit", "Write", "NotebookEdit"]
     if model:
         cmd += ["--model", model]
     env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
@@ -66,8 +66,9 @@ def run_case(case, model):
                         skills.append(str(inp.get("skill", "")))
                     elif name == "Read" and str(inp.get("file_path", "")).endswith("SKILL.md"):
                         skills.append(Path(inp["file_path"]).parent.name)
-            if ev.get("type") == "result" and ev.get("is_error"):
-                # e.g. expired login or API error: the model never ran, so nothing was tested
+            if ev.get("type") == "result" and ev.get("is_error") and ev.get("subtype") != "error_max_turns":
+                # e.g. expired login or API error: the model never ran, so nothing was tested.
+                # Hitting --max-turns is our own observation window ending, not an error.
                 error = str(ev.get("result") or ev.get("subtype") or "error")[:200]
             if ev.get("type") == "result" or len(tools) >= MAX_TOOL_CALLS:
                 break
