@@ -73,7 +73,8 @@ domains:
   - id: privacy-security
     label: RGPD, security, secrets
     skills: [security-review]
-    planned: studio-compliance skill (RGPD + security)
+    tools: [gitleaks]
+    planned: studio-compliance skill (RGPD + security review). Enforcement is the studio guard hook
 
   - id: studio
     label: Extending this studio (skills, hooks, settings)

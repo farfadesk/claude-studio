@@ -112,6 +112,17 @@ tools:
     mcp: claude-in-chrome
     notes: The user's real Chrome with their sessions. Use only when asked.
 
+  # --- Security ------------------------------------------------------------------
+  - id: gitleaks
+    name: gitleaks
+    domain: privacy-security
+    detect: {cli: gitleaks}
+    drive: cli
+    notes: >
+      Optional. The studio guard has its own built-in scanner (hooks/secret_scan.py,
+      ~20 high-signal rules); gitleaks (MIT, brew install gitleaks) covers 150+
+      providers for deeper audits of whole histories: gitleaks git -v.
+
   # --- General -------------------------------------------------------------------
   - id: gh
     name: GitHub CLI

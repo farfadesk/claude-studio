@@ -104,6 +104,17 @@ def tool_label(tool):
     return "%s ✓" % tool["name"]
 
 
+def guard_active():
+    """True/False from ~/.claude/settings.json, None if settings can't be read."""
+    try:
+        data = json.loads((CLAUDE_DIR / "settings.json").read_text())
+    except (OSError, ValueError):
+        return None
+    commands = [h.get("command", "") for groups in (data.get("hooks") or {}).values()
+                for g in groups for h in g.get("hooks", [])]
+    return any("hooks/guard.py" in c for c in commands)
+
+
 def github_summary():
     path = REGISTRY / "github.json"
     lines, stale = [], True
@@ -198,6 +209,18 @@ def build(cwd):
         if unmapped:
             out.append("Unmapped skills: %s. Propose a domain for them in registry/domains.yaml."
                        % ", ".join(unmapped))
+
+    guard = guard_active()
+    if guard is not None:
+        out.append("")
+        out.append("## Guard")
+        if guard:
+            out.append("studio-guard runs before Bash, the terminal tool and file tools. It refuses catastrophic "
+                       "deletions, disk erasure and commits/pushes containing secrets; it asks the user before "
+                       "force-push, reset --hard, deploys, flashing a board, reading .env files and similar. If it "
+                       "blocks, don't work around it with another command: explain and let the user decide.")
+        else:
+            out.append("studio-guard is not installed (run ~/claude-studio/install.sh).")
 
     agents = scan_agents(CLAUDE_DIR / "agents")
     if agents:

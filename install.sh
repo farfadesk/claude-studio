@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 # Install (or remove) the studio into ~/.claude.
 #
-#   ./install.sh              link CLAUDE.md, skills and agents; register the SessionStart hook
-#   ./install.sh --uninstall  remove every link pointing into this repo and the studio hook
+#   ./install.sh              link CLAUDE.md, skills and agents; register the hooks (index + guard)
+#   ./install.sh --uninstall  remove every link pointing into this repo and the studio hooks
 #
 # Idempotent. Anything it would replace that isn't already a link into this
 # repo is moved to ~/.claude/backups/claude-studio-<timestamp>/ first.
@@ -57,34 +57,42 @@ find_python() {
   return 1
 }
 
-# Add or remove the studio SessionStart hook in settings.json, preserving everything else.
+# Add or remove the studio hooks in settings.json, preserving everything else
+# (other keys and any hook that doesn't point into this repo).
 configure_hook() {
   local action="$1" python="${2:-}"
   STUDIO="$STUDIO" SETTINGS="$SETTINGS" ACTION="$action" PY="$python" BACKUP_DIR="$BACKUP_DIR" \
     /usr/bin/env python3 - <<'PY'
 import copy, json, os, shutil
 path, studio, action, py = os.environ["SETTINGS"], os.environ["STUDIO"], os.environ["ACTION"], os.environ["PY"]
-marker = studio + "/bin/build-index"
+index = '"%s" "%s/bin/build-index"' % (py, studio)
+guard = '"%s" "%s/hooks/guard.py"' % (py, studio)
+SPECS = [  # (event, matcher, command, timeout, status message)
+    ("SessionStart", None, index, 15, "Loading studio index"),
+    ("PreToolUse", "Bash|mcp__terminal__run_in_terminal", guard, 20, None),
+    ("PreToolUse", "Read|Write|Edit|MultiEdit|NotebookEdit", guard, 10, None),
+]
 settings = json.load(open(path)) if os.path.exists(path) else {}
 original = copy.deepcopy(settings)
 hooks = settings.setdefault("hooks", {})
-groups = [g for g in hooks.get("SessionStart", [])
-          if not any(marker in h.get("command", "") for h in g.get("hooks", []))]
+ours = lambda g: any(studio + "/" in h.get("command", "") for h in g.get("hooks", []))
+for event in list(hooks):
+    hooks[event] = [g for g in hooks[event] if not ours(g)]
 if action == "install":
-    groups.append({"hooks": [{
-        "type": "command",
-        "command": '"%s" "%s"' % (py, marker),
-        "timeout": 15,
-        "statusMessage": "Loading studio index",
-    }]})
-if groups:
-    hooks["SessionStart"] = groups
-else:
-    hooks.pop("SessionStart", None)
+    for event, matcher, command, timeout, status in SPECS:
+        hook = {"type": "command", "command": command, "timeout": timeout}
+        if status:
+            hook["statusMessage"] = status
+        group = {"hooks": [hook]}
+        if matcher:
+            group = {"matcher": matcher, **group}
+        hooks.setdefault(event, []).append(group)
+for event in [e for e, groups in hooks.items() if not groups]:
+    hooks.pop(event)
 if not hooks:
     settings.pop("hooks")
 if settings == original:
-    print("  ok      SessionStart hook (%s)" % path)
+    print("  ok      hooks: index + guard (%s)" % path)
 else:
     if os.path.exists(path):
         os.makedirs(os.environ["BACKUP_DIR"], exist_ok=True)
@@ -92,7 +100,7 @@ else:
     with open(path, "w") as f:
         json.dump(settings, f, indent=2, ensure_ascii=False)
         f.write("\n")
-    print("  hook    SessionStart %s → %s (previous copy in %s/)" % (action, path, os.environ["BACKUP_DIR"]))
+    print("  hooks   %s: index + guard → %s (previous copy in %s/)" % (action, path, os.environ["BACKUP_DIR"]))
 PY
 }
 
