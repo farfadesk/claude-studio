@@ -35,6 +35,9 @@ CLAUDE_DIR = os.environ.get("CLAUDE_CONFIG_DIR", os.path.join(HOME, ".claude"))
 LOG_PATH = os.path.join(CLAUDE_DIR, "studio-guard.log")
 DENY, ASK = "deny", "ask"
 RANK = {None: 0, ASK: 1, DENY: 2}
+# In these permission modes an "ask" is resolved without the user seeing it
+# (observed 2026-09-30 in auto mode), so the guard escalates ask → deny.
+UNATTENDED_MODES = {"auto", "bypassPermissions"}
 TERMINAL_TOOLS = {"Bash", "mcp__terminal__run_in_terminal"}
 FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "NotebookEdit"}
 
@@ -600,6 +603,7 @@ def log(decision, payload, reasons):
             f.write(json.dumps({
                 "ts": dt.datetime.now().isoformat(timespec="seconds"),
                 "decision": decision, "tool": payload.get("tool_name"),
+                "mode": payload.get("permission_mode"),
                 "cwd": payload.get("cwd"), "detail": mask_secrets(str(detail))[:300],
                 "reasons": [mask_secrets(r)[:300] for r in reasons],
             }, ensure_ascii=False) + "\n")
@@ -622,12 +626,19 @@ def main():
         return 0
     if not decision:
         return 0
-    log(decision, payload, reasons)
-    if decision == DENY:
+    mode = payload.get("permission_mode", "")
+    if decision == ASK and mode in UNATTENDED_MODES:
+        decision = DENY
+        tail = ("\nMode « %s » : une demande de confirmation serait validée sans que l'utilisateur la voie, "
+                "donc le garde bloque. Ne contourne pas ce blocage : explique l'action et son risque à "
+                "l'utilisateur dans le chat. S'il confirme, c'est lui qui l'exécute (préfixe « ! » dans la zone "
+                "de saisie, ou son terminal)." % mode)
+    elif decision == DENY:
         tail = ("\nBloqué par le garde du studio. Ne contourne pas ce blocage avec une autre commande : "
                 "explique la situation à l'utilisateur ; s'il le veut vraiment, il l'exécutera lui-même.")
     else:
         tail = "\n(Garde du studio : confirmation demandée.)"
+    log(decision, payload, reasons)
     reason = "[studio-guard] " + "\n".join("• " + r for r in reasons) + tail
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": decision,
                                              "permissionDecisionReason": reason}}, ensure_ascii=False))
