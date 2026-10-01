@@ -41,19 +41,16 @@ domains:
   - id: ecommerce
     label: Storefronts, catalog, cart, checkout, payments
     github_lists: [ecommerce, e-commerce, shop]
-    planned: studio-ecommerce skill
 
   - id: 3d-web
     label: Three.js, WebGL, WebGPU, configurators, web games
     tools: [blender]
     github_lists: [3d, webgl, threejs, webgpu, games]
-    planned: studio-3d skill
 
   - id: cad
     label: Mechanical design, Fusion, manufacturing
     tools: [fusion]
     github_lists: [cad, fusion]
-    planned: Fusion ↔ Claude bridge (evaluate options first)
 
   - id: electronics
     label: Schematics, PCB design
@@ -74,7 +71,6 @@ domains:
     label: RGPD, security, secrets
     skills: [security-review]
     tools: [gitleaks]
-    planned: studio-compliance skill (RGPD + security review). Enforcement is the studio guard hook
 
   - id: studio
     label: Extending this studio (skills, hooks, settings)

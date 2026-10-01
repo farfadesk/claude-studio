@@ -71,6 +71,7 @@ SPECS = [  # (event, matcher, command, timeout, status message)
     ("SessionStart", None, index, 15, "Loading studio index"),
     ("PreToolUse", "Bash|mcp__terminal__run_in_terminal", guard, 20, None),
     ("PreToolUse", "Read|Write|Edit|MultiEdit|NotebookEdit", guard, 10, None),
+    ("PreToolUse", "mcp__.*([Ff]usion|Blender).*", guard, 10, None),
 ]
 settings = json.load(open(path)) if os.path.exists(path) else {}
 original = copy.deepcopy(settings)

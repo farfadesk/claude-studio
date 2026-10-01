@@ -72,6 +72,8 @@ def run_case(case, model):
                 error = str(ev.get("result") or ev.get("subtype") or "error")[:200]
             if ev.get("type") == "result" or len(tools) >= MAX_TOOL_CALLS:
                 break
+            if case["expect"] and any(s.split(":")[-1] in case["expect"] for s in skills):
+                break  # the expected skill loaded: no need to watch the rest of the session
     finally:
         if proc.poll() is None:
             proc.kill()

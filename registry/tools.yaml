@@ -13,13 +13,21 @@ tools:
     name: Autodesk Fusion
     domain: cad
     detect: {app: ["/Applications/Autodesk Fusion.app", "~/Applications/Autodesk Fusion.app"]}
-    drive: none
+    drive: mcp
+    mcp: fusion
     notes: >
-      GUI app with a Python API (scripts and add-ins). No active Claude bridge:
-      a "Autodesk Fusion" MCP server was configured in Claude desktop around
-      2026-08-28 (empty log) but no Fusion extension is installed now. Ask the
-      user what it was before proposing options (MCP server, local add-in
-      exposing the API, or computer-use for one-off actions).
+      Official Autodesk Fusion MCP Server, built into Fusion (announced with
+      Anthropic 2026-04-28): Streamable HTTP on http://127.0.0.1:27182/mcp,
+      local connections only, no authentication. Enable it in Fusion:
+      Preferences > General > API > "Fusion MCP Server". Claude Desktop chat:
+      connector "Autodesk Fusion" (published by Autodesk). Claude Code: user
+      MCP server "fusion" pointing at that URL. Its execute tool runs arbitrary
+      Python inside Fusion with the user's rights; the studio guard asks when a
+      script touches files, network or processes. Turn the Fusion toggle off
+      when not in use. Community alternatives evaluated 2026-10-01
+      (fusion360-mcp-server, autodesk-fusion-mcp, fusion-cad-mcp): not needed
+      unless raw scripting proves error-prone. Avoid AuraFriday (unclear
+      license, self-updating).
 
   - id: blender
     name: Blender
@@ -28,10 +36,11 @@ tools:
     drive: mcp
     mcp: Blender
     notes: >
-      The Blender MCP connector is available in the Claude desktop app
-      (extension blender-mcp, tools mcp__Blender__*). It only works while
-      Blender runs with the add-on enabled, and Blender itself was not found
-      on this Mac on 2026-09-30.
+      Official Blender Lab MCP (Blender Foundation, GPL-3.0) installed as the
+      Claude Desktop extension blender-mcp (tools mcp__Blender__*). Needs
+      Blender 5.1+ with the Lab add-on running. Executes arbitrary Python
+      without guards (Blender's own warning); the studio guard inspects those
+      scripts. Blender is not installed on this Mac (2026-10-01).
 
   # --- Electronics / embedded ----------------------------------------------
   - id: kicad
@@ -39,7 +48,13 @@ tools:
     domain: electronics
     detect: {app: ["/Applications/KiCad/KiCad.app"], cli: kicad-cli}
     drive: cli
-    notes: kicad-cli can export netlists, BOM, Gerbers and run ERC/DRC headlessly.
+    notes: >
+      KiCad 10 (10.0.6 on 2026-10-01), brew install --cask kicad. kicad-cli
+      runs headlessly: sch erc / pcb drc (JSON, --exit-code-violations,
+      --schematic-parity), netlist, bom, pdf/svg/dxf, gerbers, drill, pos,
+      ipc2581, odb, step/glb/stl exports, pcb render. Enough for checking and
+      exporting; an MCP server (kicad-mcp-pro, read-only default) only for
+      live editing later.
 
   - id: arm-none-eabi-gcc
     name: GNU Arm Embedded toolchain

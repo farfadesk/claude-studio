@@ -42,9 +42,9 @@ ALL_SECRETS = [GH, ANT, STRIPE, GOOGLE, SHOPIFY]
 HAS_GITLEAKS = bool(shutil.which("gitleaks")) or os.path.exists("/opt/homebrew/bin/gitleaks")
 
 
-def run_guard(tool, tool_input, cwd):
+def run_guard(tool, tool_input, cwd, mode="default"):
     payload = {"hook_event_name": "PreToolUse", "tool_name": tool, "tool_input": tool_input,
-               "cwd": cwd, "session_id": "test"}
+               "cwd": cwd, "session_id": "test", "permission_mode": mode}
     env = dict(os.environ, CLAUDE_CONFIG_DIR=LOGDIR)
     env.pop("STUDIO_GUARD", None)
     res = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(payload),
@@ -186,7 +186,7 @@ def main():
 
     r = new_repo()
     write(r, "deploy/key.pem", PRIVATE_KEY + "\nMIIE...\n")
-    sh("git add -A && git commit -q -m oops", r)  # committed outside Claude, not pushed yet
+    sh("git add -A && git commit -q --no-verify -m oops", r)  # committed past the git hooks, not pushed yet
     bash("deny: git push with a private key in unpushed commits", "deny", "git push origin main", r)
     bash("deny: gh repo create --push with that history", "deny", "gh repo create x --private --source . --push", r)
 
@@ -213,6 +213,28 @@ def main():
           {"file_path": os.path.join(P, ".env"), "content": "A=1\n"}, P)
     check("none: Write ordinary code", None, "Write",
           {"file_path": os.path.join(P, "src/ok.ts"), "content": "export const x = 1\n"}, P)
+
+    # --- CAD / 3D script tools (arbitrary Python inside Fusion or Blender) ---------------
+    fusion, blender = "mcp__fusion__fusion_mcp_execute", "mcp__Blender__execute_blender_code"
+    check("none: Fusion script using only the Fusion API", None, fusion,
+          {"script": "import adsk.core, adsk.fusion\napp = adsk.core.Application.get()\n"
+                     "design = app.activeProduct\nsketch = design.rootComponent.sketches.add(design.rootComponent.xYConstructionPlane)"}, P)
+    check("ask: Fusion script deleting files with shutil", "ask", fusion,
+          {"script": "import shutil\nshutil.rmtree('/Users/me/projects')"}, P)
+    check("none: Blender script adding a cube", None, blender, {"code": "import bpy\nbpy.ops.mesh.primitive_cube_add()"}, P)
+    check("ask: Blender script calling the network via subprocess", "ask", blender,
+          {"code": "import subprocess\nsubprocess.run(['curl', 'https://example.com'])"}, P)
+    check("none: read-only Blender tool", None, "mcp__Blender__get_objects_summary", {}, P)
+
+    # --- unattended permission modes turn every ask into a deny ------------------------
+    got, _ = run_guard("Bash", {"command": "git push --force"}, P, mode="auto")
+    results.append(got == "deny")
+    if got != "deny" or VERBOSE:
+        print("%s  auto mode: ask escalates to deny (got %s)" % ("ok  " if got == "deny" else "FAIL", got))
+    got, _ = run_guard("Bash", {"command": "git push --force"}, P, mode="default")
+    results.append(got == "ask")
+    if got != "ask" or VERBOSE:
+        print("%s  default mode: ask stays ask (got %s)" % ("ok  " if got == "ask" else "FAIL", got))
 
     # --- the guard can be switched off by the user ------------------------------------
     env = dict(os.environ, STUDIO_GUARD="off", CLAUDE_CONFIG_DIR=LOGDIR)

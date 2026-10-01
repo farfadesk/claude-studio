@@ -558,6 +558,39 @@ def analyze_file_tool(tool, inp, cwd):
     return []
 
 
+# ---------------------------------------------------------------- CAD / 3D script tools
+
+# Fusion's and Blender's MCP servers execute arbitrary Python inside the app, with the
+# user's rights. Modeling through the app's API passes; touching files, processes or the
+# network outside that API asks.
+SCRIPT_TOOL = re.compile(r"^mcp__.*(fusion|blender)", re.I)
+SCRIPT_RISK = re.compile(
+    r"\b(subprocess|os\.system|os\.popen|os\.remove|os\.unlink|os\.rmdir|os\.rename|os\.replace"
+    r"|shutil\.(?:rmtree|move|copy\w*)|socket|urllib|requests\.\w+|http\.client|ftplib|smtplib"
+    r"|webbrowser|ctypes|importlib|__import__)\b|\b(?:exec|eval)\(|\.unlink\(|\.rmdir\(|\.write_(?:text|bytes)\("
+    r"|open\([^)]*[\"'][wax+]")
+
+
+def _strings(value):
+    if isinstance(value, str):
+        yield value
+    elif isinstance(value, dict):
+        for v in value.values():
+            yield from _strings(v)
+    elif isinstance(value, list):
+        for v in value:
+            yield from _strings(v)
+
+
+def analyze_script_tool(tool, inp):
+    hits = sorted({m.group(0) for s in _strings(inp) for m in SCRIPT_RISK.finditer(s)})
+    if not hits:
+        return []
+    app = "Fusion" if "fusion" in tool.lower() else "Blender"
+    return [(ASK, "script %s qui sort de l'API de modélisation (%s) : il agirait sur tes fichiers, "
+                  "processus ou le réseau avec tes droits" % (app, ", ".join(hits[:6])))]
+
+
 # ---------------------------------------------------------------- entry point
 
 def project_root(cwd):
@@ -577,6 +610,8 @@ def analyze(payload):
         results = analyze_command(inp.get("command") or "", cwd, project_root(cwd))
     elif tool in FILE_TOOLS:
         results = analyze_file_tool(tool, inp, cwd)
+    elif SCRIPT_TOOL.match(tool):
+        results = analyze_script_tool(tool, inp)
     else:
         results = []
     decision = max((d for d, _ in results), key=lambda d: RANK[d], default=None)

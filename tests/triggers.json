@@ -1,48 +1,235 @@
 {
   "about": "Trigger tests for the installed studio. Each prompt runs in a fresh headless session (claude -p) with the real ~/.claude setup; the test passes if one of the expected skills is invoked (expect: []) means no studio-* skill should load. Near-misses matter most: they share vocabulary with a skill but don't need it.",
   "cases": [
-    {"id": "design-ceramics-site", "expect": ["studio-design"],
-     "prompt": "Je lance un site vitrine pour l'atelier de céramique de ma sœur à Annecy (tasses, bols, cours le samedi matin). Elle veut quelque chose de chaleureux, surtout pas un template. Tu peux me proposer une direction et commencer ?"},
-    {"id": "design-portfolio-generic", "expect": ["studio-design"],
-     "prompt": "la home de mon portfolio fait trop 'site fait par IA' : gros titre centré, 3 cartes, dégradé violet. refais-la pour qu'elle ait une vraie identité"},
-    {"id": "design-scroll-story", "expect": ["studio-design"],
-     "prompt": "Sur la page produit de la borne d'arcade, je veux des animations au scroll qui racontent comment elle est fabriquée étape par étape (découpe du bois, électronique STM32, assemblage)."},
-    {"id": "design-reference-analysis", "expect": ["studio-design"],
-     "prompt": "Regarde landonorris.com et dis-moi ce qu'on pourrait en retenir pour le site de mon escape game, sans le copier."},
-    {"id": "design-android-palette", "expect": ["studio-design"],
-     "prompt": "L'appli garde-manger (Android, Jetpack Compose) est fade. Choisis-moi une typo et une palette qui lui donnent du caractère, et applique-les au thème."},
-
-    {"id": "qa-cart-before-push", "expect": ["studio-qa"],
-     "prompt": "J'ai fini la page panier de la boutique, vérifie que tout tient la route avant que je push."},
-    {"id": "qa-mobile-tablet", "expect": ["studio-qa"],
-     "prompt": "Teste le site anniversaire sur mobile et tablette et corrige ce qui cloche."},
-    {"id": "qa-ready-for-prod", "expect": ["studio-qa"],
-     "prompt": "c'est prêt pour la mise en prod ? le formulaire de réservation marche chez moi en tout cas"},
-    {"id": "qa-firmware-size", "expect": ["studio-qa"],
-     "prompt": "Avant que je flashe la borne, vérifie que le firmware compile sans warnings et qu'il rentre encore en flash sur le STM32F103."},
-
-    {"id": "library-stm32-prior-art", "expect": ["studio-library"],
-     "prompt": "Est-ce que j'ai déjà un repo qui gère un écran TFT ou des boutons sur STM32 ? Je veux pas repartir de zéro pour la veilleuse."},
-    {"id": "library-3d-configurator", "expect": ["studio-library"],
-     "prompt": "Quelle lib utiliser pour un configurateur 3D de meuble dans le navigateur (choix du bois, des dimensions, rendu réaliste) ? Compare les options sérieuses."},
-    {"id": "library-fusion-bridge", "expect": ["studio-library"],
-     "prompt": "Je voudrais que tu puisses piloter Fusion pour modéliser le boîtier de la borne. Qu'est-ce qu'il faudrait installer ?"},
-
-    {"id": "neg-rename-function", "expect": [],
-     "prompt": "Renomme la fonction readBtn en readButton partout dans le projet borne-arcade-stm32."},
-    {"id": "neg-flex-vs-grid", "expect": [],
-     "prompt": "Explique-moi rapidement la différence entre flexbox et grid, avec un petit exemple."},
-    {"id": "neg-kotlin-compile-error", "expect": [],
-     "prompt": "J'ai une erreur de compilation Kotlin 'Unresolved reference: RoomDatabase' dans garde-manger, tu sais d'où ça vient ?"},
-    {"id": "neg-exif-script", "expect": [],
-     "prompt": "Écris un script Python qui renomme mes photos de vacances selon leur date EXIF."},
-    {"id": "neg-center-button", "expect": [],
-     "prompt": "Le bouton Réserver est aligné à gauche dans le footer, centre-le."},
-    {"id": "neg-one-unit-test", "expect": [],
-     "prompt": "Ajoute un test unitaire pour la fonction parsePrice dans utils.ts."},
-    {"id": "neg-readme-update", "expect": [],
-     "prompt": "Mets à jour le README de travel-deal-hunter avec les nouvelles options de la CLI (--max-price et --airport)."},
-    {"id": "neg-mutex-question", "expect": [],
-     "prompt": "C'est quoi la différence entre un mutex et un sémaphore sur un microcontrôleur ?"}
+    {
+      "id": "design-ceramics-site",
+      "expect": [
+        "studio-design"
+      ],
+      "prompt": "Je lance un site vitrine pour l'atelier de céramique de ma sœur à Annecy (tasses, bols, cours le samedi matin). Elle veut quelque chose de chaleureux, surtout pas un template. Tu peux me proposer une direction et commencer ?"
+    },
+    {
+      "id": "design-portfolio-generic",
+      "expect": [
+        "studio-design"
+      ],
+      "prompt": "la home de mon portfolio fait trop 'site fait par IA' : gros titre centré, 3 cartes, dégradé violet. refais-la pour qu'elle ait une vraie identité"
+    },
+    {
+      "id": "design-scroll-story",
+      "expect": [
+        "studio-design"
+      ],
+      "prompt": "Sur la page produit de la borne d'arcade, je veux des animations au scroll qui racontent comment elle est fabriquée étape par étape (découpe du bois, électronique STM32, assemblage)."
+    },
+    {
+      "id": "design-reference-analysis",
+      "expect": [
+        "studio-design"
+      ],
+      "prompt": "Regarde landonorris.com et dis-moi ce qu'on pourrait en retenir pour le site de mon escape game, sans le copier."
+    },
+    {
+      "id": "design-android-palette",
+      "expect": [
+        "studio-design"
+      ],
+      "prompt": "L'appli garde-manger (Android, Jetpack Compose) est fade. Choisis-moi une typo et une palette qui lui donnent du caractère, et applique-les au thème."
+    },
+    {
+      "id": "qa-cart-before-push",
+      "expect": [
+        "studio-qa"
+      ],
+      "prompt": "J'ai fini la page panier de la boutique, vérifie que tout tient la route avant que je push."
+    },
+    {
+      "id": "qa-mobile-tablet",
+      "expect": [
+        "studio-qa"
+      ],
+      "prompt": "Teste le site anniversaire sur mobile et tablette et corrige ce qui cloche."
+    },
+    {
+      "id": "qa-ready-for-prod",
+      "expect": [
+        "studio-qa"
+      ],
+      "prompt": "c'est prêt pour la mise en prod ? le formulaire de réservation marche chez moi en tout cas"
+    },
+    {
+      "id": "qa-firmware-size",
+      "expect": [
+        "studio-qa",
+        "studio-hardware"
+      ],
+      "prompt": "Avant que je flashe la borne, vérifie que le firmware compile sans warnings et qu'il rentre encore en flash sur le STM32F103."
+    },
+    {
+      "id": "library-stm32-prior-art",
+      "expect": [
+        "studio-library",
+        "studio-hardware"
+      ],
+      "prompt": "Est-ce que j'ai déjà un repo qui gère un écran TFT ou des boutons sur STM32 ? Je veux pas repartir de zéro pour la veilleuse."
+    },
+    {
+      "id": "library-3d-configurator",
+      "expect": [
+        "studio-library"
+      ],
+      "prompt": "Quelle lib utiliser pour un configurateur 3D de meuble dans le navigateur (choix du bois, des dimensions, rendu réaliste) ? Compare les options sérieuses."
+    },
+    {
+      "id": "library-fusion-bridge",
+      "expect": [
+        "studio-library"
+      ],
+      "prompt": "Je voudrais que tu puisses piloter Fusion pour modéliser le boîtier de la borne. Qu'est-ce qu'il faudrait installer ?"
+    },
+    {
+      "id": "neg-rename-function",
+      "expect": [],
+      "prompt": "Renomme la fonction readBtn en readButton partout dans le projet borne-arcade-stm32."
+    },
+    {
+      "id": "neg-flex-vs-grid",
+      "expect": [],
+      "prompt": "Explique-moi rapidement la différence entre flexbox et grid, avec un petit exemple."
+    },
+    {
+      "id": "neg-kotlin-compile-error",
+      "expect": [],
+      "prompt": "J'ai une erreur de compilation Kotlin 'Unresolved reference: RoomDatabase' dans garde-manger, tu sais d'où ça vient ?"
+    },
+    {
+      "id": "neg-exif-script",
+      "expect": [],
+      "prompt": "Écris un script Python qui renomme mes photos de vacances selon leur date EXIF."
+    },
+    {
+      "id": "neg-center-button",
+      "expect": [],
+      "prompt": "Le bouton Réserver est aligné à gauche dans le footer, centre-le."
+    },
+    {
+      "id": "neg-one-unit-test",
+      "expect": [],
+      "prompt": "Ajoute un test unitaire pour la fonction parsePrice dans utils.ts."
+    },
+    {
+      "id": "neg-readme-update",
+      "expect": [],
+      "prompt": "Mets à jour le README de travel-deal-hunter avec les nouvelles options de la CLI (--max-price et --airport)."
+    },
+    {
+      "id": "neg-mutex-question",
+      "expect": [],
+      "prompt": "C'est quoi la différence entre un mutex et un sémaphore sur un microcontrôleur ?"
+    },
+    {
+      "id": "hw-cubemx-button",
+      "expect": [
+        "studio-hardware"
+      ],
+      "prompt": "Le bouton 3 de la borne ne répond plus depuis que j'ai activé le TIM2 dans CubeMX. Tu peux regarder le firmware et me dire ce qui cloche ?"
+    },
+    {
+      "id": "hw-oled-wiring",
+      "expect": [
+        "studio-hardware"
+      ],
+      "prompt": "Je veux ajouter un écran OLED SSD1306 en I2C sur la veilleuse (Arduino Nano). Comment je le branche et qu'est-ce que je change dans le code ?"
+    },
+    {
+      "id": "hw-jlcpcb-files",
+      "expect": [
+        "studio-hardware"
+      ],
+      "prompt": "Prépare les fichiers de fabrication pour JLCPCB pour la carte de la borne : Gerbers, BOM et fichier de placement pour l'assemblage."
+    },
+    {
+      "id": "hw-printed-enclosure",
+      "expect": [
+        "studio-hardware"
+      ],
+      "prompt": "Il me faut un boîtier imprimable en 3D pour le wifi-scope, avec l'écran en façade et un accès USB-C sur le côté."
+    },
+    {
+      "id": "3d-configurator-build",
+      "expect": [
+        "studio-3d"
+      ],
+      "prompt": "Sur le site de la borne, je veux un configurateur 3D où on choisit la couleur de la caisse et des boutons, en Three.js. Tu peux le mettre en place ?"
+    },
+    {
+      "id": "3d-r3f-perf",
+      "expect": [
+        "studio-3d"
+      ],
+      "prompt": "Ma scène React Three Fiber tourne à 20 fps sur iPhone et met 8 secondes à charger. Aide-moi à l'optimiser."
+    },
+    {
+      "id": "3d-web-game",
+      "expect": [
+        "studio-3d"
+      ],
+      "prompt": "Fais un petit jeu web en 3D où on se balade dans une salle d'arcade et on peut lancer les bornes."
+    },
+    {
+      "id": "compliance-analytics-cookies",
+      "expect": [
+        "studio-compliance"
+      ],
+      "prompt": "Ajoute Google Analytics et un bandeau cookies au site de l'atelier céramique."
+    },
+    {
+      "id": "compliance-signup-form",
+      "expect": [
+        "studio-compliance"
+      ],
+      "prompt": "Le formulaire d'inscription aux cours collecte nom, email et téléphone. Qu'est-ce que je dois faire côté RGPD ?"
+    },
+    {
+      "id": "compliance-legal-pages",
+      "expect": [
+        "studio-compliance"
+      ],
+      "prompt": "Rédige les mentions légales et la politique de confidentialité du site de l'escape game."
+    },
+    {
+      "id": "ecom-platform-choice",
+      "expect": [
+        "studio-ecommerce"
+      ],
+      "prompt": "Je veux vendre les bols de ma sœur en ligne. On part sur Shopify ou sur un site sur mesure avec Stripe ?"
+    },
+    {
+      "id": "ecom-stripe-checkout",
+      "expect": [
+        "studio-ecommerce"
+      ],
+      "prompt": "Ajoute un panier et le paiement Stripe Checkout à la boutique Next.js, avec les frais de port."
+    },
+    {
+      "id": "neg-pwm-concept",
+      "expect": [],
+      "prompt": "Explique-moi simplement comment marche le PWM sur un microcontrôleur."
+    },
+    {
+      "id": "neg-session-cookie",
+      "expect": [],
+      "prompt": "Dans mon API Express, le cookie de session expire au bout d'une heure, passe-le à 7 jours."
+    },
+    {
+      "id": "neg-admin-field",
+      "expect": [],
+      "prompt": "Ajoute un champ quantité au formulaire d'édition des produits dans l'admin."
+    },
+    {
+      "id": "neg-stl-convert",
+      "expect": [],
+      "prompt": "Convertis le fichier boitier.stl en .obj."
+    }
   ]
 }
