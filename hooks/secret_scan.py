@@ -2,7 +2,7 @@
 """Deterministic secret scanner used by the studio guard.
 
 Library: scan_text(), scan_diff(), scan_git() return findings.
-CLI:     secret_scan.py [--staged | --worktree | --unpushed] [repo]   (exit 1 if findings)
+CLI:     secret_scan.py [--staged | --worktree | --unpushed] [--json] [repo]   (exit 3 if findings)
 
 Findings never contain the secret itself, only a masked preview.
 A line containing one of ALLOW_MARKERS is skipped (for test fixtures and
@@ -14,8 +14,10 @@ import json
 import math
 import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
 from collections import Counter
 
 ALLOW_MARKERS = ("studio:allow-secret", "gitleaks:allow", "pragma: allowlist secret")
@@ -160,10 +162,103 @@ def is_git_repo(cwd):
     return _git(["rev-parse", "--is-inside-work-tree"], cwd) is not None
 
 
+# --- optional gitleaks pass (150+ provider rules). The built-in rules above stay the
+# baseline so the guard works on machines without gitleaks.
+GITLEAKS = shutil.which("gitleaks") or next(
+    (p for p in ("/opt/homebrew/bin/gitleaks", "/usr/local/bin/gitleaks") if os.path.exists(p)), None)
+
+
+def _gitleaks(args, cwd):
+    if not GITLEAKS:
+        return []
+    cmd = [GITLEAKS, *args, "--no-banner", "--redact", "--report-format", "json",
+           "--report-path", "-", "--exit-code", "0", "--log-level", "error"]
+    try:
+        res = subprocess.run(cmd, cwd=cwd, capture_output=True, text=True, timeout=30)
+        return json.loads(res.stdout or "[]") or []
+    except (OSError, subprocess.TimeoutExpired, ValueError):
+        return []
+
+
+def _source_line(top, path, line, ref):
+    """The line gitleaks flagged, to honour allow markers. ref: None=worktree, ':'=index, sha=commit."""
+    try:
+        if ref is None:
+            with open(os.path.join(top, path), errors="replace") as f:
+                text = f.read()
+        else:
+            text = _git(["show", "%s%s" % (ref if ref == ":" else ref + ":", path)], top) or ""
+        return text.splitlines()[line - 1]
+    except (OSError, IndexError):
+        return ""
+
+
+def _from_gitleaks(items, top, ref=None, path_map=None):
+    out = []
+    for it in items:
+        path, line, rule = it.get("File", ""), int(it.get("StartLine") or 0), it.get("RuleID", "?")
+        if path_map:
+            path = path_map.get(path, path)
+        else:
+            path = os.path.relpath(path, top) if os.path.isabs(path) else path
+        if _skip_path(path) or (os.path.basename(path) in PUBLIC_CONFIG_FILES and "gcp" in rule):
+            continue
+        source = it.get("Commit") or ref
+        if any(m in _source_line(top, path, line, source) for m in ALLOW_MARKERS):
+            continue
+        out.append({"rule": "gitleaks:" + rule, "path": path, "line": line, "preview": "(masqué)"})
+    return out
+
+
+def _gitleaks_untracked(top, rels):
+    """Scan untracked files in one gitleaks run, via a temporary copy."""
+    if not GITLEAKS or not rels:
+        return []
+    tmp = tempfile.mkdtemp(prefix="studio-scan-")
+    path_map = {}
+    try:
+        for rel in rels[:500]:
+            src, dst = os.path.join(top, rel), os.path.join(tmp, rel)
+            try:
+                if os.path.getsize(src) > MAX_FILE_BYTES:
+                    continue
+                os.makedirs(os.path.dirname(dst), exist_ok=True)
+                shutil.copyfile(src, dst)
+            except OSError:
+                continue
+            path_map[dst] = rel
+            path_map[os.path.relpath(dst, tmp)] = rel
+        return _from_gitleaks(_gitleaks(["dir", tmp], tmp), top, path_map=path_map)
+    finally:
+        shutil.rmtree(tmp, ignore_errors=True)
+
+
 def scan_git(cwd, mode="staged"):
     """mode: staged | worktree (staged + unstaged + untracked) | unpushed (commits not on any remote)."""
     if not is_git_repo(cwd):
         return []
+    top = (_git(["rev-parse", "--show-toplevel"], cwd) or cwd).strip()
+    findings = _scan_git_builtin(cwd, mode)
+    if mode == "staged":
+        findings += _from_gitleaks(_gitleaks(["git", "--pre-commit", "--staged", top], top), top, ref=":")
+    elif mode == "worktree":
+        findings += _from_gitleaks(_gitleaks(["git", "--pre-commit", "--staged", top], top), top, ref=":")
+        findings += _from_gitleaks(_gitleaks(["git", "--pre-commit", top], top), top)
+        untracked = _git(["ls-files", "--others", "--exclude-standard", "-z"], top) or ""
+        findings += _gitleaks_untracked(top, [r for r in untracked.split("\0") if r])
+    elif mode == "unpushed":
+        findings += _from_gitleaks(_gitleaks(["git", "--log-opts=--branches --not --remotes", top], top), top)
+    # one report per line: prefer the built-in finding (it carries a masked preview)
+    seen, unique = set(), []
+    for f in sorted(findings, key=lambda f: f["rule"].startswith("gitleaks:")):
+        key = (f["path"], f["line"])
+        if key not in seen:
+            seen.add(key)
+            unique.append(f)
+    return unique
+
+
+def _scan_git_builtin(cwd, mode):
     diff_opts = ["-U0", "--no-color", "--no-ext-diff"]
     findings = []
     if mode == "staged":
@@ -192,14 +287,7 @@ def scan_git(cwd, mode="staged"):
     elif mode == "unpushed":
         log = _git(["log", "--branches", "--not", "--remotes", "-p", "--format=", *diff_opts], cwd) or ""
         findings += scan_diff(log)
-    # de-duplicate (same secret on same line reported by several diffs)
-    seen, unique = set(), []
-    for f in findings:
-        key = (f["rule"], f["path"], f["line"], f["preview"])
-        if key not in seen:
-            seen.add(key)
-            unique.append(f)
-    return unique
+    return findings
 
 
 def format_findings(findings, limit=8):
@@ -225,7 +313,8 @@ def main():
         print("Secrets possibles (%s) :\n%s" % (mode, format_findings(findings, limit=50)))
     else:
         print("Aucun secret détecté (%s)." % mode)
-    return 1 if findings else 0
+    # 3 = findings, so callers (git hooks) can tell them apart from a crash (Python exits 1)
+    return 3 if findings else 0
 
 
 if __name__ == "__main__":

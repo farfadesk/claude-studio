@@ -104,6 +104,26 @@ else:
 PY
 }
 
+# Point git's global hooks at git-hooks/ (secret scan for commits you make yourself).
+# Never overrides a core.hooksPath you set to something else.
+configure_git_hooks() {
+  local action="$1" current
+  current="$(git config --global --get core.hooksPath || true)"
+  if [ "$action" = "install" ]; then
+    if [ "$current" = "$STUDIO/git-hooks" ]; then
+      echo "  ok      git core.hooksPath"
+    elif [ -z "$current" ]; then
+      git config --global core.hooksPath "$STUDIO/git-hooks"
+      echo "  git     core.hooksPath → $STUDIO/git-hooks"
+    else
+      echo "  skip    git core.hooksPath is already '$current': left unchanged (studio git hooks inactive)"
+    fi
+  elif [ "$current" = "$STUDIO/git-hooks" ]; then
+    git config --global --unset core.hooksPath
+    echo "  git     core.hooksPath removed"
+  fi
+}
+
 mkdir -p "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 
 if [ "$MODE" = "--uninstall" ]; then
@@ -113,6 +133,7 @@ if [ "$MODE" = "--uninstall" ]; then
     case "$(readlink "$entry")" in "$STUDIO"/*) rm "$entry"; echo "  unlink  $entry" ;; esac
   done
   configure_hook uninstall
+  configure_git_hooks uninstall
   echo "Done. Backups of anything replaced at install time are in $CLAUDE_DIR/backups/."
   exit 0
 fi
@@ -136,6 +157,7 @@ done
 prune "$CLAUDE_DIR/skills"
 prune "$CLAUDE_DIR/agents"
 configure_hook install "$PYTHON"
+configure_git_hooks install
 
 echo "Checking the index…"
 "$PYTHON" "$STUDIO/bin/build-index" --plain | head -3

@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+# Global git hook dispatcher, installed by claude-studio as `git config --global core.hooksPath`.
+#
+# Every standard hook name in this directory is a symlink to this file. It runs
+# the studio check for that hook (secret scan before commit and before push),
+# then the repository's own hook from .git/hooks with the same arguments and
+# stdin, so per-repo hooks (git-lfs, linters…) keep working as before.
+# Repos that set their own core.hooksPath (husky…) don't use this directory.
+#
+# Skip once: git commit/push --no-verify (the studio guard asks before Claude uses it).
+# Disable:   STUDIO_GUARD=off
+set -u
+name="$(basename "$0")"
+studio="$(cd "$(dirname "$0")/.." && pwd -P)"
+
+scan() {  # $1: staged | unpushed
+  [ "${STUDIO_GUARD:-}" = "off" ] && return 0
+  local out rc
+  out="$(python3 "$studio/hooks/secret_scan.py" "--$1" . </dev/null 2>&1)"
+  rc=$?
+  if [ "$rc" -eq 3 ]; then
+    {
+      echo "studio : $( [ "$1" = staged ] && echo commit || echo push ) refusé, secret possible détecté."
+      echo "$out"
+      echo "Retire-le (variable d'environnement, fichier ignoré par git). S'il a déjà été poussé, révoque-le."
+      echo "Faux positif : ajoute « studio:allow-secret » en commentaire sur la ligne, ou passe outre une fois avec --no-verify."
+    } >&2
+    return 1
+  elif [ "$rc" -ne 0 ]; then
+    echo "studio : le scan de secrets a échoué (code $rc), $name continue sans lui." >&2
+  fi
+  return 0
+}
+
+case "$name" in
+  pre-commit) scan staged || exit 1 ;;
+  pre-push) scan unpushed || exit 1 ;;
+esac
+
+git_dir="$(git rev-parse --git-common-dir 2>/dev/null)" || exit 0
+local_hook="$git_dir/hooks/$name"
+if [ -x "$local_hook" ]; then
+  exec "$local_hook" "$@"
+fi
+exit 0

@@ -37,7 +37,9 @@ ANT = fake("sk-ant-" + "api03-", 90, string.ascii_letters + string.digits + "-_"
 STRIPE = fake("sk_" + "live_", 24)
 GOOGLE = fake("AI" + "za", 35)
 PRIVATE_KEY = "-----BEGIN " + "RSA PRIVATE KEY-----"
-ALL_SECRETS = [GH, ANT, STRIPE, GOOGLE]
+SHOPIFY = fake("shp" + "at_", 32, "0123456789abcdef")  # no built-in rule: gitleaks only
+ALL_SECRETS = [GH, ANT, STRIPE, GOOGLE, SHOPIFY]
+HAS_GITLEAKS = bool(shutil.which("gitleaks")) or os.path.exists("/opt/homebrew/bin/gitleaks")
 
 
 def run_guard(tool, tool_input, cwd):
@@ -187,6 +189,14 @@ def main():
     sh("git add -A && git commit -q -m oops", r)  # committed outside Claude, not pushed yet
     bash("deny: git push with a private key in unpushed commits", "deny", "git push origin main", r)
     bash("deny: gh repo create --push with that history", "deny", "gh repo create x --private --source . --push", r)
+
+    if HAS_GITLEAKS:
+        r = new_repo()
+        write(r, "shop/client.js", "const t = '%s'\n" % SHOPIFY)
+        sh("git add -A", r)
+        bash("deny: Shopify token (caught by gitleaks only)", "deny", "git commit -m shop", r)
+    else:
+        print("skip  gitleaks not installed: provider rules beyond the built-in set untested")
 
     # --- file tools --------------------------------------------------------------------------
     check("ask: Read .env", "ask", "Read", {"file_path": os.path.join(P, ".env")}, P)

@@ -1,0 +1,114 @@
+#!/usr/bin/env python3
+"""Tests for the global git hooks (git-hooks/_dispatch) in throwaway repos.
+
+Uses `git -c core.hooksPath=<studio>/git-hooks` explicitly, so it tests this
+checkout whether or not the global config points at it. Fake secrets are
+generated at runtime.
+
+Usage: tests/test-git-hooks [-v]
+"""
+
+import os
+import random
+import shutil
+import string
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+STUDIO = Path(__file__).resolve().parent.parent
+HOOKS = str(STUDIO / "git-hooks")
+VERBOSE = "-v" in sys.argv
+BASE = tempfile.mkdtemp(prefix="studio-git-hooks-")
+GH = "ghp_" + "".join(random.choice(string.ascii_letters + string.digits) for _ in range(36))
+results = []
+
+
+def git(repo, *args, env=None, input=None):
+    e = dict(os.environ, **(env or {}))
+    e.pop("STUDIO_GUARD", None) if "STUDIO_GUARD" not in (env or {}) else None
+    return subprocess.run(["git", "-c", "core.hooksPath=" + HOOKS, *args], cwd=repo, env=e,
+                          capture_output=True, text=True, input=input, timeout=60)
+
+
+def new_repo(name):
+    d = os.path.join(BASE, name)
+    os.makedirs(d)
+    subprocess.run("git init -q -b main && git config user.email t@t && git config user.name t",
+                   cwd=d, shell=True, check=True)
+    Path(d, "README.md").write_text("x\n")
+    git(d, "add", "-A")
+    git(d, "commit", "-q", "-m", "init")
+    return d
+
+
+def check(label, ok, detail=""):
+    results.append(ok)
+    if not ok or VERBOSE:
+        print("%s  %s" % ("ok  " if ok else "FAIL", label))
+        if not ok and detail:
+            print("      " + detail.strip().replace("\n", "\n      ")[:500])
+
+
+def local_hook(repo, name, body):
+    p = Path(repo, ".git", "hooks", name)
+    p.write_text("#!/bin/sh\n" + body + "\n")
+    p.chmod(0o755)
+
+
+def main():
+    r = new_repo("secret-commit")
+    Path(r, "config.js").write_text("const t = '%s'\n" % GH)
+    git(r, "add", "-A")
+    res = git(r, "commit", "-m", "oops")
+    check("pre-commit refuses a staged token", res.returncode != 0 and "secret" in res.stderr, res.stderr)
+    check("the token never appears in clear", GH not in res.stderr + res.stdout)
+    res = git(r, "commit", "-m", "oops", env={"STUDIO_GUARD": "off"})
+    check("STUDIO_GUARD=off lets it through", res.returncode == 0, res.stderr)
+
+    r = new_repo("no-verify")
+    Path(r, "config.js").write_text("const t = '%s'\n" % GH)
+    git(r, "add", "-A")
+    check("--no-verify skips the check (user's explicit choice)", git(r, "commit", "--no-verify", "-m", "x").returncode == 0)
+
+    r = new_repo("clean")
+    Path(r, "app.js").write_text("console.log(1)\n")
+    git(r, "add", "-A")
+    check("clean commit goes through", git(r, "commit", "-m", "ok").returncode == 0)
+
+    r = new_repo("chained")
+    local_hook(r, "pre-commit", 'touch "$(git rev-parse --show-toplevel)/.pre-commit-ran"')
+    local_hook(r, "commit-msg", 'grep -q "^bad" "$1" && exit 1; exit 0')
+    Path(r, "a.txt").write_text("a\n")
+    git(r, "add", "a.txt")
+    res = git(r, "commit", "-m", "good message")
+    check("repo's own pre-commit still runs", res.returncode == 0 and Path(r, ".pre-commit-ran").exists(), res.stderr)
+    Path(r, "b.txt").write_text("b\n")
+    git(r, "add", "b.txt")
+    check("repo's own commit-msg still runs (and can reject)", git(r, "commit", "-m", "bad message").returncode != 0)
+
+    remote = os.path.join(BASE, "remote.git")
+    subprocess.run(["git", "init", "-q", "--bare", "-b", "main", remote], check=True)
+    r = new_repo("push")
+    git(r, "remote", "add", "origin", remote)
+    local_hook(r, "pre-push", 'cat > "$(git rev-parse --show-toplevel)/.pre-push-stdin"')
+    res = git(r, "push", "-q", "origin", "main")
+    stdin_seen = Path(r, ".pre-push-stdin")
+    check("clean push goes through", res.returncode == 0, res.stderr)
+    check("repo's own pre-push receives git's stdin",
+          stdin_seen.exists() and "refs/heads/main" in stdin_seen.read_text())
+    Path(r, "deploy.pem").write_text("-----BEGIN " + "OPENSSH PRIVATE KEY-----\nAAAA\n")
+    git(r, "add", "deploy.pem")
+    git(r, "commit", "--no-verify", "-q", "-m", "key")
+    res = git(r, "push", "-q", "origin", "main")
+    check("pre-push refuses unpushed commits carrying a private key", res.returncode != 0 and "secret" in res.stderr, res.stderr)
+
+    passed = sum(results)
+    print("\n%d/%d checks passed" % (passed, len(results)))
+    shutil.rmtree(BASE, ignore_errors=True)
+    return 0 if passed == len(results) else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
