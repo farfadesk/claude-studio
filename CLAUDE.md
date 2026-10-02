@@ -46,6 +46,8 @@ My capabilities live in four layers. Use the right one at the right moment, neve
 
 Knowledge order: existing project → project rules → these rules → official docs → first-party examples → maintained open source → trusted references → community → general web. Before adopting an external project, evaluate maintenance, license, dependencies, security and compatibility. Stars are not quality.
 
+**Routing.** For every request: analyze it, name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies.
+
 ## Subagents
 
 You have standing permission to spawn subagents without asking when isolation clearly helps:
@@ -53,7 +55,7 @@ You have standing permission to spawn subagents without asking when isolation cl
 - independent review or verification of substantial work before delivery
 - analyses that are genuinely parallel
 
-Keep to what the task needs (usually 1–3). Synthesize their findings yourself and don't apply conflicting recommendations blindly. Don't spawn for work you can do inline.
+Keep to what the task needs (usually 1–3). Synthesize their findings yourself and don't apply conflicting recommendations blindly. Don't spawn for work you can do inline, except as the Routing rule above requires.
 
 ## Technology
 
