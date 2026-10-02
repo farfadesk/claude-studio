@@ -147,7 +147,16 @@ def classify_deletion(raw, cwd, project, recursive, filtered=False):
         return None, ""
     if any(within(path, t) for t in TEMP_TREES):
         return None, ""
+    if is_memory_entry(path):
+        return None, ""
     return ASK, "supprimerait %s, en dehors du projet" % label
+
+
+def is_memory_entry(path):
+    """A file inside a Claude Code auto-memory folder (not the folder itself)."""
+    projects = os.path.join(CLAUDE_DIR, "projects")
+    rel = os.path.relpath(path, projects).split(os.sep) if within(path, projects) else []
+    return len(rel) >= 3 and rel[0] not in ("", ".", "..") and rel[1] == "memory"
 
 
 # ---------------------------------------------------------------- shell parsing

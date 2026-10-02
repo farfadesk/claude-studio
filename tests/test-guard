@@ -236,6 +236,22 @@ def main():
     if got != "ask" or VERBOSE:
         print("%s  default mode: ask stays ask (got %s)" % ("ok  " if got == "ask" else "FAIL", got))
 
+    # --- auto-memory entries are Claude's own notes: deletable, the folders are not ---
+    # The config dir must sit outside the temp trees, which the guard already lets through.
+    cfg = os.path.join(BASE, "claude-config")
+    mem = os.path.join(cfg, "projects", "-Users-x-proj", "memory")
+    for cmd, expected in [("rm %s/note.md" % mem, None), ("rm -rf %s" % mem, "ask"), ("rm -rf %s/*" % mem, "ask"),
+                          ("rm -rf %s" % os.path.dirname(mem), "ask"),
+                          ("rm %s/projects/memory/x.md" % cfg, "ask")]:
+        res = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(
+            {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": P, "permission_mode": "default"}),
+            capture_output=True, text=True, env=dict(os.environ, CLAUDE_CONFIG_DIR=cfg))
+        got = json.loads(res.stdout)["hookSpecificOutput"]["permissionDecision"] if res.stdout.strip() else None
+        results.append(got == expected)
+        if got != expected or VERBOSE:
+            print("%s  memory: %-50s expected=%-5s got=%s" % ("ok  " if got == expected else "FAIL",
+                                                             cmd.replace(cfg, "<cfg>"), expected, got))
+
     # --- the guard can be switched off by the user ------------------------------------
     env = dict(os.environ, STUDIO_GUARD="off", CLAUDE_CONFIG_DIR=LOGDIR)
     res = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(
