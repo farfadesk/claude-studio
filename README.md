@@ -18,7 +18,7 @@ Prérequis : `python3` avec PyYAML, `gh` connecté (pour la bibliothèque GitHub
 
 ### Windows
 
-Télécharger `install-windows.bat` seul et le lancer : il demande les droits admin, installe Git si besoin, clone ou met à jour le repo dans `%USERPROFILE%\claude-studio`, copie `CLAUDE.md`, skills et agents dans `%USERPROFILE%\.claude`, puis installe les plugins si Claude Code est présent. Le relancer pour mettre à jour.
+Télécharger `install-windows.bat` seul et le lancer : il demande les droits admin, installe Git si besoin, clone ou met à jour le repo dans `%USERPROFILE%\claude-studio`, copie `CLAUDE.md`, skills et agents dans `%USERPROFILE%\.claude`, puis installe les plugins si Claude Code est présent. Le relancer pour mettre à jour. `verify-windows.bat` vérifie ensuite que tout est en place (lecture seule, sans admin).
 
 Limites : copies et non liens (relancer après chaque changement) ; pas d'index au démarrage, pas de garde, pas de scan de secrets git (ces hooks sont écrits pour macOS) ; un skill supprimé du repo reste dans `.claude\skills`.
 

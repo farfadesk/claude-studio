@@ -1,0 +1,107 @@
+@echo off
+rem Checks that install-windows.bat did its job. Read-only: it changes nothing.
+rem Run it after installing, or any time something seems missing. No admin needed.
+setlocal EnableDelayedExpansion
+
+set "S=%USERPROFILE%\claude-studio"
+set "C=%USERPROFILE%\.claude"
+set /a OK=0, FAIL=0, WARN=0
+
+echo.
+echo == Git
+where git >nul 2>&1
+if errorlevel 1 (
+  call :fail "git not found"
+  goto :summary
+)
+call :ok "git found"
+git config --global --get core.hooksPath 2>nul | findstr /i "claude-studio" >nul
+if errorlevel 1 (call :ok "no macOS git hooks in global config") else (call :fail "global core.hooksPath points to the macOS git hooks, git commands will fail")
+if exist "%SystemRoot%\System32\$HOME" (call :warn "leftover folder %SystemRoot%\System32\$HOME") else (call :ok "no leftover folder in System32")
+
+echo.
+echo == Studio repo
+if not exist "%S%\.git" (
+  call :fail "repo missing in %S%"
+  goto :summary
+)
+call :ok "repo in %S%"
+git -C "%S%" fetch -q 2>nul
+if errorlevel 1 (call :warn "could not reach GitHub, skipped the up-to-date check") else (
+  for /f %%n in ('git -C "%S%" rev-list --count HEAD..@{u} 2^>nul') do set "BEHIND=%%n"
+  if "!BEHIND!"=="0" (call :ok "repo up to date with GitHub") else (call :warn "repo is !BEHIND! commit(s) behind GitHub, run install-windows.bat again")
+)
+if exist "%S%\vendor\img2threejs\SKILL.md" (call :ok "img2threejs submodule present") else (call :fail "img2threejs submodule missing")
+
+echo.
+echo == Rules
+if exist "%C%\CLAUDE.md" (
+  fc /b "%S%\CLAUDE.md" "%C%\CLAUDE.md" >nul
+  if errorlevel 1 (call :fail "CLAUDE.md differs from the repo, run install-windows.bat again") else (call :ok "CLAUDE.md matches the repo")
+) else (call :fail "CLAUDE.md missing in %C%")
+
+echo.
+echo == Studio skills and agents (must match the repo)
+for /d %%d in ("%S%\skills\*") do call :same "%%d\SKILL.md" "%C%\skills\%%~nxd\SKILL.md" "skill %%~nxd"
+for %%f in ("%S%\agents\*.md") do call :same "%%f" "%C%\agents\%%~nxf" "agent %%~nf"
+
+echo.
+echo == Vendored skills and agents (must be present)
+set /a VS=0, VM=0, VA=0, VAM=0
+for /d %%d in ("%S%\vendor\ecc\skills\*") do (
+  set /a VS+=1
+  if not exist "%C%\skills\%%~nxd\SKILL.md" (set /a VM+=1 & echo    missing skill %%~nxd)
+)
+for %%f in ("%S%\vendor\ecc\agents\*.md") do (
+  set /a VA+=1
+  if not exist "%C%\agents\%%~nxf" (set /a VAM+=1 & echo    missing agent %%~nf)
+)
+if !VM!==0 (call :ok "!VS! vendored skills present") else (call :fail "!VM! of !VS! vendored skills missing")
+if !VAM!==0 (call :ok "!VA! vendored agents present") else (call :fail "!VAM! of !VA! vendored agents missing")
+if exist "%C%\skills\img2threejs\SKILL.md" (call :ok "skill img2threejs present") else (call :fail "skill img2threejs missing")
+
+echo.
+echo == Claude Code and plugins
+where claude >nul 2>&1
+if errorlevel 1 (
+  call :fail "claude not found: install Claude Code, then run install-windows.bat again"
+  goto :summary
+)
+call :ok "claude found"
+set "LIST=%TEMP%\studio-plugins.txt"
+call claude plugin list > "%LIST%" 2>&1
+for %%p in (superpowers@claude-plugins-official ponytail@ponytail humanizer@humanizer diagram-design@diagram-design impeccable@impeccable) do (
+  findstr /i /c:"%%p" "%LIST%" >nul
+  if errorlevel 1 (call :fail "plugin %%p not installed") else (call :ok "plugin %%p installed")
+)
+findstr /i "disabled" "%LIST%" >nul
+if not errorlevel 1 call :warn "some plugin is disabled, check: claude plugin list"
+del "%LIST%" >nul 2>&1
+
+:summary
+echo.
+echo == Result: %OK% ok, %WARN% warning(s), %FAIL% problem(s)
+if %FAIL%==0 (echo    Everything is installed. Open a new Claude Code session.) else (echo    Fix the FAIL lines, usually by running install-windows.bat again.)
+pause
+exit /b %FAIL%
+
+:same
+if not exist "%~2" (call :fail "%~3 missing" & exit /b)
+fc /b "%~1" "%~2" >nul
+if errorlevel 1 (call :fail "%~3 differs from the repo") else (call :ok "%~3")
+exit /b
+
+:ok
+set /a OK+=1
+echo    OK    %~1
+exit /b
+
+:warn
+set /a WARN+=1
+echo    WARN  %~1
+exit /b
+
+:fail
+set /a FAIL+=1
+echo    FAIL  %~1
+exit /b
