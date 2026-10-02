@@ -2,6 +2,7 @@
 # Install (or remove) the studio into ~/.claude.
 #
 #   ./install.sh              link CLAUDE.md, skills and agents; register the hooks (index + guard)
+#   ./install.sh --plugins    install the Claude Code plugins listed in registry/plugins.yaml
 #   ./install.sh --uninstall  remove every link pointing into this repo and the studio hooks
 #
 # Idempotent. Anything it would replace that isn't already a link into this
@@ -127,6 +128,21 @@ configure_git_hooks() {
 
 mkdir -p "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 
+if [ "$MODE" = "--plugins" ]; then
+  # Claude Code plugins listed in registry/plugins.yaml (user scope). Run it yourself: it installs third-party code.
+  PYTHON="$(find_python)" || { echo "No python3 with PyYAML found." >&2; exit 1; }
+  "$PYTHON" - "$STUDIO/registry/plugins.yaml" <<'PY' | while read -r id marketplace; do
+import sys, yaml
+for p in yaml.safe_load(open(sys.argv[1]))["plugins"]:
+    print(p["id"], p.get("marketplace", "-"))
+PY
+    [ "$marketplace" != "-" ] && claude plugin marketplace add "$marketplace"
+    claude plugin install "$id" --scope user && echo "  plugin  $id"
+  done
+  echo "Done. Restart Claude Code to load the plugins."
+  exit 0
+fi
+
 if [ "$MODE" = "--uninstall" ]; then
   echo "Removing studio links from $CLAUDE_DIR"
   for entry in "$CLAUDE_DIR/CLAUDE.md" "$CLAUDE_DIR"/skills/* "$CLAUDE_DIR"/agents/*; do
@@ -153,6 +169,19 @@ for skill in "$STUDIO"/skills/*/; do
 done
 for agent in "$STUDIO"/agents/*.md; do
   [ -e "$agent" ] || continue
+  link "$agent" "$CLAUDE_DIR/agents/$(basename "$agent")"
+done
+# Vendored third-party skills and agents (see vendor/README.md). Studio names win on collision.
+[ -f "$STUDIO/vendor/img2threejs/SKILL.md" ] || git -C "$STUDIO" submodule update --init --quiet vendor/img2threejs || true
+for skill in "$STUDIO"/vendor/*/skills/*/ "$STUDIO"/vendor/img2threejs/; do
+  [ -f "$skill/SKILL.md" ] || continue
+  name="$(basename "$skill")"
+  [ -d "$STUDIO/skills/$name" ] && { echo "  skip    vendored skill $name (studio skill of the same name)"; continue; }
+  link "${skill%/}" "$CLAUDE_DIR/skills/$name"
+done
+for agent in "$STUDIO"/vendor/*/agents/*.md; do
+  [ -e "$agent" ] || continue
+  [ -e "$STUDIO/agents/$(basename "$agent")" ] && continue
   link "$agent" "$CLAUDE_DIR/agents/$(basename "$agent")"
 done
 prune "$CLAUDE_DIR/skills"

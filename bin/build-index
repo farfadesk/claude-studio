@@ -104,6 +104,22 @@ def tool_label(tool):
     return "%s ✓" % tool["name"]
 
 
+def installed_plugins():
+    """Plugin ids (name@marketplace) that Claude Code has installed or enabled."""
+    found = set()
+    try:
+        data = json.loads((CLAUDE_DIR / "plugins" / "installed_plugins.json").read_text())
+        found.update((data.get("plugins") or {}).keys())
+    except (OSError, ValueError, AttributeError):
+        pass
+    try:
+        enabled = json.loads((CLAUDE_DIR / "settings.json").read_text()).get("enabledPlugins") or {}
+        found.update(k for k, v in enabled.items() if v)
+    except (OSError, ValueError, AttributeError):
+        pass
+    return found
+
+
 def guard_active():
     """True/False from ~/.claude/settings.json, None if settings can't be read."""
     try:
@@ -187,6 +203,8 @@ def build(cwd):
                 if d["id"] == dom_id and name not in (d.get("skills") or []):
                     d.setdefault("skills", []).append(name)
 
+    plugins = installed_plugins()
+    agent_names = set(scan_agents(CLAUDE_DIR / "agents"))
     if domains:
         out.append("")
         out.append("## Domains")
@@ -195,10 +213,18 @@ def build(cwd):
             skills = d.get("skills") or []
             if skills:
                 parts.append("skills " + ", ".join(skills))
+            dom_agents = d.get("agents") or []
+            if dom_agents:
+                parts.append("agents " + ", ".join(a if a in agent_names else a + " ✗" for a in dom_agents))
+            dom_plugins = d.get("plugins") or []
+            if dom_plugins:
+                parts.append("plugins " + ", ".join(
+                    "%s %s" % (p.split("@")[0], "✓" if p in plugins else "✗ (./install.sh --plugins)")
+                    for p in dom_plugins))
             dom_tools = [tools[t] for t in (d.get("tools") or []) if t in tools]
             if dom_tools:
                 parts.append("tools " + ", ".join(tool_label(t) for t in dom_tools))
-            if not skills:
+            if not skills and not dom_plugins:
                 parts.append("GAP: no skill")
             if d.get("planned"):
                 parts.append("planned: " + d["planned"])
@@ -222,11 +248,25 @@ def build(cwd):
         else:
             out.append("studio-guard is not installed (run ~/claude-studio/install.sh).")
 
-    agents = scan_agents(CLAUDE_DIR / "agents")
-    if agents:
+    # Agents are listed per domain above; only report the ones no domain claims.
+    mapped_agents = {a for d in domains for a in (d.get("agents") or [])}
+    stray_agents = [a for a in scan_agents(CLAUDE_DIR / "agents") if a not in mapped_agents]
+    if stray_agents:
         out.append("")
-        out.append("## Agents")
-        out.append(", ".join(agents))
+        out.append("## Other agents")
+        out.append(", ".join(stray_agents) + " (map them in registry/domains.yaml)")
+
+    sources = load_yaml(REGISTRY / "sources.yaml")
+    catalogs = sources.get("catalogs") or []
+    rejected = sources.get("evaluated_not_installed") or []
+    if catalogs or rejected:
+        out.append("")
+        out.append("## Catalogs and past evaluations (registry/sources.yaml)")
+        if catalogs:
+            out.append("Catalogs: " + " · ".join("%s (%s)" % (c["id"], c["url"]) for c in catalogs))
+        if rejected:
+            out.append("Already evaluated, not installed: " + ", ".join(
+                "%s (%s)" % (r["id"], r.get("decision", "")) for r in rejected))
 
     if project_root and (project_skills or scan_agents(project_root / ".claude" / "agents")):
         out.append("")

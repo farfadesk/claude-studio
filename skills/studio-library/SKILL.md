@@ -15,7 +15,11 @@ Everything lives in `~/claude-studio/registry/`:
 | `github.json` | Starred repos, star lists, own repos, with language, license, last push, topics and flags (`archived`, `stale` = no push for 18 months, `no-license`, `license-unclear`) | `bin/sync-github` (generated, refreshed weekly by the session hook) |
 | `references.yaml` | Visual/design references: what each one is a reference *for*, principles worth extracting, what not to copy | curated (propose changes to the user) |
 | `tools.yaml` | External tools, how they're detected and how Claude can drive them (cli, mcp, none) | curated |
-| `domains.yaml` | Domain → skills, tools, GitHub lists, planned capabilities | curated |
+| `domains.yaml` | Domain → skills, agents, plugins, tools, GitHub lists, planned capabilities | curated |
+| `plugins.yaml` | Claude Code plugins the studio expects, with license, hooks and caveats (`./install.sh --plugins`) | curated |
+| `sources.yaml` | Catalogs to search during gap analysis (public-apis for free APIs, awesome-mcp-servers for MCP servers) and projects already evaluated and **not** installed, with the reason | curated |
+
+Vendored third-party skills and agents (ECC selection, img2threejs) live in `~/claude-studio/vendor/`; its README gives upstream, license and pinned commit.
 
 The session index already shows the live status of all this. Open these files for details.
 

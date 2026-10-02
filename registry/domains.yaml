@@ -1,12 +1,15 @@
 # Domain → capability map.
 #
 # bin/build-index merges this file with what actually exists on the machine
-# (installed skills, detected tools, synced GitHub lists) and injects the
-# result into every session. Keep it declarative: it says what *should* cover
-# a domain; the index says what is really there today.
+# (installed skills, agents, plugins, detected tools, synced GitHub lists) and
+# injects the result into every session. Keep it declarative: it says what
+# *should* cover a domain; the index says what is really there today.
 #
 #   skills        names as they appear in the skill listing (plugin skills keep
 #                 their "plugin:" prefix and cannot be verified by the script)
+#   agents        subagent names (studio agents/ or vendor/*/agents/)
+#   plugins       Claude Code plugins, as name@marketplace (see plugins.yaml);
+#                 shown ✓/✗ from the installed plugin list
 #   tools         ids from tools.yaml
 #   github_lists  GitHub star-list names that belong to this domain
 #                 (case-insensitive). Create the list on GitHub, star repos
@@ -15,35 +18,62 @@
 #
 # A studio skill can also map itself by declaring `metadata.domains` in its
 # SKILL.md frontmatter. Skills mapped nowhere are reported as "unmapped".
+# Vendored skills/agents come from vendor/ (see vendor/README.md).
 
 domains:
   - id: web-design
-    label: Web/app UI, art direction, redesigns, visual references
-    skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system"]
+    label: Web/app UI, art direction, redesigns, visual references, motion
+    skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system",
+             make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced]
+    agents: [design-reviewer]
+    plugins: [impeccable@impeccable]
     tools: [browser-pane, chrome, figma]
     github_lists: [design, web, ui]
 
+  - id: web-engineering
+    label: Frontend/backend code, React/Next/Vite, APIs, databases, deploy, SEO, i18n
+    skills: [frontend-patterns, react-patterns, react-performance, react-testing, nextjs-turbopack,
+             vite-patterns, backend-patterns, api-design, error-handling, database-migrations,
+             postgres-patterns, deployment-patterns, docker-patterns, i18n-sync, seo]
+    agents: [typescript-reviewer, react-reviewer, database-reviewer, build-error-resolver,
+             performance-optimizer, seo-specialist]
+    github_lists: [web, react, nextjs]
+
+  - id: method
+    label: Planning, debugging, TDD, minimal code, architecture decisions, git
+    skills: [coding-standards, architecture-decision-records, git-workflow, tdd-workflow]
+    agents: [architect, planner, refactor-cleaner, doc-updater, tdd-guide]
+    plugins: [superpowers@claude-plugins-official, ponytail@ponytail]
+
   - id: qa
     label: Verification, visual QA, accessibility, code and security review
-    skills: [studio-qa, code-review, security-review, "design:accessibility-review"]
+    skills: [studio-qa, code-review, security-review, "design:accessibility-review", accessibility,
+             frontend-a11y, browser-qa, e2e-testing, verification-loop, production-audit]
+    agents: [code-reviewer, e2e-runner, silent-failure-hunter, a11y-architect]
     tools: [browser-pane, chrome]
 
+  - id: writing
+    label: Prose that must not read as AI, documentation, editorial diagrams
+    plugins: [humanizer@humanizer, diagram-design@diagram-design]
+
   - id: library
-    label: Prior art, dependency and tool choice, capability gaps
-    skills: [studio-library]
+    label: Prior art, dependency and tool choice, capability gaps, public APIs, MCP servers
+    skills: [studio-library, search-first, deep-research]
     tools: [gh]
 
   - id: codebase
     label: Understanding an existing codebase
-    skills: [map]
-    tools: [code-review-graph]
+    skills: [graphify, codebase-onboarding]
+    agents: [code-explorer]
+    tools: [graphify]
 
   - id: ecommerce
     label: Storefronts, catalog, cart, checkout, payments
     github_lists: [ecommerce, e-commerce, shop]
 
   - id: 3d-web
-    label: Three.js, WebGL, WebGPU, configurators, web games
+    label: Three.js, WebGL, WebGPU, configurators, web games, image-to-3D
+    skills: [img2threejs]
     tools: [blender]
     github_lists: [3d, webgl, threejs, webgpu, games]
 
@@ -58,18 +88,29 @@ domains:
     github_lists: [pcb, electronics, kicad]
 
   - id: embedded
-    label: STM32, Arduino, firmware
+    label: STM32, Arduino, firmware, C/C++
+    skills: [cpp-coding-standards, cpp-testing]
+    agents: [cpp-reviewer, cpp-build-resolver]
     tools: [arm-none-eabi-gcc, arduino-cli, stm32cubeide, openocd, st-flash]
     github_lists: [embedded, stm32, arduino]
 
   - id: mobile
-    label: Android/Kotlin, iOS
+    label: Android/Kotlin, Compose, KMP, iOS
+    skills: [kotlin-patterns, kotlin-coroutines-flows, kotlin-testing, android-clean-architecture,
+             compose-multiplatform-patterns]
+    agents: [kotlin-reviewer, kotlin-build-resolver]
     tools: [android-studio]
     github_lists: [android, mobile]
 
+  - id: python
+    label: Python scripts, tools and services
+    skills: [python-patterns, python-testing]
+    agents: [python-reviewer]
+
   - id: privacy-security
-    label: RGPD, security, secrets
-    skills: [security-review]
+    label: RGPD, security, secrets, Claude config audit
+    skills: [security-review, security-scan]
+    agents: [security-privacy-reviewer, security-reviewer]
     tools: [gitleaks]
 
   - id: studio

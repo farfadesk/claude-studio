@@ -1,0 +1,39 @@
+# External catalogs and evaluated projects that are NOT installed (curated).
+# Read by studio-library. `decision` records why, so the evaluation isn't redone.
+
+catalogs:
+  - id: public-apis
+    url: https://github.com/public-apis/public-apis
+    license: MIT
+    use_for: Finding a free public API (data, maps, weather, games, finance…) before building or paying for one.
+    how: >
+      Search the README by category, then evaluate the API itself (auth, rate limits, terms,
+      uptime, RGPD if it receives personal data). Entries are community-maintained and can be dead.
+
+  - id: awesome-mcp-servers
+    url: https://github.com/punkpeye/awesome-mcp-servers
+    license: MIT
+    use_for: Gap analysis when a capability needs an MCP server (a tool, a SaaS, a device).
+    how: >
+      Shortlist from the list, then evaluate each server like any dependency (maintainer,
+      license, permissions it requests, network access, secrets). Ask before connecting one.
+
+evaluated_not_installed:
+  - id: omniroute
+    url: https://github.com/diegosouzapw/OmniRoute
+    license: MIT
+    date: 2026-10-02
+    decision: rejected by the user
+    why: >
+      AI gateway that proxies Claude Code through up to 358 providers, including unknown free
+      ones: source code would leave to uncontrolled third parties; advertises "TLS stealth" and
+      reuse of the Claude subscription, likely against Anthropic's terms (account risk).
+
+  - id: ecc-full
+    url: https://github.com/affaan-m/ECC
+    license: MIT
+    date: 2026-10-02
+    decision: partial — 22 agents + 42 skills vendored in vendor/ecc, no hooks/rules/commands
+    why: >
+      68 agents, 293 skills, 94 commands, 23 rules and 24 hook groups on every tool call:
+      context and latency cost, conflicts with hooks/guard.py and CLAUDE.md.

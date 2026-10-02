@@ -145,10 +145,25 @@ tools:
     detect: {cli: gh}
     drive: cli
 
+  - id: graphify
+    name: graphify
+    domain: codebase
+    detect: {cli: graphify}
+    drive: cli
+    notes: >
+      Installed 2026-10-02 with `pipx install graphifyy` (package has two y's);
+      skill installed by `graphify install` into ~/.claude/skills/graphify
+      (managed by graphify, not by this repo). Replaces the `map` skill +
+      code-review-graph (map moved to ~/.claude/backups/). Builds
+      graphify-out/ in the project: add it to .gitignore. Soft mode only:
+      do not use `--strict`. `graphify install` also appends a block to
+      ~/.claude/CLAUDE.md; remove it after any reinstall/upgrade. Its
+      "hosted platform" upsell sends code to app.graphify.com: never use it.
+      `graphify hook install` (git post-commit) is optional, per project.
+
   - id: code-review-graph
     name: code-review-graph
     domain: codebase
     detect: {cli: code-review-graph}
-    drive: mcp
-    mcp: code-review-graph
-    notes: MCP server installed per project; used by the `map` skill.
+    drive: none
+    notes: Replaced by graphify on 2026-10-02. The CLI is still on disk; the `map` skill that used it is in ~/.claude/backups/.

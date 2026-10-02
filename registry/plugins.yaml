@@ -1,0 +1,62 @@
+# Claude Code plugins the studio expects (curated).
+#
+# Installed with Claude Code's own plugin manager, not linked by install.sh:
+#   ./install.sh --plugins     adds the marketplaces and installs every plugin below (user scope)
+# bin/build-index shows each one ✓/✗ in the domain it belongs to (domains.yaml `plugins`).
+# Evaluated 2026-10-02: license, activity, contents and hooks checked from a shallow clone.
+
+plugins:
+  - id: superpowers@claude-plugins-official
+    repo: obra/superpowers
+    license: MIT
+    version_seen: 6.4.2
+    domain: method
+    hooks: "SessionStart: injects the using-superpowers skill (brainstorm → plan → TDD → verify)"
+    notes: >
+      15 skills (brainstorming, writing-plans, executing-plans, systematic-debugging,
+      test-driven-development, verification-before-completion, subagent-driven-development,
+      using-git-worktrees…). Overlaps the CLAUDE.md working loop; CLAUDE.md wins on conflict
+      (e.g. subagent policy, asking before consequential choices).
+
+  - id: ponytail@ponytail
+    marketplace: DietrichGebert/ponytail
+    repo: DietrichGebert/ponytail
+    license: MIT
+    version_seen: 4.10.0
+    domain: method
+    hooks: "SessionStart, SubagentStart, UserPromptSubmit (node): always-on 'write less code' mode"
+    notes: >
+      User chose always-on (2026-10-02). Skills: ponytail, -review, -audit, -debt, -gain, -help.
+      Minimal code serves maintainability; it never overrides product quality, tests or
+      accessibility (CLAUDE.md priorities).
+
+  - id: humanizer@humanizer
+    marketplace: blader/humanizer
+    repo: blader/humanizer
+    license: MIT
+    version_seen: 3.1.0
+    domain: writing
+    hooks: none
+    notes: Removes AI-writing tells from prose. Needs Claude Code ≥ 2.1.142. Invoked as /humanizer:humanizer.
+
+  - id: diagram-design@diagram-design
+    marketplace: cathrynlavery/diagram-design
+    repo: cathrynlavery/diagram-design
+    license: MIT
+    version_seen: 2.6.51
+    domain: writing
+    hooks: none
+    notes: 42 editorial diagram types as self-contained HTML + SVG. PNG export needs `pip install playwright`.
+
+  - id: impeccable@impeccable
+    marketplace: pbakaus/impeccable
+    repo: pbakaus/impeccable
+    site: https://impeccable.style
+    license: Apache-2.0
+    version_seen: 4.5.0
+    domain: web-design
+    hooks: none
+    notes: >
+      Design vocabulary + commands for UI work; run `/impeccable init` per project. Its engine is a
+      binary downloaded on first run into ~/.impeccable/bin/. Complements studio-design, which
+      keeps precedence for brand direction and the anti-generic rules.
