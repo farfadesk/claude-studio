@@ -66,7 +66,7 @@ Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 q
 | **Confirmation demandée** | suppression hors du projet ou avec une cible non résolue (`rm -rf $DIR/`) ; `git push --force`, `reset --hard`, `clean -f`, `branch -D`, `--no-verify` ; `curl … \| bash` ; `sudo` ; publication et déploiement (npm, Vercel, Firebase…) ; `DROP TABLE` ; flash d'une carte (st-flash, arduino-cli upload, pio…) ; lecture de `.env`, de clés SSH ; écrire un secret en dur dans un fichier suivi par git |
 | **Rien** | tout le reste, dont `rm -rf node_modules`, le dossier temporaire, `find . -name x -delete` dans le projet, les scripts Fusion/Blender qui n'utilisent que l'API de modélisation |
 
-**En mode automatique** (ou `bypassPermissions`), une demande de confirmation serait validée sans que tu la voies (constaté le 2026-09-30). Le garde la transforme donc en refus : Claude t'explique l'action dans le chat, et si tu es d'accord, tu la lances toi-même avec `!` devant, dans la zone de saisie.
+**En mode automatique** (ou `bypassPermissions`), une demande de confirmation serait validée sans que tu la voies (constaté le 2026-09-30). Le garde la transforme donc en refus : Claude t'explique l'action dans le chat avec la commande exacte, et si tu es d'accord, tu la lances toi-même dans le panneau Terminal de l'app (ou Terminal.app). Le préfixe `!` dans la zone de saisie ne l'exécute pas de façon fiable dans l'app desktop (constaté le 2026-10-03).
 
 **Scripts Fusion et Blender** : leurs serveurs MCP exécutent du Python arbitraire avec tes droits. Un script qui touche aux fichiers, aux processus ou au réseau en dehors de l'API de modélisation demande confirmation.
 

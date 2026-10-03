@@ -678,8 +678,9 @@ def main():
         decision = DENY
         tail = ("\nMode « %s » : une demande de confirmation serait validée sans que l'utilisateur la voie, "
                 "donc le garde bloque. Ne contourne pas ce blocage : explique l'action et son risque à "
-                "l'utilisateur dans le chat. S'il confirme, c'est lui qui l'exécute (préfixe « ! » dans la zone "
-                "de saisie, ou son terminal)." % mode)
+                "l'utilisateur dans le chat et donne-lui la commande exacte. S'il confirme, c'est lui qui "
+                "l'exécute dans son terminal (panneau Terminal de l'app, ou Terminal.app) : le préfixe « ! » "
+                "de la zone de saisie n'exécute pas toujours la commande dans l'app desktop." % mode)
     elif decision == DENY:
         tail = ("\nBloqué par le garde du studio. Ne contourne pas ce blocage avec une autre commande : "
                 "explique la situation à l'utilisateur ; s'il le veut vraiment, il l'exécutera lui-même.")
