@@ -55,9 +55,12 @@ if not exist "%C%\agents" mkdir "%C%\agents"
 rem Keep the first CLAUDE.md that was there before the studio, never overwrite that backup.
 if exist "%C%\CLAUDE.md" if not exist "%C%\CLAUDE.md.before-studio" copy /y "%C%\CLAUDE.md" "%C%\CLAUDE.md.before-studio" >nul
 rem Vendored first, studio last: studio names win on collision, as in install.sh.
-xcopy "%S%\vendor\ecc\skills" "%C%\skills" /e /i /y /q >nul
+rem Every vendor\<name>\skills and vendor\<name>\agents folder (ecc, gsap, lottie, mattpocock...).
+for /d %%V in ("%S%\vendor\*") do (
+  if exist "%%V\skills" xcopy "%%V\skills" "%C%\skills" /e /i /y /q >nul
+  if exist "%%V\agents" xcopy "%%V\agents" "%C%\agents" /e /i /y /q >nul
+)
 xcopy "%S%\vendor\img2threejs" "%C%\skills\img2threejs" /e /i /y /q >nul
-xcopy "%S%\vendor\ecc\agents" "%C%\agents" /e /i /y /q >nul
 xcopy "%S%\skills" "%C%\skills" /e /i /y /q >nul
 xcopy "%S%\agents" "%C%\agents" /e /i /y /q >nul
 copy /y "%S%\CLAUDE.md" "%C%\CLAUDE.md" >nul

@@ -48,13 +48,15 @@ for %%f in ("%S%\agents\*.md") do call :same "%%f" "%C%\agents\%%~nxf" "agent %%
 echo.
 echo == Vendored skills and agents (must be present)
 set /a VS=0, VM=0, VA=0, VAM=0
-for /d %%d in ("%S%\vendor\ecc\skills\*") do (
-  set /a VS+=1
-  if not exist "%C%\skills\%%~nxd\SKILL.md" (set /a VM+=1 & echo    missing skill %%~nxd)
-)
-for %%f in ("%S%\vendor\ecc\agents\*.md") do (
-  set /a VA+=1
-  if not exist "%C%\agents\%%~nxf" (set /a VAM+=1 & echo    missing agent %%~nf)
+for /d %%v in ("%S%\vendor\*") do (
+  for /d %%d in ("%%v\skills\*") do (
+    set /a VS+=1
+    if not exist "%C%\skills\%%~nxd\SKILL.md" (set /a VM+=1 & echo    missing skill %%~nxd)
+  )
+  for %%f in ("%%v\agents\*.md") do (
+    set /a VA+=1
+    if not exist "%C%\agents\%%~nxf" (set /a VAM+=1 & echo    missing agent %%~nf)
+  )
 )
 if !VM!==0 (call :ok "!VS! vendored skills present") else (call :fail "!VM! of !VS! vendored skills missing")
 if !VAM!==0 (call :ok "!VA! vendored agents present") else (call :fail "!VAM! of !VA! vendored agents missing")
