@@ -24,7 +24,9 @@ domains:
   - id: web-design
     label: Web/app UI, art direction, redesigns, visual references, motion
     skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system",
-             make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced]
+             make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced,
+             gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react,
+             gsap-frameworks, gsap-performance, text-to-lottie]
     agents: [design-reviewer]
     plugins: [impeccable@impeccable]
     tools: [browser-pane, chrome, figma]
@@ -40,8 +42,8 @@ domains:
     github_lists: [web, react, nextjs]
 
   - id: method
-    label: Planning, debugging, TDD, minimal code, architecture decisions, git
-    skills: [coding-standards, architecture-decision-records, git-workflow, tdd-workflow]
+    label: Clarifying intent, planning, debugging, TDD, minimal code, architecture decisions, git
+    skills: [grilling, grill-me, coding-standards, architecture-decision-records, git-workflow, tdd-workflow]
     agents: [architect, planner, refactor-cleaner, doc-updater, tdd-guide]
     plugins: [superpowers@claude-plugins-official, ponytail@ponytail]
 

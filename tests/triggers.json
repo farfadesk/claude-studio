@@ -230,6 +230,40 @@
       "id": "neg-stl-convert",
       "expect": [],
       "prompt": "Convertis le fichier boitier.stl en .obj."
+    },
+    {
+      "id": "motion-gsap-scroll",
+      "expect": [
+        "gsap-core",
+        "gsap-timeline",
+        "gsap-scrolltrigger",
+        "gsap-plugins",
+        "gsap-react",
+        "gsap-utils",
+        "gsap-performance",
+        "gsap-frameworks"
+      ],
+      "prompt": "Sur la landing de l'escape game, je veux que le titre se découpe lettre par lettre et que la section des salles reste épinglée pendant qu'on scrolle, en GSAP.",
+      "fixture": "escape-landing"
+    },
+    {
+      "id": "motion-lottie-loader",
+      "expect": [
+        "text-to-lottie"
+      ],
+      "prompt": "Fais-moi une animation Lottie pour l'écran de chargement de l'appli garde-manger : un bocal qui se remplit, en boucle."
+    },
+    {
+      "id": "intent-grilling",
+      "expect": [
+        "grilling"
+      ],
+      "prompt": "J'ai une idée d'appli pour organiser le covoiturage vers les festivals. Avant de coder quoi que ce soit, cuisine-moi bien pour qu'on soit sûrs de ce que je veux vraiment."
+    },
+    {
+      "id": "neg-css-hover",
+      "expect": [],
+      "prompt": "Ajoute une transition CSS de 200 ms sur le survol des liens du footer."
     }
   ]
 }
