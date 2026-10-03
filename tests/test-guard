@@ -110,6 +110,9 @@ def main():
                 "csrutil disable", "chmod -R 777 /", "echo x > /dev/disk3",
                 "rm -rf ~/Library/Mobile\\ Documents/com~apple~CloudDocs"]:
         bash("deny: " + cmd, "deny", cmd, P)
+    for cmd in ["npx hyperframes usage --json", "npx hyperframes@0.8.116 usage"]:
+        bash("deny (reads the Claude token): " + cmd, "deny", cmd, P)
+    bash("none: npx hyperframes render", None, "npx hyperframes render", P)
     bash("deny via desktop terminal tool: rm -rf ~", "deny", "rm -rf ~", P, tool="mcp__terminal__run_in_terminal")
 
     # --- destructive / publishing / exposing: asked ---------------------------------

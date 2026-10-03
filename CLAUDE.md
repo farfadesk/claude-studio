@@ -34,6 +34,7 @@ Once I approve a direction, keep going without trivial confirmations until the t
 For non-trivial tasks: understand → inspect → discover capabilities → research → plan → surface consequential decisions → implement → test → visual QA → audit → fix → verify → report.
 Don't stop at the first implementation while obvious problems remain.
 For "build X for Y" requests, understand the product, its audience and the required functionality before writing code.
+Before any new project or substantial feature, run the `grilling` skill first to settle what I actually want, then plan. Skip it for small, clear tasks.
 
 ## Capability discovery
 

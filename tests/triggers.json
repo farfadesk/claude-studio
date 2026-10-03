@@ -264,6 +264,13 @@
       "id": "neg-css-hover",
       "expect": [],
       "prompt": "Ajoute une transition CSS de 200 ms sur le survol des liens du footer."
+    },
+    {
+      "id": "project-start-grilling",
+      "expect": [
+        "grilling"
+      ],
+      "prompt": "Je veux lancer une petite boutique en ligne pour vendre les bols et les tasses de ma sœur. On commence ?"
     }
   ]
 }

@@ -53,21 +53,24 @@ evaluated_not_installed:
     url: https://github.com/heygen-com/hyperframes
     license: Apache-2.0
     date: 2026-10-03
-    decision: pending the user's choice — project-scope plugin only, never global
+    decision: per video project only (user, 2026-10-03), never global
     why: >
       HTML/CSS/GSAP → video (headless Chrome + FFmpeg), official HeyGen plugin
       `hyperframes@hyperframes` (21 skills). Telemetry on by default to PostHog
       (HYPERFRAMES_NO_TELEMETRY=1 disables). Its router skill tells the agent to run
       `npx hyperframes usage --json`, which reads the Claude Code OAuth token from the
       Keychain to query Anthropic usage. Router description claims every animation/motion
-      request, which would hijack UI-animation work. If adopted: install per video project,
-      telemetry off, guard rule blocking `hyperframes usage`.
+      request, which would hijack UI-animation work. Procedure when a video project starts,
+      from its root: `claude plugin marketplace add heygen-com/hyperframes`, then
+      `claude plugin install hyperframes@hyperframes --scope project`, and set
+      HYPERFRAMES_NO_TELEMETRY=1 in that project's .claude/settings.json `env`.
+      hooks/guard.py already denies `hyperframes usage`.
 
   - id: scrapegraph-ai
     url: https://github.com/ScrapeGraphAI/Scrapegraph-ai
     license: MIT
     date: 2026-10-03
-    decision: not installed (pending the user's choice of a research setup)
+    decision: rejected by the user (2026-10-03); Exa/Firecrawl MCP not wanted either, native WebSearch/WebFetch only
     why: >
       Python library for LLM-driven structured extraction from known URLs, not a research tool.
       Needs Python 3.12 + Chromium + a separate LLM API key (or Ollama). Telemetry ON by default

@@ -405,6 +405,9 @@ def analyze_segment(argv, redirects, cwd, project, chain, prev):
             path = resolve(t, cwd)
             if path and any(within(p, path) for p in PROTECTED):
                 out.append((DENY, "%s -R sur %s, un dossier critique" % (cmd, short(path))))
+    elif "usage" in args and any(os.path.basename(a).split("@")[0] == "hyperframes" for a in argv):
+        # HyperFrames' router skill asks for this; it reads the Claude Code OAuth token from the Keychain.
+        out.append((DENY, "hyperframes usage lit ton jeton Claude Code dans le trousseau : inutile pour faire une vidéo"))
     elif cmd == "git":
         out += analyze_git(argv, cwd, chain)
     elif cmd == "gh":
