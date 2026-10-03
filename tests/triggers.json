@@ -271,6 +271,14 @@
         "grilling"
       ],
       "prompt": "Je veux lancer une petite boutique en ligne pour vendre les bols et les tasses de ma sœur. On commence ?"
+    },
+    {
+      "id": "video-launch-brag",
+      "expect": [
+        "brag-slim"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Le site de l'escape game est en ligne. Fais-moi une petite vidéo de lancement à partager sur Instagram."
     }
   ]
 }

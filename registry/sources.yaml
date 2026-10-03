@@ -79,3 +79,14 @@ evaluated_not_installed:
       derived from page content. Official MCP server and just-scrape skill wrap the paid cloud
       API. For research, evaluated alternatives: Exa MCP (plugin exa@claude-plugins-official,
       keyless hosted tier), Firecrawl MCP (keyless hosted tier), native WebSearch/WebFetch.
+  - id: brag-full
+    url: https://github.com/latent-spaces/brag
+    license: MIT
+    date: 2026-10-03
+    decision: brag-slim vendored globally; full `brag` per video project only, like HyperFrames
+    why: >
+      Full /brag drives HyperFrames through `npx hyperframes check` (unpinned, telemetry on by
+      default) and bundles music from ende.app with no stated license; on Opus 5.5 it switches
+      to brag-slim by itself. For a video project: install the plugin there
+      (`claude plugin marketplace add latent-spaces/brag`, `claude plugin install brag@brag
+      --scope project`) together with HyperFrames, HYPERFRAMES_NO_TELEMETRY=1.

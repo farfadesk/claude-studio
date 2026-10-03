@@ -22,14 +22,14 @@
 
 domains:
   - id: web-design
-    label: Web/app UI, art direction, redesigns, visual references, motion
+    label: Web/app UI, art direction, redesigns, visual references, motion, launch videos
     skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system",
              make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced,
              gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react,
-             gsap-frameworks, gsap-performance, text-to-lottie]
+             gsap-frameworks, gsap-performance, text-to-lottie, brag-slim]
     agents: [design-reviewer]
     plugins: [impeccable@impeccable]
-    tools: [browser-pane, chrome, figma]
+    tools: [browser-pane, chrome, figma, ffmpeg]
     github_lists: [design, web, ui]
 
   - id: web-engineering

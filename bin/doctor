@@ -96,6 +96,14 @@ def main():
     m = re.search(r"raisonnement (v\d+)", text)
     ok("routing rule present: raisonnement %s" % m.group(1)) if m else fail("routing rule missing from CLAUDE.md")
 
+    print("\nRegistry")
+    for f in sorted((STUDIO / "registry").glob("*.yaml")):
+        try:
+            yaml.safe_load(f.read_text())
+            ok(f.name)
+        except yaml.YAMLError as exc:
+            fail("%s is invalid YAML: %s" % (f.name, str(exc).splitlines()[0]))
+
     print("\nLive session (what Claude Code really loads)")
     init, hooks, guard = live_session()
     if not init:

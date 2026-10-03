@@ -127,6 +127,15 @@ tools:
     mcp: claude-in-chrome
     notes: The user's real Chrome with their sessions. Use only when asked.
 
+  - id: ffmpeg
+    name: FFmpeg
+    domain: web-design
+    detect: {cli: ffmpeg}
+    drive: cli
+    notes: >
+      Encodes frames + audio into video. Needed by brag-slim, HyperFrames renders and any
+      Lottie/motion export to MP4. Installed 2026-10-03 with brew install ffmpeg.
+
   # --- Security ------------------------------------------------------------------
   - id: gitleaks
     name: gitleaks
