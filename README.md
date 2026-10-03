@@ -48,6 +48,10 @@ Limites : copies et non liens (relancer après chaque changement) ; pas d'index 
 | Bibliothèque | `registry/` + skill `studio-library` | Quand une tâche peut réutiliser l'existant ou nécessite un choix de lib ou d'outil |
 | Analyse des manques | skill `studio-library` | Quand rien ne couvre la tâche : proposition, puis validation par moi |
 
+**Vérifier que tout est chargé** : `bin/doctor` démarre une vraie session Claude Code et compare ce qu'elle charge (skills, agents, plugins, serveurs MCP, hooks) à ce que le studio déclare. Il prouve aussi que le garde intercepte une commande. Code de sortie 1 s'il manque quelque chose.
+
+La règle de routage s'appelle **« raisonnement v3 »** (dans `CLAUDE.md`) : grilling avant tout nouveau projet, puis skills / MCP / agents nommés et utilisés à chaque demande. Le tag git `raisonnement-v3` marque l'état vérifié.
+
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
 Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 qui doivent déclencher un skill, 12 pièges) × 2 passages = 34 cas stables sur 36. Les 2 écarts ont été corrigés et revalidés à 3/3, avec les pièges voisins sans régression. Limite : ces tests tournent dans le CLI, qui n'a pas les plugins de l'app desktop (design, anthropic-skills). La concurrence entre skills y est donc un peu plus faible que dans l'app.

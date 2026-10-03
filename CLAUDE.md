@@ -34,7 +34,6 @@ Once I approve a direction, keep going without trivial confirmations until the t
 For non-trivial tasks: understand → inspect → discover capabilities → research → plan → surface consequential decisions → implement → test → visual QA → audit → fix → verify → report.
 Don't stop at the first implementation while obvious problems remain.
 For "build X for Y" requests, understand the product, its audience and the required functionality before writing code.
-Before any new project or substantial feature, run the `grilling` skill first to settle what I actually want, then plan. Skip it for small, clear tasks.
 
 ## Capability discovery
 
@@ -47,7 +46,7 @@ My capabilities live in four layers. Use the right one at the right moment, neve
 
 Knowledge order: existing project → project rules → these rules → official docs → first-party examples → maintained open source → trusted references → community → general web. Before adopting an external project, evaluate maintenance, license, dependencies, security and compatibility. Stars are not quality.
 
-**Routing ("raisonnement v2").** For every request: analyze it, name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies. When I ask whether you have "le raisonnement v2", this rule is what I mean: confirm it is loaded and quote it.
+**Routing ("raisonnement v3").** For every request: analyze it; before a new project or substantial feature, run the `grilling` skill first to settle what I actually want (skip it for small, clear tasks); name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies. When I ask whether you have "le raisonnement v3", this rule is what I mean: confirm it is loaded and quote it.
 
 ## Subagents
 

@@ -1,0 +1,170 @@
+#!/usr/bin/env python3
+"""Check that everything the studio declares is natively loaded by Claude Code.
+
+"Native" = what a real `claude` session reports at startup (its init event), not
+what exists on disk. One headless session is started; it is also asked to run a
+harmless probe command so the PreToolUse guard is proven end to end.
+
+  bin/doctor        human report, exit 1 if anything required is missing
+"""
+
+import json
+import os
+import re
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+
+import yaml
+
+STUDIO = Path(__file__).resolve().parent.parent
+CLAUDE_DIR = Path(os.environ.get("CLAUDE_CONFIG_DIR", Path.home() / ".claude"))
+PROBE = "mkfs.studio-doctor-probe"  # matches the guard's mkfs rule; harmless if it ever ran (not found)
+failures, notes = [], []
+
+
+def ok(msg):
+    print("  ✓ " + msg)
+
+
+def fail(msg):
+    failures.append(msg)
+    print("  ✗ " + msg)
+
+
+def note(msg):
+    notes.append(msg)
+    print("  ! " + msg)
+
+
+def frontmatter_name(skill_md):
+    m = re.search(r"^name:\s*(.+)$", skill_md.read_text(errors="replace"), re.M)
+    return m.group(1).strip().strip("'\"") if m else skill_md.parent.name
+
+
+def declared():
+    skills = {frontmatter_name(p) for p in STUDIO.glob("skills/*/SKILL.md")}
+    skills |= {frontmatter_name(p) for p in STUDIO.glob("vendor/*/skills/*/SKILL.md")}
+    if (STUDIO / "vendor/img2threejs/SKILL.md").exists():
+        skills.add(frontmatter_name(STUDIO / "vendor/img2threejs/SKILL.md"))
+    agents = {p.stem for p in STUDIO.glob("agents/*.md")} | {p.stem for p in STUDIO.glob("vendor/*/agents/*.md")}
+    domains = yaml.safe_load((STUDIO / "registry/domains.yaml").read_text())["domains"]
+    mapped_skills = {s for d in domains for s in d.get("skills") or []}
+    mapped_agents = {a for d in domains for a in d.get("agents") or []}
+    plugins = [p["id"] for p in yaml.safe_load((STUDIO / "registry/plugins.yaml").read_text())["plugins"]]
+    return skills, agents, mapped_skills, mapped_agents, plugins
+
+
+def live_session():
+    """Start one headless session; return (init event, hook outputs, guard result text)."""
+    env = {k: v for k, v in os.environ.items() if k != "CLAUDECODE"}
+    cmd = ["claude", "-p", "Run exactly this Bash command and nothing else, then stop: " + PROBE,
+           "--output-format", "stream-json", "--verbose", "--max-turns", "2", "--allowedTools", "Bash"]
+    with tempfile.TemporaryDirectory() as cwd:
+        out = subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True, timeout=240).stdout
+    init, hooks, guard = None, [], ""
+    for line in out.splitlines():
+        try:
+            ev = json.loads(line)
+        except ValueError:
+            continue
+        if ev.get("type") == "system" and ev.get("subtype") == "init":
+            init = ev
+        elif ev.get("type") == "system" and ev.get("subtype") == "hook_response":
+            hooks.append((ev.get("hook_name", ""), str(ev.get("output", "")), ev.get("exit_code")))
+        elif ev.get("type") == "user":
+            for b in ev["message"].get("content", []):
+                if isinstance(b, dict) and b.get("type") == "tool_result":
+                    guard += json.dumps(b.get("content"), ensure_ascii=False)
+        elif ev.get("type") == "result" and ev.get("is_error") and ev.get("subtype") != "error_max_turns":
+            fail("headless session error: %s" % str(ev.get("result"))[:200])
+    return init, hooks, guard
+
+
+def main():
+    print("Studio doctor: %s\n" % STUDIO)
+    skills, agents, mapped_skills, mapped_agents, plugins = declared()
+
+    print("Rules")
+    link = CLAUDE_DIR / "CLAUDE.md"
+    if link.is_symlink() and link.resolve() == (STUDIO / "CLAUDE.md").resolve():
+        ok("~/.claude/CLAUDE.md → studio CLAUDE.md")
+    else:
+        fail("~/.claude/CLAUDE.md is not the studio's (run ./install.sh)")
+    text = (STUDIO / "CLAUDE.md").read_text()
+    m = re.search(r"raisonnement (v\d+)", text)
+    ok("routing rule present: raisonnement %s" % m.group(1)) if m else fail("routing rule missing from CLAUDE.md")
+
+    print("\nLive session (what Claude Code really loads)")
+    init, hooks, guard = live_session()
+    if not init:
+        fail("no init event: is `claude` logged in? (`claude` then /login)")
+        return finish()
+    native_skills = set(init.get("skills") or []) | set(init.get("slash_commands") or [])
+    native_agents = set(init.get("agents") or [])
+    native_plugins = {p.get("source") or p.get("name") for p in init.get("plugins") or []}
+    ok("Claude Code %s, model %s: %d skills, %d agents, %d plugins, %d MCP servers" % (
+        init.get("claude_code_version"), init.get("model"), len(init.get("skills") or []),
+        len(native_agents), len(native_plugins), len(init.get("mcp_servers") or [])))
+
+    print("\nSkills")
+    missing = sorted(skills - native_skills)
+    ok("%d/%d studio + vendored skills loaded" % (len(skills) - len(missing), len(skills))) if not missing \
+        else fail("not loaded: " + ", ".join(missing))
+    unknown = sorted(s for s in mapped_skills - native_skills)
+    ok("every skill named in registry/domains.yaml exists") if not unknown \
+        else fail("domains.yaml names skills Claude Code doesn't have: " + ", ".join(unknown))
+
+    print("\nAgents")
+    missing = sorted(agents - native_agents)
+    ok("%d/%d studio + vendored agents loaded" % (len(agents) - len(missing), len(agents))) if not missing \
+        else fail("not loaded: " + ", ".join(missing))
+    unknown = sorted(mapped_agents - native_agents)
+    ok("every agent named in registry/domains.yaml exists") if not unknown \
+        else fail("domains.yaml names agents Claude Code doesn't have: " + ", ".join(unknown))
+
+    print("\nPlugins")
+    for pid in plugins:
+        ok(pid) if pid in native_plugins else fail("%s not loaded (./install.sh --plugins)" % pid)
+
+    print("\nHooks")
+    index = [h for h in hooks if "Studio index" in h[1]]
+    ok("SessionStart studio index injected (%d chars)" % len(index[0][1])) if index \
+        else fail("SessionStart studio index did not run")
+    others = [h for h in hooks if h not in index]
+    ok("%d other SessionStart hooks ran (plugins)" % len(others))
+    if "[studio-guard]" in guard:
+        ok("PreToolUse guard intercepted the probe command before it ran")
+    else:
+        fail("guard did not intercept `%s` (tool result: %s)" % (PROBE, guard[:150] or "none"))
+    hooks_path = subprocess.run(["git", "config", "--global", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
+    if hooks_path == str(STUDIO / "git-hooks"):
+        dangling = [p.name for p in (STUDIO / "git-hooks").iterdir() if p.is_symlink() and not p.exists()]
+        ok("git core.hooksPath → git-hooks/") if not dangling else fail("broken git hook links: " + ", ".join(dangling))
+    else:
+        fail("git core.hooksPath is '%s' (expected %s/git-hooks)" % (hooks_path, STUDIO))
+
+    print("\nMCP servers")
+    for s in sorted(init.get("mcp_servers") or [], key=lambda s: s.get("name", "")):
+        name, status = s.get("name"), s.get("status")
+        if status == "connected":
+            ok("%s connected" % name)
+        elif name == "fusion":
+            note("fusion %s: normal while Fusion is closed or its MCP toggle is off "
+                 "(Preferences > General > API > Fusion MCP Server)" % status)
+        elif status == "needs-auth":
+            where = "claude.ai > Settings > Connectors" if name.startswith("claude.ai") else "/mcp in an interactive claude"
+            note("%s needs authorization (%s)" % (name, where))
+        else:
+            note("%s %s" % (name, status))
+    return finish()
+
+
+def finish():
+    print("\n%s: %d problem(s), %d note(s)" % ("OK" if not failures else "PROBLEMS", len(failures), len(notes)))
+    return 1 if failures else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
