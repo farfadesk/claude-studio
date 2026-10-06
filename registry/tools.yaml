@@ -1,7 +1,8 @@
 # External tools and how Claude can drive them.
 #
 # `detect` is checked live by bin/build-index at every session start:
-#   app: [paths]      installed if any path exists
+#   app: [paths]      installed if any path exists (list macOS and Windows paths;
+#                     ~ expands on both, e.g. ~/AppData/Local/...)
 #   cli: name         installed if found on PATH (or in ~/.local/bin, /opt/homebrew/bin)
 #   builtin: true     provided by the Claude environment itself
 # `drive` says how Claude acts on the tool: cli | mcp | computer-use | none
@@ -12,7 +13,8 @@ tools:
   - id: fusion
     name: Autodesk Fusion
     domain: cad
-    detect: {app: ["/Applications/Autodesk Fusion.app", "~/Applications/Autodesk Fusion.app"]}
+    detect: {app: ["/Applications/Autodesk Fusion.app", "~/Applications/Autodesk Fusion.app",
+                   "~/AppData/Local/Autodesk/webdeploy/production"]}
     drive: mcp
     mcp: fusion
     notes: >
@@ -32,7 +34,8 @@ tools:
   - id: blender
     name: Blender
     domain: 3d-web
-    detect: {app: ["/Applications/Blender.app", "~/Applications/Blender.app"]}
+    detect: {app: ["/Applications/Blender.app", "~/Applications/Blender.app",
+                   "C:/Program Files/Blender Foundation"]}
     drive: mcp
     mcp: Blender
     notes: >
@@ -46,7 +49,7 @@ tools:
   - id: kicad
     name: KiCad
     domain: electronics
-    detect: {app: ["/Applications/KiCad/KiCad.app"], cli: kicad-cli}
+    detect: {app: ["/Applications/KiCad/KiCad.app", "C:/Program Files/KiCad"], cli: kicad-cli}
     drive: cli
     notes: >
       KiCad 10 (10.0.6 on 2026-10-01), brew install --cask kicad. kicad-cli
@@ -73,7 +76,7 @@ tools:
   - id: stm32cubeide
     name: STM32CubeIDE
     domain: embedded
-    detect: {app: ["/Applications/STM32CubeIDE.app"]}
+    detect: {app: ["/Applications/STM32CubeIDE.app", "C:/ST"]}
     drive: none
 
   - id: openocd
@@ -93,15 +96,28 @@ tools:
   - id: android-studio
     name: Android Studio
     domain: mobile
-    detect: {app: ["/Applications/Android Studio.app"]}
+    detect: {app: ["/Applications/Android Studio.app", "C:/Program Files/Android/Android Studio"]}
     drive: none
-    notes: Gradle builds can run from the CLI via the project's ./gradlew.
+    notes: Gradle builds can run from the CLI via the project's ./gradlew; Android CLI drives the rest.
+
+  - id: android-cli
+    name: Android CLI
+    domain: mobile
+    detect: {cli: android}
+    drive: cli
+    notes: >
+      Google's official CLI for coding agents (1.0, Google I/O 2026). Installed
+      2026-10-06 on Windows with `winget install -e --id Google.AndroidCLI`
+      (brew/apt elsewhere). create, describe, run, install, emulator, screen,
+      layout, docs (official Android/Kotlin knowledge base), sdk. Sends usage
+      metrics (commands and flags, no parameters) unless --no-metrics.
+      `android init` installs its agent skills: review what it writes first.
 
   # --- Design / browser --------------------------------------------------------
   - id: figma
     name: Figma
     domain: web-design
-    detect: {app: ["/Applications/Figma.app"]}
+    detect: {app: ["/Applications/Figma.app", "~/AppData/Local/Figma"]}
     drive: mcp
     mcp: "plugin:design:figma"
     notes: >
@@ -122,7 +138,7 @@ tools:
   - id: chrome
     name: Google Chrome (Claude in Chrome)
     domain: qa
-    detect: {app: ["/Applications/Google Chrome.app"]}
+    detect: {app: ["/Applications/Google Chrome.app", "C:/Program Files/Google/Chrome/Application/chrome.exe"]}
     drive: mcp
     mcp: claude-in-chrome
     notes: The user's real Chrome with their sessions. Use only when asked.

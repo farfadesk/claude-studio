@@ -39,7 +39,7 @@ except ImportError:  # the index still lists skills; registry needs PyYAML
 def load_yaml(path):
     if yaml is None or not path.exists():
         return {}
-    with open(path) as f:
+    with open(path, encoding="utf-8") as f:
         return yaml.safe_load(f) or {}
 
 

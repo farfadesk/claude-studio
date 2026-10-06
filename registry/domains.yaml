@@ -101,7 +101,7 @@ domains:
     skills: [kotlin-patterns, kotlin-coroutines-flows, kotlin-testing, android-clean-architecture,
              compose-multiplatform-patterns]
     agents: [kotlin-reviewer, kotlin-build-resolver]
-    tools: [android-studio]
+    tools: [android-studio, android-cli]
     github_lists: [android, mobile]
 
   - id: python
