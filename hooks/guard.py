@@ -210,12 +210,15 @@ def tokenize(cmd):
     return list(lex)
 
 
+FD_REDIRECT = re.compile(r"(?<!\S)\d+(?=[<>])")  # the 2 in `2>&1`: a file descriptor, not an argument
+
+
 def segments(cmd, tokenizer=tokenize):
     """Split a command line into simple commands.
 
     Yields dicts: argv, redirects (target paths), op (operator before it).
     """
-    tokens = tokenizer(cmd)
+    tokens = tokenizer(FD_REDIRECT.sub("", cmd))
     seg, op, redirect_next = {"argv": [], "redirects": [], "op": None}, None, False
     for tok in tokens:
         if tok and all(c in ";&|()\n" for c in tok):

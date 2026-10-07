@@ -273,6 +273,12 @@ def main():
     results.append(got == "ask")
     if got != "ask" or VERBOSE:
         print("%s  default mode: ask stays ask (got %s)" % ("ok  " if got == "ask" else "FAIL", got))
+    # `2>&1`: the 2 is a file descriptor, not the push target
+    got, reason = run_guard("Bash", {"command": "git push --force origin main 2>&1"}, P)
+    ok = got == "ask" and "(main)" in reason and "(2)" not in reason
+    results.append(ok)
+    if not ok or VERBOSE:
+        print("%s  2>&1 is not an argument: %s" % ("ok  " if ok else "FAIL", reason.splitlines()[0] if reason else got))
 
     # --- auto-memory entries are Claude's own notes: deletable, the folders are not ---
     # The config dir must sit outside the temp trees, which the guard already lets through.
