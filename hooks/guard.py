@@ -21,6 +21,7 @@ Log of every deny/ask: ~/.claude/studio-guard.log (secrets masked).
 import datetime as dt
 import json
 import os
+import posixpath
 import re
 import shlex
 import subprocess
@@ -57,6 +58,16 @@ TEMP_TREES = ["/tmp", "/private/tmp", "/var/folders", "/private/var/folders",
               os.environ.get("TMPDIR", "/tmp").rstrip("/") or "/tmp"]
 DEV_OK = {"/dev/null", "/dev/stdout", "/dev/stderr", "/dev/stdin", "/dev/tty"}
 
+# Windows: commands run in Git Bash. Its POSIX paths (/, /usr, /tmp, /dev) keep the rules
+# above; drive paths (C:\..., /c/...) get the Windows system folders below.
+WINDOWS = os.name == "nt"
+if WINDOWS:
+    _env = [os.environ.get(k) for k in ("SystemRoot", "ProgramFiles", "ProgramFiles(x86)", "ProgramData")]
+    PROTECTED += [os.environ.get("SystemDrive", "C:") + "\\", os.path.dirname(HOME)] + [p for p in _env if p] + \
+        [os.path.join(HOME, d) for d in ("Videos", "OneDrive", "AppData", "AppData\\Local", "AppData\\Roaming")]
+    SYSTEM_TREES += [p for p in _env[:1] if p]
+    TEMP_TREES += [p for p in (os.environ.get("TEMP"), os.environ.get("TMP")) if p]
+
 SHELLS = {"bash", "sh", "zsh", "dash", "ksh", "fish"}
 INTERPRETERS = SHELLS | {"python", "python3", "node", "perl", "ruby", "php"}
 FILE_READERS = {"cat", "less", "more", "head", "tail", "bat", "grep", "rg", "egrep", "fgrep",
@@ -68,8 +79,14 @@ WRAPPERS = {"command", "builtin", "exec", "nohup", "time", "caffeinate", "stdbuf
 
 # ---------------------------------------------------------------- paths
 
+def norm(path):
+    """Comparison key: on Windows, case-insensitive with / as the only separator."""
+    return os.path.normcase(path).replace("\\", "/") if WINDOWS else path
+
+
 def within(path, root):
-    return path == root or path.startswith(root.rstrip("/") + "/")
+    p, r = norm(path), norm(root).rstrip("/")
+    return p == r or p.startswith(r + "/")
 
 
 def short(path):
@@ -90,6 +107,11 @@ def resolve(raw, cwd):
         s = HOME + s[1:]
     elif s.startswith("~"):
         return None  # ~otheruser
+    if WINDOWS and s.startswith("/"):
+        drive = re.match(r"^/([A-Za-z])(/.*)?$", s)  # Git Bash: /c/Users -> C:/Users
+        if not drive:
+            return posixpath.normpath(s)  # Git Bash's own root: /, /usr, /tmp, /dev...
+        s = drive.group(1).upper() + ":" + (drive.group(2) or "/")
     return os.path.normpath(os.path.join(cwd, s))
 
 
@@ -123,7 +145,7 @@ def classify_deletion(raw, cwd, project, recursive, filtered=False):
     has_glob = any(c in raw for c in "*?[")
     base_raw = raw
     if has_glob:  # deleting "dir/*" empties "dir": judge the directory itself
-        parts = raw.split("/")
+        parts = re.split(r"[\\/]", raw) if WINDOWS else raw.split("/")
         idx = next(i for i, p in enumerate(parts) if any(c in p for c in "*?["))
         base_raw = "/".join(parts[:idx]) or ("/" if raw.startswith("/") else ".")
     path = resolve(base_raw, cwd)
@@ -141,7 +163,7 @@ def classify_deletion(raw, cwd, project, recursive, filtered=False):
     if project and within(path, project):
         if filtered:  # find … -name x -delete inside the project removes matches only
             return None, ""
-        if path == project:
+        if norm(path) == norm(project):
             return ASK, "supprimerait tout le projet (%s)" % label
         if within(path, os.path.join(project, ".git")):
             return ASK, "supprimerait l'historique git du projet (%s)" % label
@@ -610,7 +632,7 @@ def project_root(cwd):
     top = git(["rev-parse", "--show-toplevel"], cwd)
     root = top.strip() if top else cwd
     # A home or system folder is not a project: nothing in it gets project leniency.
-    return None if any(root == p for p in PROTECTED) else root
+    return None if any(norm(root) == norm(p) for p in PROTECTED) else root
 
 
 def analyze(payload):

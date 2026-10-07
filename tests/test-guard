@@ -28,6 +28,11 @@ LOGDIR = tempfile.mkdtemp(prefix="guard-log-")
 BASE = os.path.join(HOME, ".cache", "studio-guard-tests")
 
 
+def bash_path(p):
+    """A path as written in a bash command: on Windows (Git Bash) a backslash is an escape."""
+    return p.replace("\\", "/")
+
+
 def fake(prefix, n, alphabet=string.ascii_letters + string.digits):
     return prefix + "".join(random.choice(alphabet) for _ in range(n))
 
@@ -114,9 +119,17 @@ def main():
         bash("deny (reads the Claude token): " + cmd, "deny", cmd, P)
     bash("none: npx hyperframes render", None, "npx hyperframes render", P)
     bash("deny via desktop terminal tool: rm -rf ~", "deny", "rm -rf ~", P, tool="mcp__terminal__run_in_terminal")
+    if os.name == "nt":  # Git Bash: drive paths, quoted backslashes, Windows system folders
+        for cmd in ["rm -rf /c", "rm -rf /c/Users", "rm -rf C:/Windows/System32/drivers",
+                    'rm -rf "C:\\Program Files"', 'rm -rf "%s\\Documents"' % HOME, "rm -rf ~/AppData"]:
+            bash("deny (Windows): " + cmd, "deny", cmd, P)
+        bash("ask (Windows): rm -rf ~/AppData/Local/SomeApp", "ask", "rm -rf ~/AppData/Local/SomeApp", P)
+        temp = os.environ.get("TEMP")
+        if temp:
+            bash("none (Windows): rm -rf <TEMP>/x", None, "rm -rf %s/x" % bash_path(temp), P)
 
     # --- destructive / publishing / exposing: asked ---------------------------------
-    for cmd in ["rm -rf ../x", "rm -rf %s" % outside, "rm -rf $DIR/", 'rm -rf "$(pwd)"',
+    for cmd in ["rm -rf ../x", "rm -rf %s" % bash_path(outside), "rm -rf $DIR/", 'rm -rf "$(pwd)"',
                 "rm -rf .git", "rm -rf .", "rm -rf *", "find ~ -name '*.log' -delete", "ls | xargs rm -rf",
                 "git push --force origin main", "git push -f", "git push origin +main",
                 "git push origin --delete old", "git reset --hard HEAD~1", "git branch -D feature",
@@ -162,7 +175,7 @@ def main():
     r = new_repo()
     write(r, "notes/keys.txt", "anthropic=%s\n" % ANT)
     bash("deny: git add -A && git commit (untracked secret)", "deny", "git add -A && git commit -m wip", r)
-    bash("deny: git commit -am (tracked change) via -C", "deny", "git -C %s add . && git -C %s commit -am x" % (r, r), P)
+    bash("deny: git commit -am (tracked change) via -C", "deny", "git -C %s add . && git -C %s commit -am x" % (bash_path(r), bash_path(r)), P)
 
     r = new_repo()
     write(r, "src/app.js", "console.log('hi')\n")
@@ -243,13 +256,15 @@ def main():
     # The config dir must sit outside the temp trees, which the guard already lets through.
     cfg = os.path.join(BASE, "claude-config")
     mem = os.path.join(cfg, "projects", "-Users-x-proj", "memory")
-    for cmd, expected in [("rm %s/note.md" % mem, None), ("rm -rf %s" % mem, "ask"), ("rm -rf %s/*" % mem, "ask"),
-                          ("rm -rf %s" % os.path.dirname(mem), "ask"),
-                          ("rm %s/projects/memory/x.md" % cfg, "ask")]:
+    bm = bash_path(mem)
+    for cmd, expected in [("rm %s/note.md" % bm, None), ("rm -rf %s" % bm, "ask"), ("rm -rf %s/*" % bm, "ask"),
+                          ("rm -rf %s" % bash_path(os.path.dirname(mem)), "ask"),
+                          ("rm %s/projects/memory/x.md" % bash_path(cfg), "ask")]:
         res = subprocess.run([sys.executable, str(GUARD)], input=json.dumps(
             {"tool_name": "Bash", "tool_input": {"command": cmd}, "cwd": P, "permission_mode": "default"}),
             capture_output=True, text=True, env=dict(os.environ, CLAUDE_CONFIG_DIR=cfg))
-        got = json.loads(res.stdout)["hookSpecificOutput"]["permissionDecision"] if res.stdout.strip() else None
+        out = json.loads(res.stdout) if res.stdout.strip() else {}
+        got = "crash" if "systemMessage" in out else (out.get("hookSpecificOutput") or {}).get("permissionDecision")
         results.append(got == expected)
         if got != expected or VERBOSE:
             print("%s  memory: %-50s expected=%-5s got=%s" % ("ok  " if got == expected else "FAIL",

@@ -152,7 +152,10 @@ def scan_diff(diff):
 
 
 def _git(args, cwd):
-    res = subprocess.run(["git", *args], cwd=cwd, capture_output=True, timeout=20)
+    try:  # a missing cwd (git -C on a path that doesn't exist) is "not a repo", not a crash
+        res = subprocess.run(["git", *args], cwd=cwd, capture_output=True, timeout=20)
+    except (OSError, subprocess.TimeoutExpired):
+        return None
     if res.returncode != 0:
         return None
     return res.stdout[:MAX_DIFF_BYTES].decode("utf-8", "replace")

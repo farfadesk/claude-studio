@@ -22,7 +22,7 @@ Prérequis : le Mode développeur (Paramètres > Système > Avancé sur Windows 
 
 Télécharger `install-windows.bat` seul et le lancer : il demande les droits admin, installe Git si besoin, clone ou met à jour le repo dans `%USERPROFILE%\claude-studio`, vérifie le Mode développeur, lance `install.sh` avec le bash de Git (mêmes liens, index, garde et hooks git que sur macOS), puis installe les plugins si Claude Code est présent. Depuis Git Bash, `./install.sh` seul fait la même installation. Il active `core.symlinks` dans ce repo pour que les liens de `git-hooks/` redeviennent de vrais liens, et s'arrête au lieu de copier en silence si Windows refuse les liens. `verify-windows.bat` vérifie ensuite que tout est en place (lecture seule, sans admin).
 
-Limite connue : le garde (`hooks/guard.py`) raisonne encore en chemins macOS. Sous Windows, il demande confirmation là où il devrait refuser (`rm -rf /`) et prend parfois un dossier du projet pour un dossier extérieur (`tests/test-guard` : 119/134 le 2026-10-07).
+Le garde comprend les commandes Git Bash : chemins `C:\…` (entre guillemets), `C:/…` et `/c/…`, dossiers système de Windows (racine du disque, `Windows`, `Program Files`, `ProgramData`, `Users`, `AppData`…), sans tenir compte de la casse. Limite : les commandes PowerShell (outil PowerShell de Claude Code, ou panneau Terminal sous PowerShell) ne passent pas par lui.
 
 ## Ce qu'il contient
 
