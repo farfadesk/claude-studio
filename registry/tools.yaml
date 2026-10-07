@@ -246,13 +246,17 @@ tools:
   - id: stripe
     name: Stripe MCP
     domain: ecommerce
-    detect: {mcp_server: stripe}
+    detect: {builtin: true}
     drive: mcp
-    mcp: stripe
+    mcp: Stripe (claude.ai connector)
     notes: >
-      Official remote server https://mcp.stripe.com/ (user MCP "stripe",
-      added 2026-10-06). OAuth through /mcp: grant test/sandbox environments
-      only. stripe_api_write covers refunds, invoices and subscriptions;
+      Official server https://mcp.stripe.com/ used through the claude.ai
+      connector "Stripe" (connected 2026-10-07, delivered by the desktop app;
+      tools mcp__<connector uuid>__*). Its OAuth runs on claude.ai: the
+      Claude Code user MCP "stripe" was removed because its localhost OAuth
+      redirect never completed on Windows. Granted the test environment only
+      (list_available_accounts_or_orgs: one account, livemode false); never
+      grant live mode. stripe_api_write covers refunds, invoices and subscriptions;
       Stripe asks a human to approve refunds and payouts. From 2026-10-31 it
       rejects full secret keys and restricted keys without the Agent tag
       (OAuth unaffected). Never use it to move real money.
