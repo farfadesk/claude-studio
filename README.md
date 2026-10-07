@@ -52,7 +52,7 @@ Le garde comprend les commandes Git Bash : chemins `C:\…` (entre guillemets), 
 
 **Vérifier que tout est chargé** : `bin/doctor` démarre une vraie session Claude Code et compare ce qu'elle charge (skills, agents, plugins, serveurs MCP, hooks) à ce que le studio déclare. Il prouve aussi que le garde intercepte une commande. Code de sortie 1 s'il manque quelque chose.
 
-La règle de routage s'appelle **« raisonnement v3 »** (dans `CLAUDE.md`) : grilling avant tout nouveau projet, puis skills / MCP / agents nommés et utilisés à chaque demande. Le tag git `raisonnement-v3` marque l'état vérifié.
+La règle de routage s'appelle **« raisonnement v3 »** (dans `CLAUDE.md`) : grilling avant tout nouveau projet, puis skills / MCP / agents nommés et utilisés à chaque demande. Le tag git `raisonnement-v3` marque l'état vérifié ; `raisonnement-v3.5` le suivant : studio installé sous Windows par liens, garde bash et PowerShell, nouveaux serveurs MCP au registre.
 
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
