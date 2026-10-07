@@ -80,6 +80,12 @@ domains:
     tools: [blender, blender-mcp-community]
     github_lists: [3d, webgl, threejs, webgpu, games]
 
+  - id: game-dev
+    label: Desktop/console games in Unity, game design, Blender-to-engine pipelines, multiplayer
+    skills: [studio-3d, grilling]
+    tools: [unity, blender, blender-mcp-community]
+    github_lists: [gamedev, unity]
+
   - id: cad
     label: Mechanical design, Fusion, manufacturing, 3D printing
     tools: [fusion, orcaslicer, printer3d]
