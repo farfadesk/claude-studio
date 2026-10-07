@@ -94,7 +94,7 @@ def main():
     else:
         fail("~/.claude/CLAUDE.md is not the studio's (run ./install.sh)")
     text = (STUDIO / "CLAUDE.md").read_text()
-    m = re.search(r"raisonnement (v\d+)", text)
+    m = re.search(r"raisonnement (v\d+(?:\.\d+)?)", text)
     ok("routing rule present: raisonnement %s" % m.group(1)) if m else fail("routing rule missing from CLAUDE.md")
 
     print("\nRegistry")
