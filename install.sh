@@ -15,6 +15,33 @@ SETTINGS="$CLAUDE_DIR/settings.json"
 BACKUP_DIR="$CLAUDE_DIR/backups/claude-studio-$(date +%Y%m%d-%H%M%S)"
 MODE="${1:-install}"
 
+# Windows (Git Bash): git stores paths as C:/..., and `ln -s` silently copies
+# unless native symlinks are forced (they need Developer Mode).
+NATIVE_STUDIO="$STUDIO"
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*) WINDOWS=1; NATIVE_STUDIO="$(cygpath -m "$STUDIO")"; export MSYS=winsymlinks:nativestrict ;;
+  *) WINDOWS=0 ;;
+esac
+
+# Windows only: fail early without Developer Mode, and turn the repo's own
+# symlinks (git-hooks/), checked out as text stubs, into real ones.
+windows_symlinks() {
+  [ "$WINDOWS" = 1 ] || return 0
+  local probe
+  probe="$(mktemp -d)"
+  if ! ln -s "$probe" "$probe/link" 2>/dev/null; then
+    rm -rf "$probe"
+    echo "Windows can't create symlinks: turn on Developer Mode (Settings > System > For developers), then re-run." >&2
+    exit 1
+  fi
+  rm -rf "$probe"
+  if [ "$(git -C "$STUDIO" config --get core.symlinks)" != "true" ]; then
+    git -C "$STUDIO" config core.symlinks true
+    git -C "$STUDIO" ls-files -s | awk '$1=="120000"{print $4}' | xargs -r git -C "$STUDIO" checkout-index -f --
+    echo "  git     core.symlinks → true, repo symlinks restored"
+  fi
+}
+
 backup() {
   mkdir -p "$BACKUP_DIR"
   mv "$1" "$BACKUP_DIR/"
@@ -109,18 +136,18 @@ PY
 # Point git's global hooks at git-hooks/ (secret scan for commits you make yourself).
 # Never overrides a core.hooksPath you set to something else.
 configure_git_hooks() {
-  local action="$1" current
+  local action="$1" current hooks="$NATIVE_STUDIO/git-hooks"
   current="$(git config --global --get core.hooksPath || true)"
   if [ "$action" = "install" ]; then
-    if [ "$current" = "$STUDIO/git-hooks" ]; then
+    if [ "$current" = "$hooks" ]; then
       echo "  ok      git core.hooksPath"
     elif [ -z "$current" ]; then
-      git config --global core.hooksPath "$STUDIO/git-hooks"
-      echo "  git     core.hooksPath → $STUDIO/git-hooks"
+      git config --global core.hooksPath "$hooks"
+      echo "  git     core.hooksPath → $hooks"
     else
       echo "  skip    git core.hooksPath is already '$current': left unchanged (studio git hooks inactive)"
     fi
-  elif [ "$current" = "$STUDIO/git-hooks" ]; then
+  elif [ "$current" = "$hooks" ]; then
     git config --global --unset core.hooksPath
     echo "  git     core.hooksPath removed"
   fi
@@ -161,6 +188,7 @@ PYTHON="$(find_python)" || {
 }
 
 echo "Installing studio from $STUDIO into $CLAUDE_DIR"
+windows_symlinks
 link "$STUDIO/CLAUDE.md" "$CLAUDE_DIR/CLAUDE.md"
 for skill in "$STUDIO"/skills/*/; do
   [ -f "$skill/SKILL.md" ] || continue

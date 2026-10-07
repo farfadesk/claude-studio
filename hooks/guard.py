@@ -80,9 +80,10 @@ def resolve(raw, cwd):
     """Absolute normalized path, or None when it depends on something unknown."""
     if re.search(r"\$\(|`", raw):
         return None
-    s = re.sub(r"\$\{?HOME\}?", HOME, raw)
-    s = re.sub(r"\$\{?TMPDIR\}?", os.environ.get("TMPDIR", "/tmp"), s)
-    s = re.sub(r"\$\{?USER\}?", os.environ.get("USER", ""), s)
+    # Callables, not strings: a Windows value (C:\Users\...) would be read as regex escapes.
+    s = re.sub(r"\$\{?HOME\}?", lambda _: HOME, raw)
+    s = re.sub(r"\$\{?TMPDIR\}?", lambda _: os.environ.get("TMPDIR", "/tmp"), s)
+    s = re.sub(r"\$\{?USER\}?", lambda _: os.environ.get("USER", ""), s)
     if "$" in s:
         return None
     if s == "~" or s.startswith("~/"):

@@ -1,8 +1,8 @@
 @echo off
-rem Windows installer for the studio: rules, skills, agents and plugins.
+rem Windows installer for the studio: rules, skills, agents, hooks and plugins.
 rem Download this single file and run it (it asks for admin rights itself).
-rem Copies instead of linking, and skips the hooks (index, guard, git hooks): they are macOS-only.
-rem Run it again to update.
+rem Needs Developer Mode (symlinks): it then runs install.sh with Git's bash, so Windows gets
+rem the same links and hooks (index, guard, git hooks) as macOS. Run it again to update.
 setlocal
 
 net session >nul 2>&1
@@ -26,8 +26,9 @@ if errorlevel 1 (
 where git >nul 2>&1
 if errorlevel 1 goto :nogit
 
-rem Undo leftovers from earlier manual attempts: a global hooksPath pointing at the
-rem macOS git hooks breaks every git command, and a clone made from cmd landed in System32.
+rem Unset the studio's global hooksPath while pulling: until install.sh turns git-hooks\
+rem back into symlinks they are text stubs that break git. install.sh sets it again below.
+rem Also remove a leftover clone that an earlier attempt from cmd put in System32.
 git config --global --get core.hooksPath 2>nul | findstr /i "claude-studio" >nul
 if not errorlevel 1 git config --global --unset core.hooksPath
 if exist "%SystemRoot%\System32\$HOME\claude-studio" rmdir /s /q "%SystemRoot%\System32\$HOME"
@@ -49,22 +50,14 @@ if errorlevel 1 goto :nogit
 git -C "%S%" submodule update --init --recursive
 
 echo.
-echo == 3/5 Rules, skills and agents into %C%
-if not exist "%C%\skills" mkdir "%C%\skills"
-if not exist "%C%\agents" mkdir "%C%\agents"
-rem Keep the first CLAUDE.md that was there before the studio, never overwrite that backup.
-if exist "%C%\CLAUDE.md" if not exist "%C%\CLAUDE.md.before-studio" copy /y "%C%\CLAUDE.md" "%C%\CLAUDE.md.before-studio" >nul
-rem Vendored first, studio last: studio names win on collision, as in install.sh.
-rem Every vendor\<name>\skills and vendor\<name>\agents folder (ecc, gsap, lottie, mattpocock...).
-for /d %%V in ("%S%\vendor\*") do (
-  if exist "%%V\skills" xcopy "%%V\skills" "%C%\skills" /e /i /y /q >nul
-  if exist "%%V\agents" xcopy "%%V\agents" "%C%\agents" /e /i /y /q >nul
-)
-xcopy "%S%\vendor\img2threejs" "%C%\skills\img2threejs" /e /i /y /q >nul
-xcopy "%S%\skills" "%C%\skills" /e /i /y /q >nul
-xcopy "%S%\agents" "%C%\agents" /e /i /y /q >nul
-copy /y "%S%\CLAUDE.md" "%C%\CLAUDE.md" >nul
-echo    done
+echo == 3/5 Rules, skills, agents and hooks: install.sh (symlinks into %C%)
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense 2>nul | findstr /e /c:"0x1" >nul
+if errorlevel 1 goto :nodevmode
+set "GITBASH=%ProgramFiles%\Git\bin\bash.exe"
+if not exist "%GITBASH%" goto :nogit
+rem install.sh backs up whatever it replaces in %C%\backups and is safe to rerun.
+"%GITBASH%" "%S:\=/%/install.sh"
+if errorlevel 1 goto :installfail
 
 echo.
 echo == 4/5 Plugins (keep in sync with registry\plugins.yaml)
@@ -91,6 +84,19 @@ exit /b 0
 
 :nogit
 echo.
-echo Git step failed, see the message above. Nothing was copied.
+echo Git step failed, see the message above. Nothing was installed.
+pause
+exit /b 1
+
+:nodevmode
+echo.
+echo Developer Mode is off, so Windows refuses symlinks. Turn it on in Settings ^> System ^>
+echo Advanced ^> Developer Mode (confirm with Yes), then run this file again. Nothing was installed.
+pause
+exit /b 1
+
+:installfail
+echo.
+echo install.sh failed, see the message above.
 pause
 exit /b 1

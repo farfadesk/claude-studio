@@ -18,9 +18,11 @@ Prérequis : `python3` avec PyYAML, `gh` connecté (pour la bibliothèque GitHub
 
 ### Windows
 
-Télécharger `install-windows.bat` seul et le lancer : il demande les droits admin, installe Git si besoin, clone ou met à jour le repo dans `%USERPROFILE%\claude-studio`, copie `CLAUDE.md`, skills et agents dans `%USERPROFILE%\.claude`, puis installe les plugins si Claude Code est présent. Le relancer pour mettre à jour. `verify-windows.bat` vérifie ensuite que tout est en place (lecture seule, sans admin).
+Prérequis : le Mode développeur (Paramètres > Système > Avancé sur Windows 11 récent, Espace développeurs avant), sans lequel Windows refuse les liens symboliques. Vérifier qu'il tient : `AllowDevelopmentWithoutDevLicense` vaut 1 sous `HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock`.
 
-Limites : copies et non liens (relancer après chaque changement) ; pas d'index au démarrage, pas de garde, pas de scan de secrets git (ces hooks sont écrits pour macOS) ; un skill supprimé du repo reste dans `.claude\skills`.
+Télécharger `install-windows.bat` seul et le lancer : il demande les droits admin, installe Git si besoin, clone ou met à jour le repo dans `%USERPROFILE%\claude-studio`, vérifie le Mode développeur, lance `install.sh` avec le bash de Git (mêmes liens, index, garde et hooks git que sur macOS), puis installe les plugins si Claude Code est présent. Depuis Git Bash, `./install.sh` seul fait la même installation. Il active `core.symlinks` dans ce repo pour que les liens de `git-hooks/` redeviennent de vrais liens, et s'arrête au lieu de copier en silence si Windows refuse les liens. `verify-windows.bat` vérifie ensuite que tout est en place (lecture seule, sans admin).
+
+Limite connue : le garde (`hooks/guard.py`) raisonne encore en chemins macOS. Sous Windows, il demande confirmation là où il devrait refuser (`rm -rf /`) et prend parfois un dossier du projet pour un dossier extérieur (`tests/test-guard` : 119/134 le 2026-10-07).
 
 ## Ce qu'il contient
 

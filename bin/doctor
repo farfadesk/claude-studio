@@ -83,6 +83,7 @@ def live_session():
 
 
 def main():
+    sys.stdout.reconfigure(encoding="utf-8")  # Windows consoles default to cp1252
     print("Studio doctor: %s\n" % STUDIO)
     skills, agents, mapped_skills, mapped_agents, plugins = declared()
 
@@ -147,7 +148,7 @@ def main():
     else:
         fail("guard did not intercept `%s` (tool result: %s)" % (PROBE, guard[:150] or "none"))
     hooks_path = subprocess.run(["git", "config", "--global", "core.hooksPath"], capture_output=True, text=True).stdout.strip()
-    if hooks_path == str(STUDIO / "git-hooks"):
+    if hooks_path and Path(hooks_path).resolve() == (STUDIO / "git-hooks").resolve():  # C:/ vs C:\ on Windows
         dangling = [p.name for p in (STUDIO / "git-hooks").iterdir() if p.is_symlink() and not p.exists()]
         ok("git core.hooksPath → git-hooks/") if not dangling else fail("broken git hook links: " + ", ".join(dangling))
     else:

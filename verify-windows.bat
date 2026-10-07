@@ -15,8 +15,10 @@ if errorlevel 1 (
   goto :summary
 )
 call :ok "git found"
-git config --global --get core.hooksPath 2>nul | findstr /i "claude-studio" >nul
-if errorlevel 1 (call :ok "no macOS git hooks in global config") else (call :fail "global core.hooksPath points to the macOS git hooks, git commands will fail")
+reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v AllowDevelopmentWithoutDevLicense 2>nul | findstr /e /c:"0x1" >nul
+if errorlevel 1 (call :fail "Developer Mode is off: Windows refuses the symlinks install.sh creates") else (call :ok "Developer Mode on")
+git config --global --get core.hooksPath 2>nul | findstr /i /c:"claude-studio/git-hooks" >nul
+if errorlevel 1 (call :fail "global core.hooksPath is not the studio's git-hooks: no secret scan on commits") else (call :ok "git core.hooksPath is the studio's git-hooks")
 if exist "%SystemRoot%\System32\$HOME" (call :warn "leftover folder %SystemRoot%\System32\$HOME") else (call :ok "no leftover folder in System32")
 
 echo.
@@ -32,12 +34,17 @@ if errorlevel 1 (call :warn "could not reach GitHub, skipped the up-to-date chec
   if "!BEHIND!"=="0" (call :ok "repo up to date with GitHub") else (call :warn "repo is !BEHIND! commit(s) behind GitHub, run install-windows.bat again")
 )
 if exist "%S%\vendor\img2threejs\SKILL.md" (call :ok "img2threejs submodule present") else (call :fail "img2threejs submodule missing")
+set "SYM="
+for /f %%v in ('git -C "%S%" config core.symlinks 2^>nul') do set "SYM=%%v"
+if /i "!SYM!"=="true" (call :ok "core.symlinks on: git-hooks are real links") else (call :fail "core.symlinks off: git-hooks are text stubs, run install-windows.bat")
 
 echo.
 echo == Rules
 if exist "%C%\CLAUDE.md" (
   fc /b "%S%\CLAUDE.md" "%C%\CLAUDE.md" >nul
   if errorlevel 1 (call :fail "CLAUDE.md differs from the repo, run install-windows.bat again") else (call :ok "CLAUDE.md matches the repo")
+  dir /al "%C%\CLAUDE.md" >nul 2>&1
+  if errorlevel 1 (call :fail "CLAUDE.md is a copy, not a link: run install-windows.bat") else (call :ok "CLAUDE.md is a link into the repo")
 ) else (call :fail "CLAUDE.md missing in %C%")
 
 echo.
