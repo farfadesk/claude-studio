@@ -90,3 +90,14 @@ evaluated_not_installed:
       to brag-slim by itself. For a video project: install the plugin there
       (`claude plugin marketplace add latent-spaces/brag`, `claude plugin install brag@brag
       --scope project`) together with HyperFrames, HYPERFRAMES_NO_TELEMETRY=1.
+
+  - id: kiln
+    url: https://github.com/codeofaxel/Kiln
+    license: AGPL-3.0
+    date: 2026-10-07
+    decision: not installed
+    why: >
+      3D-printing MCP (design, slice, print) that lists the Creality K1C, but only through
+      Moonraker, like mcp-3D-printer-server (tools.yaml printer3d), which already covers it.
+      Needs a kiln3d.com account (`kiln signin`) and typed acceptance of its terms, and pushes
+      paid tiers. No MCP server drives a stock K1C (WebSocket on 9999) as of this date.

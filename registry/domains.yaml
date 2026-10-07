@@ -61,7 +61,7 @@ domains:
   - id: library
     label: Prior art, dependency and tool choice, capability gaps, public APIs, MCP servers
     skills: [studio-library, search-first, deep-research]
-    tools: [gh]
+    tools: [gh, context7]
 
   - id: codebase
     label: Understanding an existing codebase
@@ -71,17 +71,18 @@ domains:
 
   - id: ecommerce
     label: Storefronts, catalog, cart, checkout, payments
+    tools: [stripe]
     github_lists: [ecommerce, e-commerce, shop]
 
   - id: 3d-web
     label: Three.js, WebGL, WebGPU, configurators, web games, image-to-3D
     skills: [img2threejs]
-    tools: [blender]
+    tools: [blender, blender-mcp-community]
     github_lists: [3d, webgl, threejs, webgpu, games]
 
   - id: cad
-    label: Mechanical design, Fusion, manufacturing
-    tools: [fusion]
+    label: Mechanical design, Fusion, manufacturing, 3D printing
+    tools: [fusion, orcaslicer, printer3d]
     github_lists: [cad, fusion]
 
   - id: electronics

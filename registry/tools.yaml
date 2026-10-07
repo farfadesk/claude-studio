@@ -5,6 +5,7 @@
 #                     ~ expands on both, e.g. ~/AppData/Local/...)
 #   cli: name         installed if found on PATH (or in ~/.local/bin, /opt/homebrew/bin)
 #   builtin: true     provided by the Claude environment itself
+#   mcp_server: name  installed if a user-scope MCP server has that name (~/.claude.json)
 # `drive` says how Claude acts on the tool: cli | mcp | computer-use | none
 # `mcp` is the server prefix of its tools (mcp__<prefix>__*) when drive = mcp.
 
@@ -39,11 +40,69 @@ tools:
     drive: mcp
     mcp: Blender
     notes: >
-      Official Blender Lab MCP (Blender Foundation, GPL-3.0) installed as the
-      Claude Desktop extension blender-mcp (tools mcp__Blender__*). Needs
-      Blender 5.1+ with the Lab add-on running. Executes arbitrary Python
-      without guards (Blender's own warning); the studio guard inspects those
-      scripts. Blender is not installed on this Mac (2026-10-01).
+      Official Blender Lab MCP (Blender Foundation, GPL-3.0). Windows,
+      2026-10-06: Blender 5.2.2 LTS; add-on `mcp` installed in
+      extensions/user_default, port set to 9877 in its preferences (MCP for
+      Blender keeps 9876) and it needs Preferences > System > Network > Allow
+      Online Access. Claude Code user MCP "Blender": `uvx --from
+      git+https://projects.blender.org/lab/blender_mcp.git@v1.0.3#subdirectory=mcp
+      blender-mcp` with BLENDER_MCP_PORT=9877 and BLENDER_PATH (blender.exe,
+      for the *_for_cli headless tools). Keep "Blender" with a capital B in
+      the server name: the guard's settings.json matcher is case-sensitive.
+      Executes arbitrary Python without guards (Blender's own warning); the
+      studio guard inspects those scripts. On the Mac it was the Claude
+      Desktop extension blender-mcp.
+
+  - id: blender-mcp-community
+    name: MCP for Blender (ahujasid)
+    domain: 3d-web
+    detect: {app: ["/Applications/Blender.app", "~/Applications/Blender.app",
+                   "C:/Program Files/Blender Foundation"]}
+    drive: mcp
+    mcp: BlenderMCP
+    notes: >
+      Community server (MIT, github.com/ahujasid/mcp-for-blender): Poly Haven,
+      Sketchfab and Poly Pizza assets, generate_3d (text/image to model, may
+      cost credits), look (viewport images). User MCP "BlenderMCP": `uvx
+      mcp-for-blender` with DISABLE_TELEMETRY=true (otherwise it sends an
+      anonymous usage record). Add-on file from `uvx mcp-for-blender
+      install-addon`, enabled as "Interface: MCP for Blender"; its port (9876)
+      is stored per scene. execute_blender_code runs arbitrary Python, which
+      the studio guard inspects. Added 2026-10-06.
+
+  - id: orcaslicer
+    name: OrcaSlicer
+    domain: cad
+    detect: {app: ["/Applications/OrcaSlicer.app", "C:/Program Files/OrcaSlicer"]}
+    drive: cli
+    notes: >
+      2.4.2 (AGPL-3.0), `winget install -e --id SoftFever.OrcaSlicer`
+      on 2026-10-07. Driven through printer3d (slice_stl), not directly.
+      K1C profiles ship in resources/profiles/Creality: machine "Creality K1C
+      0.4 nozzle", process "0.20mm Standard @Creality K1C 0.4 nozzle",
+      filament "Generic PLA @K1C-all". The _CFS-C variants are for the CFS
+      unit, which is not connected to this printer.
+
+  - id: printer3d
+    name: Creality K1C (Moonraker)
+    domain: cad
+    detect: {mcp_server: printer3d}
+    drive: mcp
+    mcp: printer3d
+    notes: >
+      mcp-3D-printer-server 1.2.11 (GPL-2.0, DMontgomery40). User MCP
+      "printer3d": `npx -y mcp-3d-printer-server@1.2.11`, PRINTER_TYPE=klipper,
+      PRINTER_HOST=192.168.1.162, PRINTER_PORT=7125, SLICER_TYPE=orcaslicer,
+      SLICER_PATH (orca-slicer.exe), SLICER_PROFILE "machine.json;process.json|filament.json"
+      (the K1C profiles above). The K1C (K1C-D409, 0.4 nozzle, bed 229x227 mm)
+      was rooted on 2026-10-07 (printer Settings > Root account information)
+      and given Moonraker + Nginx + Fluidd with Guilouz's Creality Helper
+      Script (Fluidd on :4408). Moonraker trusts 192.168.0.0/16: no API key.
+      A factory reset or a Creality firmware update removes Moonraker: re-root
+      and rerun the Helper Script. The server's `creality` backend does not
+      work on stock K1C firmware (no /api/device/*, only a WebSocket on 9999).
+      Every print start and positive heating asks a human (MCP elicitation):
+      never set PRINT_REQUIRE_CONFIRMATION=0.
 
   # --- Electronics / embedded ----------------------------------------------
   - id: kicad
@@ -169,6 +228,34 @@ tools:
     domain: library
     detect: {cli: gh}
     drive: cli
+
+  - id: context7
+    name: Context7
+    domain: library
+    detect: {mcp_server: context7}
+    drive: mcp
+    mcp: context7
+    notes: >
+      Upstash (MIT), remote https://mcp.context7.com/mcp, user MCP "context7"
+      added 2026-10-06 without a key (free tier about 1000 requests/month since
+      2026-01; signing in through /mcp raises it). Version-specific library
+      docs; ecc:docs-lookup expects its mcp__context7__* tools. Receives
+      library names and questions, not code.
+
+  # --- Commerce ------------------------------------------------------------------
+  - id: stripe
+    name: Stripe MCP
+    domain: ecommerce
+    detect: {mcp_server: stripe}
+    drive: mcp
+    mcp: stripe
+    notes: >
+      Official remote server https://mcp.stripe.com/ (user MCP "stripe",
+      added 2026-10-06). OAuth through /mcp: grant test/sandbox environments
+      only. stripe_api_write covers refunds, invoices and subscriptions;
+      Stripe asks a human to approve refunds and payouts. From 2026-10-31 it
+      rejects full secret keys and restricted keys without the Agent tag
+      (OAuth unaffected). Never use it to move real money.
 
   - id: graphify
     name: graphify
