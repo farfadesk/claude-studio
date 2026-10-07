@@ -90,18 +90,18 @@ find_python() {
 configure_hook() {
   local action="$1" python="${2:-}"
   STUDIO="$STUDIO" SETTINGS="$SETTINGS" ACTION="$action" PY="$python" BACKUP_DIR="$BACKUP_DIR" \
-    /usr/bin/env python3 - <<'PY'
+    PYTHONIOENCODING=utf-8 /usr/bin/env python3 - <<'PY'
 import copy, json, os, shutil
 path, studio, action, py = os.environ["SETTINGS"], os.environ["STUDIO"], os.environ["ACTION"], os.environ["PY"]
 index = '"%s" "%s/bin/build-index"' % (py, studio)
 guard = '"%s" "%s/hooks/guard.py"' % (py, studio)
 SPECS = [  # (event, matcher, command, timeout, status message)
     ("SessionStart", None, index, 15, "Loading studio index"),
-    ("PreToolUse", "Bash|mcp__terminal__run_in_terminal", guard, 20, None),
+    ("PreToolUse", "Bash|PowerShell|mcp__terminal__run_in_terminal", guard, 20, None),
     ("PreToolUse", "Read|Write|Edit|MultiEdit|NotebookEdit", guard, 10, None),
     ("PreToolUse", "mcp__.*([Ff]usion|Blender).*", guard, 10, None),
 ]
-settings = json.load(open(path)) if os.path.exists(path) else {}
+settings = json.load(open(path, encoding="utf-8")) if os.path.exists(path) else {}
 original = copy.deepcopy(settings)
 hooks = settings.setdefault("hooks", {})
 ours = lambda g: any(studio + "/" in h.get("command", "") for h in g.get("hooks", []))
@@ -126,7 +126,7 @@ else:
     if os.path.exists(path):
         os.makedirs(os.environ["BACKUP_DIR"], exist_ok=True)
         shutil.copy2(path, os.path.join(os.environ["BACKUP_DIR"], "settings.json"))
-    with open(path, "w") as f:
+    with open(path, "w", encoding="utf-8") as f:
         json.dump(settings, f, indent=2, ensure_ascii=False)
         f.write("\n")
     print("  hooks   %s: index + guard → %s (previous copy in %s/)" % (action, path, os.environ["BACKUP_DIR"]))

@@ -12,8 +12,9 @@ It fails open: if the guard itself crashes, the call proceeds with a warning.
 It is a guardrail against mistakes, not a sandbox. A determined command (a
 script deleting files, an obfuscated pipeline) can get past it.
 
-Covers: Bash, the desktop terminal tool (mcp__terminal__run_in_terminal, which
-runs outside any sandbox), Read, Write, Edit, MultiEdit, NotebookEdit.
+Covers: Bash, PowerShell (Windows), the desktop terminal tool
+(mcp__terminal__run_in_terminal, which runs outside any sandbox; judged as both bash
+and PowerShell on Windows), Read, Write, Edit, MultiEdit, NotebookEdit.
 Disable: STUDIO_GUARD=off in the environment Claude Code runs with.
 Log of every deny/ask: ~/.claude/studio-guard.log (secrets masked).
 """
@@ -40,6 +41,7 @@ RANK = {None: 0, ASK: 1, DENY: 2}
 # (observed 2026-09-30 in auto mode), so the guard escalates ask → deny.
 UNATTENDED_MODES = {"auto", "bypassPermissions"}
 TERMINAL_TOOLS = {"Bash", "mcp__terminal__run_in_terminal"}
+PS_TOOLS = {"PowerShell"}
 FILE_TOOLS = {"Read", "Write", "Edit", "MultiEdit", "NotebookEdit"}
 
 # Deleting one of these, or anything that contains one of them, is refused.
@@ -103,7 +105,7 @@ def resolve(raw, cwd):
     s = re.sub(r"\$\{?USER\}?", lambda _: os.environ.get("USER", ""), s)
     if "$" in s:
         return None
-    if s == "~" or s.startswith("~/"):
+    if s == "~" or s.startswith("~/") or (WINDOWS and s.startswith("~\\")):
         s = HOME + s[1:]
     elif s.startswith("~"):
         return None  # ~otheruser
@@ -208,12 +210,12 @@ def tokenize(cmd):
     return list(lex)
 
 
-def segments(cmd):
+def segments(cmd, tokenizer=tokenize):
     """Split a command line into simple commands.
 
     Yields dicts: argv, redirects (target paths), op (operator before it).
     """
-    tokens = tokenize(cmd)
+    tokens = tokenizer(cmd)
     seg, op, redirect_next = {"argv": [], "redirects": [], "op": None}, None, False
     for tok in tokens:
         if tok and all(c in ";&|()\n" for c in tok):
@@ -557,6 +559,184 @@ def analyze_command(command, cwd, project):
     return out
 
 
+# ---------------------------------------------------------------- PowerShell
+
+# Cmdlets, aliases and cmd.exe commands mapped to the rules above. Everything not listed
+# here (git, gh, npm, docker…) goes through analyze_segment unchanged.
+PS_DELETE = {"remove-item", "ri", "rm", "rmdir", "rd", "del", "erase"}
+PS_MOVE = {"move-item", "mi", "move", "mv"}
+PS_READ = {"get-content", "gc", "type", "cat"}
+PS_COPY = {"copy-item", "cpi", "copy", "cp"}
+PS_WRITE = {"set-content", "sc", "add-content", "ac", "out-file", "tee-object", "tee"}
+PS_LIST = {"get-childitem", "gci", "ls", "dir", "get-item", "gi"}
+PS_CD = {"set-location", "sl", "cd", "chdir", "pushd"}
+PS_DISK = {"format-volume", "clear-disk", "initialize-disk", "remove-partition", "diskpart"}
+PS_VALUE_PARAMS = {"-path", "-literalpath", "-lp", "-filter", "-include", "-exclude", "-destination",
+                   "-filepath", "-value", "-depth", "-encoding", "-attributes"}
+PS_VAR = re.compile(r"(?i)\$\{?(env:[A-Za-z_][\w()]*|home|pwd)\}?")
+PS_HERESTRING = re.compile(r"@(['\"])\r?\n.*?\r?\n\1@", re.S)
+PS_PROVIDER = re.compile(r"(?i)^(hk(lm|cu|cr|u|cc)|registry|cert|env|variable|function|alias|wsman):")
+PS_DOWNLOAD = re.compile(r"(?i)\b(irm|iwr|invoke-restmethod|invoke-webrequest|downloadstring|start-bitstransfer|curl|wget)\b")
+
+
+def tokenize_ps(cmd):
+    """PowerShell escapes with a backtick; a backslash is a path separator."""
+    lex = shlex.shlex(cmd, posix=True, punctuation_chars=";&|()<>\n")
+    lex.whitespace, lex.whitespace_split, lex.commenters, lex.escape = " \t\r", True, "", "`"
+    return list(lex)
+
+
+def expand_ps(token, cwd):
+    """$HOME, $PWD and set $env: variables; anything else stays unresolved."""
+    def value(m):
+        name = m.group(1).lower()
+        if name == "home":
+            return HOME
+        if name == "pwd":
+            return cwd
+        return os.environ.get(m.group(1)[4:], m.group(0))
+    return PS_VAR.sub(value, token)
+
+
+def ps_params(args):
+    """({'-path': [...], …}, positional) for the parameters that take a value."""
+    named, positional, i = {}, [], 0
+    while i < len(args):
+        a = args[i]
+        m = re.match(r"^(-[A-Za-z]+):(.+)$", a)
+        if m:
+            named.setdefault(m.group(1).lower(), []).append(m.group(2))
+        elif a.lower() in PS_VALUE_PARAMS and i + 1 < len(args):
+            named.setdefault(a.lower(), []).append(args[i + 1])
+            i += 1
+        elif not a.startswith("-"):
+            positional.append(a)
+        i += 1
+    return named, positional
+
+
+def ps_paths(named, positional):
+    return named.get("-path", []) + named.get("-literalpath", []) + named.get("-lp", []) + positional
+
+
+def analyze_powershell(command, cwd, project):
+    command = PS_HERESTRING.sub("''", command)
+    out = []
+    if re.search(r"(?i)\b(iex|invoke-expression)\b", command) and PS_DOWNLOAD.search(command):
+        out.append((ASK, "télécharge un script et l'exécute directement (PowerShell)"))
+    try:
+        segs = list(segments(command, tokenize_ps))
+    except ValueError:  # unbalanced quotes
+        if re.search(r"(?i)\b(remove-item|rm|rd|rmdir|del)\b.*\s-r", command):
+            out.append((ASK, "commande PowerShell impossible à analyser contenant une suppression récursive"))
+        return out
+    chain, prev = {"cwd": cwd}, None
+    for seg in segs:
+        argv = [expand_ps(a, chain["cwd"]) for a in seg["argv"]]
+        redirects = [expand_ps(r, chain["cwd"]) for r in seg["redirects"]]
+        out += analyze_ps_segment(argv, redirects, chain["cwd"], project, chain,
+                                  prev if seg["op"] == "|" else None)
+        prev = argv
+    return out
+
+
+def analyze_ps_segment(argv, redirects, cwd, project, chain, prev):
+    out = []
+    if argv and os.path.basename(argv[0]).lower() == "sudo":  # Windows 11 sudo
+        out.append((ASK, "sudo : exécution avec les droits administrateur"))
+        argv = argv[1:]
+    if not argv:
+        return out + analyze_segment([], redirects, cwd, project, chain, None)
+    name = os.path.basename(argv[0]).lower()
+    name = name[:-4] if name.endswith(".exe") else name
+    args, low = argv[1:], [a.lower() for a in argv[1:]]
+
+    if name == "cmd" and {"/c", "/k"} & set(low):
+        i = max(low.index(f) for f in ("/c", "/k") if f in low)
+        return out + analyze_powershell(" ".join(args[i + 1:]), cwd, project)
+    if name in ("powershell", "pwsh"):
+        if {"-encodedcommand", "-enc", "-ec", "-e"} & set(low):
+            return out + [(ASK, "commande PowerShell encodée : contenu non vérifiable par le garde")]
+        if {"-command", "-c"} & set(low):
+            i = max(low.index(f) for f in ("-command", "-c") if f in low)
+            return out + analyze_powershell(" ".join(args[i + 1:]), cwd, project)
+    if name in PS_DISK or (name == "format" and any(re.match(r"^[A-Za-z]:$", a) for a in args)):
+        return out + [(DENY, "%s formate ou efface un disque" % argv[0])]
+    if name in ("vssadmin", "wbadmin") and "delete" in low:
+        return out + [(DENY, "%s supprime les sauvegardes et points de restauration de Windows" % name)]
+    if name == "set-mppreference" and any(a.startswith("-disable") for a in low):
+        return out + [(DENY, "Set-MpPreference désactive une protection de Microsoft Defender")]
+    if name == "bcdedit" and {"/set", "/delete", "/deletevalue"} & set(low):
+        return out + [(DENY, "bcdedit modifie le démarrage de Windows")]
+    if name in ("stop-computer", "restart-computer"):
+        return out + [(ASK, "%s : éteint ou redémarre l'ordinateur" % argv[0])]
+    if name == "set-executionpolicy" and {"unrestricted", "bypass"} & set(low):
+        return out + [(ASK, "Set-ExecutionPolicy affaiblit la protection contre les scripts")]
+    if name == "reg" and low[:1] == ["delete"]:
+        return out + [(ASK, "reg delete supprime des clés du registre")]
+    if name in PS_LIST and any(a.rstrip("\\/") == "env:" for a in low):
+        return out + [(ASK, "affiche toutes les variables d'environnement, qui peuvent contenir des secrets")]
+
+    if name in PS_DELETE:
+        args = [a for a in args if not re.match(r"^/[A-Za-z?]$", a)]  # cmd.exe switches: rd /s /q
+        named, positional = ps_params(args)
+        targets = ps_paths(named, positional)
+        if not targets and prev:
+            return out + ps_pipeline_deletion(prev, cwd, project)
+        filtered = bool(named.get("-filter") or named.get("-include") or named.get("-exclude"))
+        for t in targets:
+            if PS_PROVIDER.match(t):
+                out.append((ASK, "%s dans %s : registre ou autre fournisseur PowerShell" % (argv[0], t)))
+                continue
+            decision, why = classify_deletion(t, cwd, project, True, filtered=filtered)
+            if decision:
+                out.append((decision, "%s %s" % (argv[0], why)))
+        return out
+    if name in PS_MOVE or name in PS_COPY:
+        named, positional = ps_params(args)
+        sources = ps_paths(named, positional if named.get("-destination") else positional[:-1])
+        for s in sources:
+            if name in PS_MOVE:
+                decision, why = classify_deletion(s, cwd, project, True)
+                if decision == DENY:
+                    out.append((DENY, "%s déplacerait %s" % (argv[0], why.replace("supprimerait ", ""))))
+            else:
+                path = resolve(s, cwd)
+                if path and is_secret_file(path):
+                    out.append((ASK, "%s %s : copie d'un fichier de secrets" % (argv[0], short(path))))
+        return out
+    if name in PS_READ:
+        for p in ps_paths(*ps_params(args)):
+            path = resolve(p, cwd)
+            if path and is_secret_file(path):
+                out.append((ASK, "%s %s : le contenu d'un fichier de secrets entrerait dans la conversation"
+                            % (argv[0], short(path))))
+        return out
+    if name in PS_WRITE:
+        named, positional = ps_params(args)
+        targets = named.get("-path", []) + named.get("-filepath", []) + named.get("-literalpath", []) or positional[:1]
+        return out + analyze_segment([], targets + redirects, cwd, project, chain, None)
+    if name in PS_CD:
+        target = ps_paths(*ps_params(args))[:1]
+        return out + analyze_segment(["cd"] + target, redirects, cwd, project, chain, None)
+    return out + analyze_segment([name] + args, redirects, cwd, project, chain, None)
+
+
+def ps_pipeline_deletion(prev, cwd, project):
+    """`Get-ChildItem … | Remove-Item`: judge what the listing starts from."""
+    name = os.path.basename(prev[0]).lower() if prev else ""
+    if name not in PS_LIST:
+        return [(ASK, "suppression via un pipeline PowerShell : cibles inconnues à l'avance")]
+    named, positional = ps_params(prev[1:])
+    filtered = bool(named.get("-filter") or named.get("-include") or named.get("-exclude"))
+    out = []
+    for p in ps_paths(named, positional) or ["."]:
+        decision, why = classify_deletion(p, cwd, project, True, filtered=filtered or any(c in p for c in "*?["))
+        if decision:
+            out.append((decision, "%s | Remove-Item %s" % (prev[0], why)))
+    return out
+
+
 # ---------------------------------------------------------------- file tools
 
 def git_ignored(path):
@@ -639,10 +819,15 @@ def analyze(payload):
     tool = payload.get("tool_name", "")
     inp = payload.get("tool_input") or {}
     cwd = payload.get("cwd") or os.getcwd()
-    if tool in TERMINAL_TOOLS:
+    if tool in TERMINAL_TOOLS or tool in PS_TOOLS:
         if inp.get("cwd"):
             cwd = resolve(inp["cwd"], cwd) or cwd
-        results = analyze_command(inp.get("command") or "", cwd, project_root(cwd))
+        command, project, results = inp.get("command") or "", project_root(cwd), []
+        if tool in TERMINAL_TOOLS:
+            results += analyze_command(command, cwd, project)
+        # The desktop terminal on Windows may be PowerShell: judge it both ways.
+        if tool in PS_TOOLS or (WINDOWS and tool == "mcp__terminal__run_in_terminal"):
+            results += analyze_powershell(command, cwd, project)
     elif tool in FILE_TOOLS:
         results = analyze_file_tool(tool, inp, cwd)
     elif SCRIPT_TOOL.match(tool):
@@ -663,13 +848,13 @@ def mask_secrets(text):
 def log(decision, payload, reasons):
     try:
         if os.path.exists(LOG_PATH) and os.path.getsize(LOG_PATH) > 1_000_000:
-            with open(LOG_PATH) as f:
+            with open(LOG_PATH, encoding="utf-8", errors="replace") as f:
                 keep = f.readlines()[-2000:]
-            with open(LOG_PATH, "w") as f:
+            with open(LOG_PATH, "w", encoding="utf-8") as f:
                 f.writelines(keep)
         inp = payload.get("tool_input") or {}
         detail = inp.get("command") or inp.get("file_path") or inp.get("notebook_path") or ""
-        with open(LOG_PATH, "a") as f:
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
             f.write(json.dumps({
                 "ts": dt.datetime.now().isoformat(timespec="seconds"),
                 "decision": decision, "tool": payload.get("tool_name"),
@@ -684,6 +869,7 @@ def log(decision, payload, reasons):
 def main():
     if os.environ.get("STUDIO_GUARD", "").lower() in ("off", "0", "false"):
         return 0
+    sys.stdout.reconfigure(encoding="utf-8")  # Claude Code reads hook output as UTF-8 (Windows defaults to cp1252)
     try:
         payload = json.load(sys.stdin)
     except ValueError:
