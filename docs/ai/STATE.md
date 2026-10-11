@@ -30,7 +30,7 @@ destructive actions, and a registry that shows what is really installed.
 - 2026-10-11: `doctor` 63/63 skills and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
 
 ## Next
-- Commit the REA agent and the project-memory rule; push when the owner says so.
+- Nothing pending. REA agent, project-memory rule and the Unity registry commit are on GitHub (`471492c`, 2026-10-11).
 
 ## Open
 - `doctor`: `domains.yaml` names `graphify` and `skill-creator`, not installed on this PC.
