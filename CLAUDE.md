@@ -35,6 +35,15 @@ For non-trivial tasks: understand → inspect → discover capabilities → rese
 Don't stop at the first implementation while obvious problems remain.
 For "build X for Y" requests, understand the product, its audience and the required functionality before writing code.
 
+## Project memory
+
+In every project you work on (not a throwaway scratch task), keep two short files so that neither you nor a later session has to reread the code or this conversation:
+
+- `docs/ai/MAP.md`: where things are. Entry points, modules and what each owns, key files, commands (install, run, test, build, deploy), configuration and environment variable names (never values), external services. One line per item, paths relative to the repo.
+- `docs/ai/STATE.md`: the goal and constraints, decisions with their date and reason (mine and yours), what is done, what is in progress, next steps, open questions.
+
+At the start of a session, read them before exploring, then open only the files the task needs. Create them during the first real work in a project. Update MAP.md when the structure changes, and STATE.md after each decision or milestone and before a long task risks compacting the context. Keep each under about 150 lines: summarize and point to files, don't copy code. The project's `CLAUDE.md` imports it with `@docs/ai/STATE.md` (from `.claude/CLAUDE.md`: `@../docs/ai/STATE.md`) so it is reloaded automatically after compaction; add that line if it is missing. Never write secrets or personal data in them. Your auto-memory keeps my preferences and feedback; these files keep the project.
+
 ## Capability discovery
 
 My capabilities live in four layers. Use the right one at the right moment, never everything at once.
