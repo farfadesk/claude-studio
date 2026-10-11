@@ -253,6 +253,21 @@ tools:
     detect: {cli: gh}
     drive: cli
 
+  - id: rea
+    name: REA (rea-agents)
+    domain: reverse-engineering
+    detect: {cli: npx}
+    drive: mcp
+    mcp: rea
+    notes: >
+      MCP server of morluto/rea (MIT), run by npx as rea-agents@6.4.0 and
+      scoped to the `reverse-engineer` agent (inline mcpServers): it is not in
+      the global MCP config, so other sessions don't load its large tool
+      catalog. Without extra engines it covers JavaScript/Electron, archives,
+      PE resources, .NET assemblies and HAR captures. Native decompilation
+      needs Ghidra + a JDK, Hopper or IDA; Android code needs JADX + a JDK:
+      none installed on this PC (2026-10-11). Added 2026-10-11.
+
   - id: context7
     name: Context7
     domain: library

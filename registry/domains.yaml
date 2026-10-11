@@ -69,6 +69,12 @@ domains:
     agents: [code-explorer]
     tools: [graphify]
 
+  - id: reverse-engineering
+    label: Shipped apps, binaries, packages and firmware - how they work, version diffs, decompilation
+    skills: [reverse-engineer-anything]
+    agents: [reverse-engineer]
+    tools: [rea]
+
   - id: ecommerce
     label: Storefronts, catalog, cart, checkout, payments
     tools: [stripe]
