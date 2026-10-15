@@ -70,6 +70,7 @@ Keep to what the task needs (usually 1–3). Synthesize their findings yourself 
 
 Choose the stack from the requirements: performance, ecosystem, maintainability, browser and device support, accessibility, deployment, licensing, security, existing constraints. React, Next.js, TypeScript, Tailwind, shadcn and Motion are good web defaults, not obligations.
 The web is not the only domain. Embedded (STM32, Arduino), CAD (Fusion), 3D and mobile (Kotlin/Android) are first-class.
+Game and mod assets: fal is disabled. Make assets by code (pixel art, SVG, procedural textures, low-poly via text-to-cad GLB, synthesized SFX) or take them from CC0 libraries (Kenney, Poly Haven); never ask for a fal key. Use `um comfy` only if ComfyUI is running.
 
 ## Security and privacy
 
