@@ -134,6 +134,15 @@ if not env:
     settings.pop("env")
 DENIED = [  # plugin MCP servers we never use (registry/plugins.yaml says why)
     {"serverUrl": "https://mcp.fal.ai/*"},  # universal-modder's fal: paid, no key
+    # desktop `design` and `sp-global` plugins (2026-10-06 decision); this also blocks a
+    # claude.ai connector to the same service: drop the line to use one.
+    {"serverUrl": "https://mcp.slack.com/*"},
+    {"serverUrl": "https://mcp.linear.app/*"},
+    {"serverUrl": "https://mcp.asana.com/*"},
+    {"serverUrl": "https://mcp.atlassian.com/*"},
+    {"serverUrl": "https://mcp.notion.com/*"},
+    {"serverUrl": "https://mcp.intercom.com/*"},
+    {"serverUrl": "https://kfinance.kensho.com/*"},  # S&P Global
 ]
 denied = settings.setdefault("deniedMcpServers", [])
 for entry in DENIED:

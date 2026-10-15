@@ -44,6 +44,10 @@ destructive actions, and a registry that shows what is really installed.
   `--plugins` installs the watch-skill CLI. Fusion still failing (app not running).
 - 2026-10-15: fal declined by the owner (paid): install.sh writes `deniedMcpServers`
   `https://mcp.fal.ai/*`; `claude mcp list` no longer shows it. No ComfyUI for now.
+- 2026-10-15: the 2026-10-06 MCP denials were missing on this Mac (likely PC-only); now in
+  install.sh DENIED for every machine: Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P
+  (kfinance.kensho.com), by serverUrl. Desktop-plugin servers are invisible to the CLI: confirm
+  after an app restart that they no longer show "requires authentication".
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
@@ -58,9 +62,6 @@ destructive actions, and a registry that shows what is really installed.
    - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma, Context7; Fusion MCP failed to connect (2026-10-15).
 
 ## Open
-- The 2026-10-06 denial of Slack/Linear/Asana/Atlassian/Notion/Intercom/S&P MCP servers is NOT
-  present on this Mac (no `deniedMcpServers` anywhere before 2026-10-15; likely PC-only). Decide
-  whether to add them to DENIED in install.sh so every machine gets them.
 - `doctor`: `domains.yaml` names `skill-creator`, not installed on this PC (graphify now shows installed in the index; recheck).
 - Guard limits: script contents (.ps1, python) are not analyzed; the desktop terminal is judged as both bash and PowerShell and may over-ask.
 - No native reverse-engineering engine installed (Ghidra + JDK, JADX).
