@@ -46,8 +46,7 @@ domains:
     label: Clarifying intent, planning, debugging, TDD, minimal code, architecture decisions, git
     skills: [grilling, grill-me, coding-standards, architecture-decision-records, git-workflow, tdd-workflow]
     agents: [architect, planner, refactor-cleaner, doc-updater, tdd-guide]
-    plugins: [superpowers@claude-plugins-official, ponytail@ponytail,
-              i-have-adhd@i-have-adhd, andrej-karpathy-skills@karpathy-skills]
+    plugins: [superpowers@claude-plugins-official, ponytail@ponytail]
 
   - id: qa
     label: Verification, visual QA, accessibility, code and security review
@@ -71,6 +70,10 @@ domains:
     label: Understanding video, audio and screen recordings (transcripts, frames, what happened)
     plugins: [watch-skill@watch-skill]
     tools: [ffmpeg]
+
+  - id: local-ai
+    label: Local model for heavy private code (IA locale app, LM Studio, LM Link to the PC)
+    tools: [lm-studio]
 
   - id: library
     label: Prior art, dependency and tool choice, capability gaps, public APIs, MCP servers

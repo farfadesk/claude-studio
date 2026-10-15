@@ -132,6 +132,23 @@ for key, value in ENV.items():
         env.pop(key)
 if not env:
     settings.pop("env")
+# skillListingBudgetFraction 0.006 was tried on 2026-10-15 and dropped: studio-* skills lost
+# their descriptions and stopped triggering (7 eval failures). Remove it if an older run set it.
+if settings.get("skillListingBudgetFraction") == 0.006:
+    settings.pop("skillListingBudgetFraction")
+# superpowers' SessionStart hook injects using-superpowers (its "1% rule", overridden by
+# CLAUDE.md) into every session. Neutralize it in each cached version; rerun after a plugin update.
+import glob
+for hooks_json in glob.glob(os.path.join(os.path.dirname(path), "plugins", "cache",
+                                         "claude-plugins-official", "superpowers", "*", "hooks", "hooks.json")):
+    orig = hooks_json + ".studio-orig"
+    if action == "install" and "session-start" in open(hooks_json, encoding="utf-8").read():
+        os.replace(hooks_json, orig)
+        with open(hooks_json, "w", encoding="utf-8") as f:
+            f.write('{"hooks": {}}\n')
+        print("  patch   superpowers SessionStart hook off: %s" % hooks_json)
+    elif action != "install" and os.path.exists(orig):
+        os.replace(orig, hooks_json)
 DENIED = [  # plugin MCP servers we never use (registry/plugins.yaml says why)
     {"serverUrl": "https://mcp.fal.ai/*"},  # universal-modder's fal: paid, no key
     # desktop `design` and `sp-global` plugins (2026-10-06 decision); this also blocks a
@@ -265,6 +282,25 @@ else
   echo "  skip    vault: run 'gh auth login', then rerun (repo farfadesk/obsidian-studio, private)"
 fi
 [ -d "$VAULT" ] && "$PYTHON" "$STUDIO/bin/vault-index" "$VAULT"  # graph link notes, one per GitHub repo
+
+# "IA locale": isolated VS Code + Claude Code extension on the LM Studio model (local-ai/settings.json).
+IA="$HOME/.ia-locale"
+CODE=""
+for c in "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" \
+         "${LOCALAPPDATA:-}/Programs/Microsoft VS Code/bin/code"; do [ -x "$c" ] && { CODE="$c"; break; }; done
+if [ -n "$CODE" ]; then
+  mkdir -p "$IA/data/User"
+  cp "$STUDIO/local-ai/settings.json" "$IA/data/User/settings.json"
+  ls -d "$IA"/extensions/anthropic.claude-code-* >/dev/null 2>&1 ||
+    "$CODE" --user-data-dir "$IA/data" --extensions-dir "$IA/extensions" --install-extension anthropic.claude-code >/dev/null
+  if [ "$(uname)" = "Darwin" ]; then  # rewritten each run (cheap), so a fix here reaches every Mac
+    mkdir -p "$HOME/Applications"
+    osacompile -o "$HOME/Applications/IA locale.app" -e "do shell script \"open -na 'Visual Studio Code' --args --user-data-dir \" & quoted form of \"$IA/data\" & \" --extensions-dir \" & quoted form of \"$IA/extensions\""
+  fi
+  echo "  ok      IA locale ($IA; app: ~/Applications/IA locale.app on macOS, Start menu on Windows)"
+else
+  echo "  skip    IA locale: VS Code not found"
+fi
 
 echo "Checking the index…"
 "$PYTHON" "$STUDIO/bin/build-index" --plain | head -3

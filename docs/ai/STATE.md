@@ -72,6 +72,23 @@ destructive actions, and a registry that shows what is really installed.
   small edits). CLAUDE.md "Use without being asked" rule (debugging at investigation start, deep-research, humanizer,
   watch-skill, reverse-engineer agent). Evals track agents; 58/58 incl. 18 over-use traps.
 - 2026-10-15: skills NOT moved to Obsidian (selection uses the native descriptions; reading a vault catalogue per task would cost tokens). Instead: generated catalogue `Catalogue/<domain>.md` for the owner (205 entries), and the index says to combine skills across domains.
+- 2026-10-16 IA locale (owner, 2 grilling rounds): heavy private code on a local model, LM Studio, separate app,
+  same skills/hooks. Chosen: isolated VS Code "IA locale" + Claude Code extension pointed at LM Studio (only option
+  with CLAUDE.md + skills + hooks/guard and a separate app; Claude desktop 3P mode would take over the whole app,
+  OpenCode has no hooks). Model served by the PC (12 GB GPU) through LM Link; benchmark gpt-oss-20b / Devstral Small 2
+  / Gemma 4 on the PC before fixing the model (placeholder `openai/gpt-oss-20b` in local-ai/settings.json).
+  Obsidian chat: plugin ChatGPT MD (MIT, LM Studio native), agent note generated from CLAUDE.md. AirLLM rejected (too slow).
+  Smoke test on the Mac (qwen3-4b): local session loads 154 skills, the index hook and plugin MCP servers; claude.ai
+  connectors must be off (ENABLE_CLAUDEAI_MCP_SERVERS=false, else ~128 tool schemas overflow even 64k context);
+  `--parallel 1` needed; the M1 8 GB ran out of GPU memory after 21 min: the Mac cannot host the model.
+  Guard firing on a local-model tool call not verified (no tool call happened).
+- 2026-10-16: IA locale has its own skills (owner): `local-ai/plugin/skills/<name>/SKILL.md`, loaded only by the app
+  through CLAUDE_CODE_PLUGIN_DIRS (documented, Claude Code >= 2.1.280); verified a probe skill loads with the variable
+  and is absent from a normal session. Listed in the vault as Catalogue/ia-locale.md. macOS app launches via
+  `open -na 'Visual Studio Code' --args ...` (the shell-script version did not start).
+- 2026-10-16 token pass (owner approved 1-4 in the side session): descriptions shortened, karpathy/adhd uninstalled,
+  superpowers SessionStart hook neutralized by install.sh (~850 tokens/session). skillListingBudgetFraction 0.006
+  DROPPED: the side session's evals had 7 real failures, all studio-* skills not triggering, before its usage limit.
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
@@ -85,6 +102,10 @@ destructive actions, and a registry that shows what is really installed.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
+- On the PC (owner present): run install-windows.bat, open LM Studio once, `lms login` + `lms link enable`, download
+  the 3 candidate models, benchmark them (trigger evals + a real coding task + a guard-deny check), set the winner in
+  local-ai/settings.json. On the Mac: `lms login` + LM Link, then open "IA locale". Install ChatGPT MD in Obsidian.
+- Guard false positive: `curl localhost... | python3 -c` (stdin is data, not code) is blocked as download-and-run.
 - Owner: push `ci-and-fast-guard-tests` and check the first Actions run (Windows python3 shim and symlinks untested).
 - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma auth, Context7;
   yt-dlp for watch-skill URLs. Fusion MCP answers only while Fusion runs.

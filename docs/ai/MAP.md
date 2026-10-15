@@ -13,6 +13,11 @@ exploring; open only what the task needs.
 - `bin/sync-github`: refreshes `registry/github.json`; the index runs it weekly.
 - `bin/vault-index`: writes the Obsidian graph notes (`Studio.md` → one note per GitHub repo → its MAP/STATE/Rapports) and `Catalogue/<domain>.md` (every skill, agent, plugin and tool with its description, for the owner; Claude never reads it); run by the post-commit hook and install.sh.
 
+## IA locale (local model)
+- `local-ai/settings.json`: settings of the isolated VS Code "IA locale" (Claude Code extension → LM Studio on localhost:1234, connectors off, model name). install.sh copies it to `~/.ia-locale/data/User/`.
+- `bin/ia-locale [FOLDER]`: opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
+- Model served by LM Studio (`~/.lmstudio/bin/lms`), on the PC via LM Link; `vault-index` writes `ChatGPT_MD/agents/Consignes studio.md` (CLAUDE.md as the Obsidian chat's system prompt).
+
 ## Rules and docs
 - `CLAUDE.md`: global rules, linked as `~/.claude/CLAUDE.md`, loaded in every session.
 - `.claude/CLAUDE.md`: this repo's project memory (imports `docs/ai/STATE.md`).
@@ -45,7 +50,8 @@ exploring; open only what the task needs.
 - `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not).
 
 ## Outside the repo (this machine)
-- `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT) and `deniedMcpServers`, all written by `install.sh`; `enabledPlugins` by the plugin manager.
+- `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT), `deniedMcpServers` and `skillListingBudgetFraction`, all written by `install.sh`; `enabledPlugins` by the plugin manager.
+- `~/.claude/plugins/cache/claude-plugins-official/superpowers/*/hooks/hooks.json`: emptied by `install.sh` (original kept as `.studio-orig`).
 - `~/.claude.json`: user-scope MCP servers added with `claude mcp add`; differs per machine (Mac 2026-10-15: only `fusion`).
 - `~/Obsidian/Studio`: Obsidian vault, private repo `farfadesk/obsidian-studio`, cloned by `install.sh`; `Projets/<repo>/` holds MAP/STATE copies and `Rapports/`.
 - `~/.claude/backups/claude-studio-*`: whatever `install.sh` replaced.

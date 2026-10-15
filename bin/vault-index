@@ -4,7 +4,9 @@
 Studio.md links every project and the catalogue; Projets/<repo>/<repo>.md links
 every note in that project's folder (MAP, STATE, Rapports/..., the owner's own
 notes); Catalogue/<domain>.md lists each domain's skills, agents, plugins and
-tools with their descriptions (for the owner to browse; Claude never reads it). The
+tools with their descriptions (for the owner to browse; Claude never reads it);
+ChatGPT_MD/agents/Consignes studio.md turns CLAUDE.md into the system prompt of
+the local model used by the ChatGPT MD plugin (model from local-ai/settings.json). The
 project list is the owner's GitHub repos (registry/github.json) plus any
 folder already in Projets/. Files are rewritten only when their content
 changes, so a run with nothing new leaves git clean.
@@ -135,12 +137,36 @@ def catalogue():
                       " ".join(str(t.get("notes", "")).split())[:300]) for t in dom_tools] + [""]
         write(VAULT / "Catalogue" / (d["id"] + ".md"), "\n".join(lines).rstrip() + "\n")
         ids.append((d["id"], d.get("label", "")))
+    local = sorted((STUDIO / "local-ai" / "plugin" / "skills").glob("*/SKILL.md"))
+    lines = ["---", "tags: [catalogue]", "---", "", "# IA locale : skills réservés", "",
+             "Chargés seulement par l'app « IA locale » (`local-ai/plugin/skills/`) ; Claude ne les voit pas. "
+             "Retour : [[Catalogue]]", ""]
+    lines += ["- **%s** — %s" % (p.parent.name, frontmatter(p).get("description", "")) for p in local] or \
+             ["Aucun pour l'instant : ajoute un dossier `local-ai/plugin/skills/<nom>/SKILL.md` dans claude-studio."]
+    write(VAULT / "Catalogue" / "ia-locale.md", "\n".join(lines) + "\n")
+    ids.append(("ia-locale", "Skills réservés à l'IA locale"))
     index = ["# Catalogue", "", "Ce que le studio sait faire, par domaine. Généré par "
              "`~/claude-studio/bin/vault-index` depuis le registre ; ne pas éditer à la main.", "",
              "Retour : [[Studio]]", ""]
     index += ["- [[Catalogue/%s|%s]] — %s" % (i, i, label) for i, label in ids]
     write(VAULT / "Catalogue.md", "\n".join(index) + "\n")
     return ids
+
+
+def local_agent():
+    """ChatGPT MD agent note: CLAUDE.md as the system prompt of the local model."""
+    try:
+        rules = (STUDIO / "CLAUDE.md").read_text(encoding="utf-8")
+        cfg = json.loads((STUDIO / "local-ai" / "settings.json").read_text(encoding="utf-8"))
+        model = next(e["value"] for e in cfg["claudeCode.environmentVariables"] if e["name"] == "ANTHROPIC_MODEL")
+    except (OSError, ValueError, StopIteration, KeyError):
+        return
+    head = ("---\nmodel: lmstudio@%s\ntemperature: 0.3\n---\n\n"
+            "You run locally in the owner's Obsidian vault, without tools, skills or agents. Apply the rules below "
+            "where they make sense for a chat: language, output format, priorities, asking before guessing, honesty, "
+            "security and privacy. Ignore what is about Claude Code mechanics (hooks, skills, subagents, MCP). "
+            "Generated from ~/claude-studio/CLAUDE.md by bin/vault-index: edit that file, not this note.\n\n" % model)
+    write(VAULT / "ChatGPT_MD" / "agents" / "Consignes studio.md", head + rules)
 
 
 def main():
@@ -154,6 +180,7 @@ def main():
         folder.mkdir(parents=True, exist_ok=True)
         write(folder / (name + ".md"), project_note(name, repos.get(name, {}), folder))
     has_catalogue = bool(catalogue())
+    local_agent()
     root = ["# Studio", "", "Mes projets GitHub. Chaque note de projet relie sa carte (MAP), "
             "ses décisions (STATE) et ses rapports.", ""]
     if has_catalogue:

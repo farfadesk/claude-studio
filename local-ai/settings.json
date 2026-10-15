@@ -1,0 +1,23 @@
+{
+  "//": "IA locale: an isolated VS Code whose Claude Code extension talks to LM Studio (localhost:1234; LM Link brings the PC's model there). Written by install.sh; edit this file in claude-studio, not the copy. Same CLAUDE.md, skills, hooks and guard as normal Claude Code.",
+  "claudeCode.environmentVariables": [
+    { "name": "ANTHROPIC_BASE_URL", "value": "http://localhost:1234" },
+    { "name": "ANTHROPIC_AUTH_TOKEN", "value": "lmstudio" },
+    { "name": "CLAUDE_CODE_ATTRIBUTION_HEADER", "value": "0" },
+    { "name": "CLAUDE_CODE_DISABLE_NONESSENTIAL_TRAFFIC", "value": "1" },
+    { "name": "ENABLE_CLAUDEAI_MCP_SERVERS", "value": "false" },
+    { "name": "CLAUDE_CODE_PLUGIN_DIRS", "value": "~/claude-studio/local-ai/plugin" },
+    { "name": "ANTHROPIC_MODEL", "value": "openai/gpt-oss-20b" },
+    { "name": "ANTHROPIC_DEFAULT_OPUS_MODEL", "value": "openai/gpt-oss-20b" },
+    { "name": "ANTHROPIC_DEFAULT_SONNET_MODEL", "value": "openai/gpt-oss-20b" },
+    { "name": "ANTHROPIC_DEFAULT_HAIKU_MODEL", "value": "openai/gpt-oss-20b" }
+  ],
+  "claudeCode.disableLoginPrompt": true,
+  "claudeCode.hideOnboarding": true,
+  "window.title": "IA locale — ${rootName}",
+  "workbench.colorCustomizations": {
+    "titleBar.activeBackground": "#3B2A5C",
+    "titleBar.activeForeground": "#FFFFFF"
+  },
+  "telemetry.telemetryLevel": "off"
+}
