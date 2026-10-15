@@ -23,6 +23,7 @@ VERBOSE = "-v" in sys.argv
 BASE = tempfile.mkdtemp(prefix="studio-git-hooks-")
 GH = "ghp_" + "".join(random.choice(string.ascii_letters + string.digits) for _ in range(36))
 results = []
+os.environ["STUDIO_VAULT"] = os.path.join(BASE, "vault")  # never the real Obsidian vault
 
 
 def git(repo, *args, env=None, input=None):
@@ -103,6 +104,25 @@ def main():
     git(r, "commit", "--no-verify", "-q", "-m", "key")
     res = git(r, "push", "-q", "origin", "main")
     check("pre-push refuses unpushed commits carrying a private key", res.returncode != 0 and "secret" in res.stderr, res.stderr)
+
+    vault = os.environ["STUDIO_VAULT"]
+    os.makedirs(vault)
+    subprocess.run("git init -q -b main && git config user.email t@t && git config user.name t && "
+                   "git commit -q --allow-empty -m init", cwd=vault, shell=True, check=True)
+    r = new_repo("memo")
+    os.makedirs(os.path.join(r, "docs", "ai"))
+    Path(r, "docs", "ai", "STATE.md").write_text("# State\n- decided X\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "memory")
+    copied = Path(vault, "Projets", "memo", "STATE.md")
+    log = lambda: subprocess.run(["git", "log", "--oneline"], cwd=vault, capture_output=True, text=True).stdout
+    check("post-commit copies docs/ai into the vault", copied.exists() and "decided X" in copied.read_text())
+    check("and commits it in the vault", "memo: memory @" in log(), log())
+    before = log()
+    Path(r, "app.js").write_text("1\n")
+    git(r, "add", "-A")
+    git(r, "commit", "-q", "-m", "code only")
+    check("no vault commit when the memory did not change", log() == before, log())
 
     passed = sum(results)
     print("\n%d/%d checks passed" % (passed, len(results)))

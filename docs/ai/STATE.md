@@ -60,12 +60,19 @@ destructive actions, and a registry that shows what is really installed.
   skill, trigger evals 46/46 (44 first pass; 2 test defects fixed with the `borne-site` fixture), incl.
   collision cases: architecture diagram → diagram-design not anatomy, isometric figure → anatomy, small
   change → no grilling/brainstorming, new project → grilling not brainstorming, launch video → motionmaxxing.
+- 2026-10-15 (owner, after 2 grilling rounds): "native" behavior = rules in CLAUDE.md, not plugins: ask first when
+  the goal is ambiguous (≤4 questions with recommendations), caveman-lite French output led by result + next action.
+  caveman 4.0 not installed (installer scans agents/logins, account-based routing). Obsidian vault
+  `~/Obsidian/Studio` (private repo `farfadesk/obsidian-studio`): repo stays the source, post-commit hook copies
+  docs/ai, reports go straight to the vault, no Obsidian MCP (zero per-session tokens). Obsidian Git plugin syncs.
+  install-windows.bat now installs plugins from plugins.yaml (it had 5 hardcoded) plus uv and Obsidian.
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
   agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
 
 ## Next
+- Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
 - No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.

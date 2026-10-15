@@ -22,7 +22,7 @@ exploring; open only what the task needs.
 ## Hooks
 - `hooks/guard.py`: PreToolUse guard for Bash, PowerShell, the desktop terminal, file tools and Fusion/Blender script tools. Paths: `resolve`, `within`, `norm`; deletions: `classify_deletion`; bash: `analyze_command`; PowerShell: `analyze_powershell`; entry: `analyze`.
 - `hooks/secret_scan.py`: secret rules and git diff scanning, shared by the guard and the git hooks; uses gitleaks when installed.
-- `git-hooks/_dispatch`: global git hooks (every hook name links to it): secret scan on pre-commit and pre-push, then the repo's own hook.
+- `git-hooks/_dispatch`: global git hooks (every hook name links to it): secret scan on pre-commit and pre-push, post-commit copy of `docs/ai/*.md` into the Obsidian vault (local vault commit, never pushes; `STUDIO_VAULT` overrides the path), then the repo's own hook.
 
 ## Capabilities
 - `skills/studio-*`: studio skills (design, qa, library, 3d, hardware, ecommerce, compliance).
@@ -45,6 +45,7 @@ exploring; open only what the task needs.
 ## Outside the repo (this machine)
 - `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT) and `deniedMcpServers`, all written by `install.sh`; `enabledPlugins` by the plugin manager.
 - `~/.claude.json`: user-scope MCP servers added with `claude mcp add`; differs per machine (Mac 2026-10-15: only `fusion`).
+- `~/Obsidian/Studio`: Obsidian vault, private repo `farfadesk/obsidian-studio`, cloned by `install.sh`; `Projets/<repo>/` holds MAP/STATE copies and `Rapports/`.
 - `~/.claude/backups/claude-studio-*`: whatever `install.sh` replaced.
 - `~/.claude/studio-guard.log`: guard decisions.
 

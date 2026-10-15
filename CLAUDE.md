@@ -7,8 +7,8 @@ The full rationale behind these rules is in `~/claude-studio/constitution.md`. R
 ## Communication
 
 - Talk to me in French. Code, identifiers, commit messages, skills and registry files stay in English unless a project says otherwise.
-- Be concise while working. When reporting, cover: decisions you made, risks, what needs my approval, what was implemented, what was verified (and how), what remains.
-- Don't ask me what inspection or research can answer.
+- **Before acting.** If the goal is ambiguous or several reasonable outcomes exist, ask first: one round, at most 4 numbered questions, each with your recommended answer. Clear tasks go straight to work. Don't ask what inspection or research can answer.
+- **Output.** Caveman lite: full sentences, no filler, no preamble, no repeated recap, no closing pleasantries. Lead with the result in one line, then my next action if any. Then only the non-empty report items, telegraphic: decisions, risks, needs my approval, done, verified (how), remaining. Code, commands and paths stay exact.
 
 ## Priorities
 
@@ -43,6 +43,8 @@ In every project you work on (not a throwaway scratch task), keep two short file
 - `docs/ai/STATE.md`: the goal and constraints, decisions with their date and reason (mine and yours), what is done, what is in progress, next steps, open questions.
 
 At the start of a session, read them before exploring, then open only the files the task needs. Create them during the first real work in a project. Update MAP.md when the structure changes, and STATE.md after each decision or milestone and before a long task risks compacting the context. Keep each under about 150 lines: summarize and point to files, don't copy code. The project's `CLAUDE.md` imports it with `@docs/ai/STATE.md` (from `.claude/CLAUDE.md`: `@../docs/ai/STATE.md`) so it is reloaded automatically after compaction; add that line if it is missing. Never write secrets or personal data in them. Your auto-memory keeps my preferences and feedback; these files keep the project.
+
+**Vault.** My Obsidian vault mirrors this memory in `~/Obsidian/Studio/Projets/<repo>/`: the global post-commit hook copies `docs/ai/*` there (the repo stays the source). Write test, QA and audit reports directly to `~/Obsidian/Studio/Projets/<repo>/Rapports/YYYY-MM-DD-<topic>.md`, never into the repo. Never write secrets there.
 
 ## Capability discovery
 

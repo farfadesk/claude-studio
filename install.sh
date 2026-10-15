@@ -255,6 +255,16 @@ prune "$CLAUDE_DIR/agents"
 configure_hook install "$PYTHON"
 configure_git_hooks install
 
+# Obsidian vault for project memory (private repo). Never removed by --uninstall.
+VAULT="$HOME/Obsidian/Studio"
+if [ -d "$VAULT/.git" ]; then
+  echo "  ok      vault $VAULT"
+elif command -v gh >/dev/null 2>&1 && gh repo clone farfadesk/obsidian-studio "$VAULT" -- -q 2>/dev/null; then
+  echo "  vault   cloned → $VAULT (open it in Obsidian, enable the Obsidian Git plugin)"
+else
+  echo "  skip    vault: run 'gh auth login', then rerun (repo farfadesk/obsidian-studio, private)"
+fi
+
 echo "Checking the index…"
 "$PYTHON" "$STUDIO/bin/build-index" --plain | head -3
 echo "Done. New sessions load the studio; running sessions keep their old context."
