@@ -56,7 +56,7 @@ La règle de routage s'appelle **« raisonnement v3.5 »** (dans `CLAUDE.md`) : 
 
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
-Dernière mesure (2026-10-15, Opus, CLI), environ 150 skills et agents en concurrence (studio, vendorisés, plugins) : 46 cas (31 qui doivent déclencher un skill, 15 pièges ; 7 cas vérifient aussi qu'un skill concurrent **ne** se charge **pas**, champ `avoid`). 44/46 au premier passage ; les 2 écarts venaient du test (un prompt citait un site absent du dossier vide : Claude cherchait le projet avant tout) et passent avec le projet factice `tests/fixtures/borne-site`. Limite : le CLI n'a pas les plugins de l'app desktop (design, anthropic-skills, dataviz).
+Dernière mesure (2026-10-15, Opus, CLI), environ 150 skills et agents en concurrence : 58 cas. Sous-usage (un skill ou un agent doit servir sans qu'on le demande : vidéo, débogage, modding, reverse engineering, sécurité, recherche, réécriture anti-IA, graphique) et sur-usage (18 demandes simples où rien ne doit se charger). Les agents lancés comptent comme des skills. Résultat : 58/58, après une règle « Use without being asked » dans `CLAUDE.md` (4 sous-usages au premier passage) ; les 18 pièges repassés ensuite sans régression. Limite : le CLI n'a pas le plugin design de l'app desktop.
 
 ## Garde de sécurité
 

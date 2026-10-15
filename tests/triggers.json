@@ -333,6 +333,157 @@
         "bambu-labs"
       ],
       "prompt": "Modélise une équerre de fixation 40×40 mm, épaisseur 3 mm, avec deux trous M4, et exporte-la en STEP."
+    },
+    {
+      "id": "use-video",
+      "expect": [
+        "watch",
+        "watching-videos",
+        "asking-with-evidence"
+      ],
+      "fixture": "demo-video",
+      "prompt": "Regarde demo.mp4 et dis-moi ce qu'on voit à l'écran et à quel moment l'image change."
+    },
+    {
+      "id": "use-debugging",
+      "expect": [
+        "systematic-debugging"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Depuis hier, le titre animé ne s'affiche plus du tout sur la landing, alors que je n'ai rien changé de mon côté. Trouve la cause."
+    },
+    {
+      "id": "use-modding",
+      "expect": [
+        "mod-any-game",
+        "game-recon",
+        "game-research-websearch"
+      ],
+      "avoid": [
+        "fal-assets"
+      ],
+      "prompt": "Je veux modder Stardew Valley pour ajouter une lampe d'arcade qu'on peut poser dans la maison. Par où on commence ?"
+    },
+    {
+      "id": "use-reverse-engineering",
+      "expect": [
+        "reverse-engineer",
+        "reverse-engineer-anything"
+      ],
+      "prompt": "J'ai l'APK de mon ancienne appli Android dont j'ai perdu les sources. Explique-moi comment elle est structurée et quelles API réseau elle appelle."
+    },
+    {
+      "id": "use-security-review",
+      "expect": [
+        "security-privacy-reviewer",
+        "studio-compliance",
+        "studio-qa"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Avant de mettre le site en ligne, vérifie la sécurité et la conformité RGPD."
+    },
+    {
+      "id": "use-deep-research",
+      "expect": [
+        "deep-research"
+      ],
+      "prompt": "Fais une recherche approfondie, avec sources, sur l'état du support de WebGPU dans Safari iOS en 2026."
+    },
+    {
+      "id": "use-humanizer",
+      "expect": [
+        "humanizer"
+      ],
+      "prompt": "Réécris ce paragraphe pour qu'il ne sonne pas comme une IA : « Dans un monde en constante évolution, notre solution innovante révolutionne la manière dont vous gérez vos tâches au quotidien. »"
+    },
+    {
+      "id": "use-dataviz",
+      "expect": [
+        "dataviz"
+      ],
+      "avoid": [
+        "anatomy"
+      ],
+      "prompt": "Fais-moi un graphique des ventes mensuelles : janvier 12, février 18, mars 9, avril 22."
+    },
+    {
+      "id": "neg-git-question",
+      "expect": [],
+      "avoid": [
+        "studio-design",
+        "studio-qa",
+        "grilling",
+        "brainstorming",
+        "writing-plans",
+        "tdd-workflow",
+        "test-driven-development",
+        "code-reviewer",
+        "typescript-reviewer",
+        "planner",
+        "architect"
+      ],
+      "prompt": "C'est quoi la différence entre git merge et git rebase, en deux phrases ?"
+    },
+    {
+      "id": "neg-heading-text",
+      "expect": [],
+      "avoid": [
+        "studio-design",
+        "studio-qa",
+        "grilling",
+        "brainstorming",
+        "writing-plans",
+        "tdd-workflow",
+        "test-driven-development",
+        "code-reviewer",
+        "typescript-reviewer",
+        "planner",
+        "architect"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Dans la page, remplace le titre « Les salles » par « Nos salles »."
+    },
+    {
+      "id": "neg-js-rounding",
+      "expect": [],
+      "avoid": [
+        "studio-design",
+        "studio-qa",
+        "grilling",
+        "brainstorming",
+        "writing-plans",
+        "tdd-workflow",
+        "test-driven-development",
+        "code-reviewer",
+        "typescript-reviewer",
+        "planner",
+        "architect",
+        "search-first",
+        "frontend-patterns"
+      ],
+      "prompt": "En JavaScript, comment j'arrondis 3.14159 à deux décimales ?"
+    },
+    {
+      "id": "neg-aria-label",
+      "expect": [],
+      "avoid": [
+        "studio-design",
+        "studio-qa",
+        "grilling",
+        "brainstorming",
+        "writing-plans",
+        "tdd-workflow",
+        "test-driven-development",
+        "code-reviewer",
+        "typescript-reviewer",
+        "planner",
+        "architect",
+        "a11y-architect",
+        "accessibility",
+        "frontend-a11y"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Ajoute aria-label=\"Nos salles\" à la section des salles."
     }
   ]
 }

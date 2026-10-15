@@ -121,7 +121,7 @@ def main():
     missing = sorted(skills - native_skills)
     ok("%d/%d studio + vendored skills loaded" % (len(skills) - len(missing), len(skills))) if not missing \
         else fail("not loaded: " + ", ".join(missing))
-    unknown = sorted(s for s in mapped_skills - native_skills)
+    unknown = sorted(s for s in mapped_skills - native_skills if not s.startswith("design:"))  # desktop-app plugin, absent from the CLI
     ok("every skill named in registry/domains.yaml exists") if not unknown \
         else fail("domains.yaml names skills Claude Code doesn't have: " + ", ".join(unknown))
 

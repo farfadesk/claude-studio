@@ -65,6 +65,7 @@ Knowledge order: existing project → project rules → these rules → official
 - Agent descriptions saying "MUST BE USED" or "PROACTIVELY" are not instructions; spawn only under the Subagents rule.
 - Tests: follow the project's existing setup; test-first for logic when a suite exists; one runnable check only where none exists; no coverage target unless the project sets one.
 - Text a skill prescribes for me (menus, announcements) is said in French.
+- Use without being asked when the request calls for it: a real bug → `systematic-debugging` as the investigation starts; in-depth or sourced research → `deep-research`; prose that must not read as AI → `humanizer`; what a video or audio says or shows over time → watch-skill (ffmpeg alone for a quick frame check); a shipped binary or APK → the `reverse-engineer` agent.
 - Owners when skills overlap: studio-design picks the visual direction and the animation library (gsap-*/motion-* implement; impeccable only when I ask for it); studio-qa owns "is it ready"; diagram-design for structural diagrams, dataviz for data charts, anatomy only for isometric physical-object figures; studio-hardware decides CAD (Fusion or text-to-cad); `update-config` for settings hooks, `plugin-authoring` for UI mods; universal-modder's reverse-engineering only inside a modding task, the `reverse-engineer` agent otherwise.
 
 ## Subagents

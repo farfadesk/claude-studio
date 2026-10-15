@@ -31,7 +31,7 @@ exploring; open only what the task needs.
 - `vendor/`: pinned third-party skills and agents, listed in `vendor/README.md` (ecc, gsap, lottie, brag, mattpocock, img2threejs submodule, rea, motionmaxxing, anatomy, anydoc).
 
 ## Registry (`registry/`)
-- `domains.yaml`: domain to skills, agents, plugins, tools, GitHub lists.
+- `domains.yaml`: domain to skills, agents, plugins, tools, GitHub lists (20 domains incl. documents and media; studio skills lead their domain; the index flags unmapped skills, agents and plugins).
 - `tools.yaml`: external tools, detection (`app`, `cli`, `builtin`, `mcp_server`) and how Claude drives them.
 - `plugins.yaml`: expected Claude Code plugins.
 - `sources.yaml`: catalogs and projects evaluated but not installed.
