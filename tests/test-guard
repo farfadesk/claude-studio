@@ -16,6 +16,7 @@ import string
 import subprocess
 import sys
 import tempfile
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
@@ -73,7 +74,9 @@ def sh(cmd, cwd):
 def new_repo():
     os.makedirs(BASE, exist_ok=True)
     d = tempfile.mkdtemp(prefix="proj-", dir=BASE)
-    sh("git init -q -b main && git config user.email t@t && git config user.name t", d)
+    # Local hooks path: the global studio git hooks (secret scan, vault copy) would only slow setup down.
+    sh("git init -q -b main && git config user.email t@t && git config user.name t"
+       " && git config core.hooksPath .git/hooks", d)
     Path(d, ".gitignore").write_text(".env\nsecrets.local.json\n")
     Path(d, "README.md").write_text("test\n")
     sh("git add -A && git commit -q -m init", d)
@@ -87,10 +90,24 @@ def write(repo, rel, text):
 
 
 results = []
+# Each guard call is an independent subprocess, so checks run in a thread pool. Before a test
+# changes a repo that queued checks read, it calls barrier() so they all see the state they expect.
+POOL = ThreadPoolExecutor(max_workers=max(4, (os.cpu_count() or 4) * 2))
+pending = []
 
 
 def check(label, expected, tool, tool_input, cwd):
-    got, reason = run_guard(tool, tool_input, cwd)
+    pending.append((label, expected, POOL.submit(run_guard, tool, tool_input, cwd)))
+
+
+def barrier():
+    """Wait for queued checks and report them in submission order."""
+    for label, expected, fut in pending:
+        report(label, expected, *fut.result())
+    pending.clear()
+
+
+def report(label, expected, got, reason):
     ok = got == expected and not any(s in reason for s in ALL_SECRETS)
     results.append(ok)
     if not ok or VERBOSE:
@@ -188,11 +205,14 @@ def main():
         bash("none: " + cmd, None, cmd, P)
 
     # --- git clean and reset only matter with something to lose ----------------------
+    barrier()
     write(P, "untracked.txt", "x\n")
     bash("ask: git clean -fd (untracked file present)", "ask", "git clean -fd", P)
+    barrier()
     write(P, "README.md", "changed\n")
     bash("ask: git checkout -- . (uncommitted change)", "ask", "git checkout -- .", P)
     bash("ask: git restore README.md (uncommitted change)", "ask", "git restore README.md", P)
+    barrier()
     sh("git checkout -q -- . && rm -f untracked.txt", P)
     bash("none: git checkout -- . (nothing to lose)", None, "git checkout -- .", P)
 
@@ -222,6 +242,7 @@ def main():
     write(r, "app/google-services.json", '{"api_key": [{"current_key": "%s"}]}\n' % GOOGLE)
     sh("git add -A", r)
     bash("none: Google key in google-services.json (public by design)", None, "git commit -m firebase", r)
+    barrier()
     write(r, "web/config.js", "export const key = '%s'\n" % GOOGLE)
     sh("git add -A", r)
     bash("deny: same Google key in web/config.js", "deny", "git commit -m web", r)
@@ -271,6 +292,8 @@ def main():
     check("ask: Blender script calling the network via subprocess", "ask", blender,
           {"code": "import subprocess\nsubprocess.run(['curl', 'https://example.com'])"}, P)
     check("none: read-only Blender tool", None, "mcp__Blender__get_objects_summary", {}, P)
+
+    barrier()  # the checks below run inline and print as they go
 
     # --- unattended permission modes turn every ask into a deny ------------------------
     got, _ = run_guard("Bash", {"command": "git push --force"}, P, mode="auto")

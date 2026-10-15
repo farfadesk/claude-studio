@@ -76,13 +76,16 @@ destructive actions, and a registry that shows what is really installed.
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
   agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
+- 2026-10-15: CI workflow `.github/workflows/tests.yml` (branch `ci-and-fast-guard-tests`, not pushed, never run on
+  GitHub yet). test-guard parallelized (thread pool + barriers) and test repos skip the global git hooks:
+  27 s -> ~10 s on this Mac (>100 s not reproduced), still 148/148; test-git-hooks 15/15. Windows count is
+  higher because of ~38 Windows-only cases (Git Bash paths, PowerShell), not a different suite.
 
 ## Next
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
-- No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.
-- `test-guard` takes >100 s on macOS; parallelize.
+- Owner: push `ci-and-fast-guard-tests` and check the first Actions run (Windows python3 shim and symlinks untested).
 - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma auth, Context7;
   yt-dlp for watch-skill URLs. Fusion MCP answers only while Fusion runs.
 - Unrelated claude.ai connectors (Revolut, hotels, jobs, Canva...) still load every session.
