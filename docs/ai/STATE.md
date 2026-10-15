@@ -38,6 +38,11 @@ destructive actions, and a registry that shows what is really installed.
   unmapped. On other machines: `git pull && ./install.sh && ./install.sh --plugins`.
   Caveats recorded in plugins.yaml: text-to-cad telemetry (DO_NOT_TRACK=1), modder needs a paid fal
   key for assets, watch-skill install only (never `setup --yes`), adhd/karpathy not always-on.
+- 2026-10-15: plugin MCP servers fixed on this Mac: `brew install uv` (text-to-cad ✔ connected),
+  `watch-skill[standard,whisper]==1.4.3` CLI via uv (✔ connected; base package lacks fastmcp).
+  install.sh now writes `env` DO_NOT_TRACK=1 + MCP_TIMEOUT=60000 (watch-skill starts in ~38 s);
+  `--plugins` installs the watch-skill CLI. Still failing: universal-modder fal (no FAL_KEY, paid),
+  Fusion (app not running).
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their

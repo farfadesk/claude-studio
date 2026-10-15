@@ -75,8 +75,8 @@ plugins:
       engineering drawings, gcode (OrcaSlicer headless), SendCutSend/step.parts/Bambu handoff.
       Needs `uv`; first run downloads the runtime and a headless browser. Complements
       studio-hardware and is an offline alternative when the Fusion MCP is down.
-      TELEMETRY IS ON BY DEFAULT: set `DO_NOT_TRACK=1` (or `CADGEN_TELEMETRY=0`) in the
-      environment to disable it. Local viewer backend binds to loopback, unauthenticated.
+      TELEMETRY IS ON BY DEFAULT: install.sh sets `DO_NOT_TRACK=1` in ~/.claude/settings.json `env`
+      (2026-10-15). Needs `uv` (brew install uv). Local viewer backend binds to loopback, unauthenticated.
 
   - id: universal-modder@universal-modder
     marketplace: rehan-remade/universal-modder
@@ -103,7 +103,9 @@ plugins:
       yt-dlp, whisper; a vision-provider key is optional (local Ollama works). INSTALL THE PLUGIN
       ONLY: never run `/setup-watch-skill` or `watch-skill setup --yes` — it rewrites the MCP
       config of every agent it detects (~/.claude.json, Claude Desktop, ~/.cursor, Windsurf,
-      ~/.gemini). Configure its MCP by hand per machine if ever needed.
+      ~/.gemini). Its MCP server is the separate CLI `watch-skill[standard,whisper]==1.4.3`, installed
+      by `./install.sh --plugins` through uv; it takes ~40 s to start, so install.sh sets
+      `MCP_TIMEOUT=60000` in settings `env`.
 
   - id: i-have-adhd@i-have-adhd
     marketplace: ayghri/i-have-adhd

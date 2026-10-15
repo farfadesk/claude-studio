@@ -120,6 +120,18 @@ for event in [e for e, groups in hooks.items() if not groups]:
     hooks.pop(event)
 if not hooks:
     settings.pop("hooks")
+ENV = {
+    "DO_NOT_TRACK": "1",     # opt out of telemetry in plugin MCP servers (text-to-cad...)
+    "MCP_TIMEOUT": "60000",  # watch-skill's MCP server needs ~40 s to start (default 30 s)
+}
+env = settings.setdefault("env", {})
+for key, value in ENV.items():
+    if action == "install":
+        env.setdefault(key, value)
+    elif env.get(key) == value:
+        env.pop(key)
+if not env:
+    settings.pop("env")
 if settings == original:
     print("  ok      hooks: index + guard (%s)" % path)
 else:
@@ -166,6 +178,12 @@ PY
     [ "$marketplace" != "-" ] && claude plugin marketplace add "$marketplace"
     claude plugin install "$id" --scope user && echo "  plugin  $id"
   done
+  # watch-skill's MCP server is a separate CLI; text-to-cad needs uvx. Never run `watch-skill setup`.
+  if command -v uv >/dev/null 2>&1; then
+    uv tool install --python 3.12 'watch-skill[standard,whisper]==1.4.3' >/dev/null && echo "  cli     watch-skill 1.4.3"
+  else
+    echo "  skip    uv not found: install it (macOS: brew install uv) for text-to-cad and watch-skill, then rerun"
+  fi
   echo "Done. Restart Claude Code to load the plugins."
   exit 0
 fi
