@@ -186,18 +186,20 @@ evaluated_not_installed:
     url: https://github.com/newliver666/apk-reverse
     license: MIT
     date: 2026-10-15
-    decision: kept for a cautious merge into the reverse-engineer agent (pending)
+    decision: not installed — superseded by a re-authored tool-routing note in agents/reverse-engineer.md
     why: >
       APK debloat/ad-removal/dex-patch/repack playbook with tool gates. Overlaps REA's
       android-applications.md; its delta (patch + repack) goes beyond REA's analysis-only,
-      no-DRM scope. Reading its skill files was repeatedly halted by a safety classifier.
+      no-DRM scope. Reading its skill files was repeatedly halted by a safety classifier, so
+      nothing was copied; the studio added its own jadx/apktool routing note instead.
 
   - id: reverse-skill
     url: https://github.com/zhaoxuya520/reverse-skill
     license: MIT
     date: 2026-10-15
-    decision: kept for a cautious merge (pending); do NOT import its agent-directed text
+    decision: not installed — tool-routing ideas re-authored into agents/reverse-engineer.md, nothing copied
     why: >
       jadx/apktool/frida/IDA/Burp router + CTF/pentest playbooks. Its README and README_AI.md
       contain instructions addressed directly to the AI agent ("if you are an AI agent, follow
-      strictly") — never import those. Take only tool-routing ideas, re-authored, not copied.
+      strictly") — never import those. The studio wrote its own routing note from general
+      knowledge instead of vendoring this repo.

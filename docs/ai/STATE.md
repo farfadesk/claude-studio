@@ -38,14 +38,13 @@ destructive actions, and a registry that shows what is really installed.
   unmapped. On other machines: `git pull && ./install.sh && ./install.sh --plugins`.
   Caveats recorded in plugins.yaml: text-to-cad telemetry (DO_NOT_TRACK=1), modder needs a paid fal
   key for assets, watch-skill install only (never `setup --yes`), adhd/karpathy not always-on.
+- 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
+  `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
+  within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
+  agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
 
 ## Next
-1. Pending: cautious RE merge. REA already covers APK/native/JS/firmware/runtime (its own
-   references). apk-reverse + reverse-skill add APK patch/repack and a jadx/apktool/frida/Burp
-   router — the patch/repack part is beyond REA's analysis-only, no-DRM scope, and reading both
-   repos was repeatedly halted by a safety classifier. Decide with the owner: re-author a
-   tool-routing note on top of REA, vs leave REA as-is. Never import their agent-directed README text.
-2. Right after: fix the incoherences found in the 2026-10-15 review:
+1. Fix the incoherences found in the 2026-10-15 review:
    - Always-on context contradicts `CLAUDE.md`: superpowers ("brainstorming before anything", "invoke a skill at 1%") vs the grilling routing and "load a skill because it helps"; ponytail ("no prose") vs the reporting rule. Plus ~60 skill descriptions, 25 agents and unrelated MCP servers (Revolut, hotels, jobs, Canva...) loaded every session.
    - Trigger evals stale: last run 2026-10-03 with 7 competing skills; now ~63. README figures outdated.
    - No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.

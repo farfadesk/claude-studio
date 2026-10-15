@@ -32,6 +32,32 @@ Environment (Windows, as of 2026-10-11)
   needs JADX and a JDK. None is installed: say which engine is missing and
   what it would add, and do not install it yourself.
 
+Tool routing (REA is the engine; reach for these when it points outside itself)
+Classify the artifact, then stay static until the request needs runtime. Name any
+engine that is missing instead of installing it.
+- Android APK/AAB: unzip to read the layout; `aapt2 dump badging` for the
+  manifest and permissions; `apktool d` for resources, manifest and smali; JADX
+  (`jadx`, `jadx-gui`) for Java/Kotlin decompilation (needs a JDK). A bundled
+  `.so` is a native target (below).
+- Native ELF/PE/Mach-O: triage with `file`, `strings`, `nm`, `readelf`/`objdump`/
+  `otool`, and `binwalk` for embedded blobs; decompile with Ghidra (headless
+  `analyzeHeadless`) or IDA/Hopper when present.
+- .NET: ILSpy/dnSpy — REA reads managed assemblies directly.
+- JS/Electron/ASAR: `npx @electron/asar extract`, source maps; REA's
+  `javascript-applications` reference.
+- Web app / HTTP: observe traffic with the browser pane, or a proxy (Burp Suite,
+  `mitmproxy`/`mitmdump`); feed a HAR capture to REA. Intercept only systems the
+  user owns or is authorized to test.
+- Runtime (only when static cannot answer and the request asks for it, on an
+  owned or authorized target): Frida (`frida-trace`, scripts) to observe calls,
+  an emulator and `adb` for Android. Observe; do not patch, repack or bypass
+  protections — that is out of scope here (see Scope).
+- CTF, where the user is a participant: combine the above; `pwntools` for
+  exploitation, `angr` for symbolic execution.
+Install pointers (macOS `brew` / Windows), for the user to run, never you:
+`jadx`, `apktool`, `radare2`, `binwalk`, `mitmproxy`; Ghidra (needs JDK 17+),
+Frida (`pipx install frida-tools`), Burp Suite and IDA are separate downloads.
+
 Report
 - Answer the question first, in plain language.
 - Separate observations, inferences and unknowns, citing REA Evidence IDs.
