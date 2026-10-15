@@ -194,7 +194,8 @@ def build(cwd):
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     out.append("# Studio index (generated %s by ~/claude-studio/bin/build-index)" % now)
     out.append("Match the task to a domain. If one matches, load the skill in it that fits before working "
-               "(a studio-* skill leads its domain); questions, explanations and small clear edits need none. "
+               "(a studio-* skill leads its domain); combine skills when the task spans several domains; "
+               "questions, explanations and small clear edits need none. "
                "Library, tools, references and the gap procedure: skill `studio-library`. "
                "Registry: ~/claude-studio/registry/.")
     if yaml is None:

@@ -71,6 +71,7 @@ destructive actions, and a registry that shows what is really installed.
   index puts studio skills first, flags unmapped plugins, and tells to load the fitting skill (none for questions or
   small edits). CLAUDE.md "Use without being asked" rule (debugging at investigation start, deep-research, humanizer,
   watch-skill, reverse-engineer agent). Evals track agents; 58/58 incl. 18 over-use traps.
+- 2026-10-15: skills NOT moved to Obsidian (selection uses the native descriptions; reading a vault catalogue per task would cost tokens). Instead: generated catalogue `Catalogue/<domain>.md` for the owner (205 entries), and the index says to combine skills across domains.
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their

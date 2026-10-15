@@ -122,6 +122,8 @@ def main():
     check("graph notes: project note links its memory, Studio links the project",
           note.exists() and "[[Projets/memo/STATE|STATE]]" in note.read_text()
           and "[[Projets/memo/memo|memo]]" in Path(vault, "Studio.md").read_text())
+    check("catalogue: one note per domain, linked from Studio",
+          Path(vault, "Catalogue", "cad.md").exists() and "[[Catalogue]]" in Path(vault, "Studio.md").read_text())
     before = log()
     Path(r, "app.js").write_text("1\n")
     git(r, "add", "-A")
