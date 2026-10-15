@@ -31,7 +31,7 @@ destructive actions, and a registry that shows what is really installed.
   agent MUST/PROACTIVELY wording, a test rule, French for skill-prescribed text, and owners for overlapping skills.
   Vendored descriptions narrowed and broken references fixed (list in vendor/README.md "Local patches").
   Guard denies `watch-skill setup` (rewrites every agent's MCP config). studio-design leads design;
-  impeccable only on request (global vs per project: owner to decide).
+  impeccable only on request; it stays global (owner, 2026-10-15).
 
 ## Done (verified)
 - 2026-10-07: `test-guard` 173/173, `test-git-hooks` 10/10, `verify-windows.bat` 28 ok / 0 problems.
@@ -66,7 +66,7 @@ destructive actions, and a registry that shows what is really installed.
   agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
 
 ## Next
-- Owner: impeccable global or per project; disable the sp-global plugin in the app (its MCP is denied, its
+- Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
 - No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.
 - `test-guard` takes >100 s on macOS; parallelize.

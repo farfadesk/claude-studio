@@ -59,7 +59,8 @@ plugins:
     notes: >
       Design vocabulary + commands for UI work; run `/impeccable init` per project. Its engine is a
       binary downloaded on first run into ~/.impeccable/bin/. Complements studio-design, which
-      keeps precedence for brand direction and the anti-generic rules.
+      keeps precedence for brand direction and the anti-generic rules. 2026-10-15: kept global by the owner;
+      CLAUDE.md Precedence says impeccable runs only when the owner asks for it.
 
   # --- added 2026-10-15 (owner's picks; "all skills on all machines") ---
 
