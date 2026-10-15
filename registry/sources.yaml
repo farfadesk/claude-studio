@@ -149,10 +149,15 @@ evaluated_not_installed:
     url: https://github.com/vuestorefront/storefront-ui
     license: MIT
     date: 2026-10-15
-    decision: rejected by the user
-    why: >
-      React/Vue commerce UI component library, not a skill. Reference it per shop project if the
-      stack matches; nothing to install in the studio.
+    decision: not installed — catalog to consult (per shop project, React/Vue)
+    use_for: >
+      Prior art for storefront UI when building a shop (studio-ecommerce): accessible,
+      Tailwind-based cart, product card, listing, quantity selector, rating, modal/drawer
+      patterns, as React or Vue components.
+    how: >
+      Browse its components/blocks for structure and a11y patterns; copy or adapt a component
+      (MIT, keep attribution) into the project's own stack rather than adding the whole library.
+      Not a skill and not installed in the studio.
 
   - id: trail-code
     url: https://github.com/trailhq/Trail-Code
@@ -168,19 +173,27 @@ evaluated_not_installed:
     url: https://github.com/NousResearch/hermes-agent
     license: MIT
     date: 2026-10-15
-    decision: not installed (catalog to mine)
-    why: >
-      A full agent harness with ~212 bundled skills, not a skill pack. Many duplicate studio/ECC
-      skills. Cherry-pick a single skill from it only if a concrete gap appears.
+    decision: not installed — skill catalog to consult (mine one skill on a real gap)
+    use_for: >
+      A large library of Agent-Skills (~212, under optional-skills/: creative, mlops, finance,
+      devops, mcp, blockchain…) to look through when a task needs a capability the studio lacks.
+    how: >
+      `gh api "repos/NousResearch/hermes-agent/git/trees/HEAD?recursive=1"` to list SKILL.md
+      paths, read the one that fits, then evaluate it like any dependency (license, scope, what
+      it runs) before vendoring that single skill. Do NOT install the harness; most skills
+      duplicate studio/ECC ones.
 
   - id: deer-flow
     url: https://github.com/bytedance/deer-flow
     license: MIT
     date: 2026-10-15
-    decision: not installed (catalog to mine)
-    why: >
-      ByteDance long-horizon SuperAgent harness with ~33 bundled skills; same as hermes — a
-      catalog, not a pack. Mine for a specific skill only on a real need.
+    decision: not installed — skill catalog to consult (mine one skill on a real gap)
+    use_for: >
+      ByteDance SuperAgent harness with ~33 bundled skills (research, data-analysis,
+      ppt/podcast/video generation, frontend-design…) to look through on a concrete gap.
+    how: >
+      Same as hermes: list SKILL.md paths, read the fit, evaluate and vendor only that skill.
+      Not a pack to install; many skills overlap studio/ECC.
 
   - id: apk-reverse
     url: https://github.com/newliver666/apk-reverse
