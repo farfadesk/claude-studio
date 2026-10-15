@@ -60,3 +60,72 @@ plugins:
       Design vocabulary + commands for UI work; run `/impeccable init` per project. Its engine is a
       binary downloaded on first run into ~/.impeccable/bin/. Complements studio-design, which
       keeps precedence for brand direction and the anti-generic rules.
+
+  # --- added 2026-10-15 (owner's picks; "all skills on all machines") ---
+
+  - id: text-to-cad@earthtojake
+    marketplace: earthtojake/text-to-cad
+    repo: earthtojake/text-to-cad
+    license: MIT
+    version_seen: 0.7.21
+    domain: cad
+    hooks: "MCP server `cadgen` launched via uvx (pinned cadgen==0.7.21)"
+    notes: >
+      12 code-driven CAD skills (build123d): STEP/STL/3MF/GLB export, DFM/DFAM checks, DXF,
+      engineering drawings, gcode (OrcaSlicer headless), SendCutSend/step.parts/Bambu handoff.
+      Needs `uv`; first run downloads the runtime and a headless browser. Complements
+      studio-hardware and is an offline alternative when the Fusion MCP is down.
+      TELEMETRY IS ON BY DEFAULT: set `DO_NOT_TRACK=1` (or `CADGEN_TELEMETRY=0`) in the
+      environment to disable it. Local viewer backend binds to loopback, unauthenticated.
+
+  - id: universal-modder@universal-modder
+    marketplace: rehan-remade/universal-modder
+    repo: rehan-remade/universal-modder
+    license: MIT
+    version_seen: "HEAD 23902ef (2026-10-14; no tags)"
+    domain: game-dev
+    hooks: "fal.ai MCP server + the `um` CLI"
+    notes: >
+      PC-game modding skills for games the owner owns. Needs Git, Python 3.10+, ffmpeg, and
+      Blender for 3D→sprite renders. Asset generation uses fal.ai — a PAID API: store a key with
+      `um fal key set` (or browser OAuth). Owner chose global anyway (2026-10-15); fal is only
+      needed for the asset steps.
+
+  - id: watch-skill@watch-skill
+    marketplace: oxbshw/watch-skill
+    repo: oxbshw/watch-skill
+    license: MIT
+    version_seen: 1.4.3
+    domain: qa
+    hooks: "MCP server (`watch-skill serve`), launched by the plugin"
+    notes: >
+      Gives Claude video/audio/screen understanding (10 skills). Needs Python 3.11+, ffmpeg,
+      yt-dlp, whisper; a vision-provider key is optional (local Ollama works). INSTALL THE PLUGIN
+      ONLY: never run `/setup-watch-skill` or `watch-skill setup --yes` — it rewrites the MCP
+      config of every agent it detects (~/.claude.json, Claude Desktop, ~/.cursor, Windsurf,
+      ~/.gemini). Configure its MCP by hand per machine if ever needed.
+
+  - id: i-have-adhd@i-have-adhd
+    marketplace: ayghri/i-have-adhd
+    repo: ayghri/i-have-adhd
+    license: MIT
+    version_seen: "HEAD 1ecea19 (2026-10-11; no tags)"
+    domain: method
+    hooks: "SessionStart, opt-in only via the ~/.claude/.i-have-adhd-always flag file"
+    notes: >
+      Output-style skill (action first, numbered steps, no preamble/recap). `disable-model-invocation:
+      true`, so it loads only through `/i-have-adhd`. DO NOT create the always-on flag file: its
+      "no recap / cap 5 items" rules fight the CLAUDE.md structured-report format.
+
+  - id: andrej-karpathy-skills@karpathy-skills
+    marketplace: multica-ai/andrej-karpathy-skills
+    repo: multica-ai/andrej-karpathy-skills
+    license: "MIT claimed in plugin.json, but NO LICENSE file in the repo (rights unclear)"
+    version_seen: "1.0.0 (HEAD 2c60614, 2026-04-20)"
+    domain: method
+    hooks: none
+    notes: >
+      `karpathy-guidelines` skill (think-before-coding, simplicity, surgical changes). Mostly
+      already covered by ponytail, superpowers and CLAUDE.md; the one gap worth keeping is
+      "touch only what was asked, mention adjacent dead code instead of deleting it". Model-invocable
+      skill, not always-on. Missing LICENSE file is why it is a plugin install, not vendored.

@@ -26,7 +26,7 @@ domains:
     skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system",
              make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced,
              gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react,
-             gsap-frameworks, gsap-performance, text-to-lottie, brag-slim]
+             gsap-frameworks, gsap-performance, text-to-lottie, brag-slim, motionmaxxing]
     agents: [design-reviewer]
     plugins: [impeccable@impeccable]
     tools: [browser-pane, chrome, figma, ffmpeg]
@@ -45,17 +45,20 @@ domains:
     label: Clarifying intent, planning, debugging, TDD, minimal code, architecture decisions, git
     skills: [grilling, grill-me, coding-standards, architecture-decision-records, git-workflow, tdd-workflow]
     agents: [architect, planner, refactor-cleaner, doc-updater, tdd-guide]
-    plugins: [superpowers@claude-plugins-official, ponytail@ponytail]
+    plugins: [superpowers@claude-plugins-official, ponytail@ponytail,
+              i-have-adhd@i-have-adhd, andrej-karpathy-skills@karpathy-skills]
 
   - id: qa
     label: Verification, visual QA, accessibility, code and security review
     skills: [studio-qa, code-review, security-review, "design:accessibility-review", accessibility,
              frontend-a11y, browser-qa, e2e-testing, verification-loop, production-audit]
     agents: [code-reviewer, e2e-runner, silent-failure-hunter, a11y-architect]
+    plugins: [watch-skill@watch-skill]
     tools: [browser-pane, chrome]
 
   - id: writing
     label: Prose that must not read as AI, documentation, editorial diagrams
+    skills: [anatomy, convert-documents-to-markdown]
     plugins: [humanizer@humanizer, diagram-design@diagram-design]
 
   - id: library
@@ -89,11 +92,13 @@ domains:
   - id: game-dev
     label: Desktop/console games in Unity, game design, Blender-to-engine pipelines, multiplayer
     skills: [studio-3d, grilling]
+    plugins: [universal-modder@universal-modder]
     tools: [unity, blender, blender-mcp-community]
     github_lists: [gamedev, unity]
 
   - id: cad
     label: Mechanical design, Fusion, manufacturing, 3D printing
+    plugins: [text-to-cad@earthtojake]
     tools: [fusion, orcaslicer, printer3d]
     github_lists: [cad, fusion]
 

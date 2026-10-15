@@ -101,3 +101,103 @@ evaluated_not_installed:
       Moonraker, like mcp-3D-printer-server (tools.yaml printer3d), which already covers it.
       Needs a kiln3d.com account (`kiln signin`) and typed acceptance of its terms, and pushes
       paid tiers. No MCP server drives a stock K1C (WebSocket on 9999) as of this date.
+
+  # --- 2026-10-15 review of 19 repos (owner's list). Installed ones are in
+  #     vendor/README.md (motionmaxxing, anatomy, anydoc) and plugins.yaml
+  #     (text-to-cad, universal-modder, watch-skill, i-have-adhd, karpathy). ---
+
+  - id: heretic
+    url: https://github.com/p-e-w/heretic
+    license: AGPL-3.0
+    date: 2026-10-15
+    decision: rejected by the user
+    why: Tool to strip refusal/safety behavior from language models. Out of scope and AGPL.
+
+  - id: invisible_playwright
+    url: https://github.com/feder-cr/invisible_playwright
+    license: MIT
+    date: 2026-10-15
+    decision: rejected by the user
+    why: Anti-bot-evasion / captcha-avoidance stealth Playwright. Not a studio need.
+
+  - id: fortress
+    url: https://github.com/tiliondev/fortress
+    license: NOASSERTION
+    date: 2026-10-15
+    decision: not installed
+    why: Stealth Chromium to defeat scraper/agent detection; same anti-detection niche as invisible_playwright.
+
+  - id: nullmotion
+    url: https://github.com/blixvip/NullMotion
+    license: none (all rights reserved)
+    date: 2026-10-15
+    decision: rejected by the user
+    why: >
+      Not a skill (no SKILL.md) — a local Node app that plays an ad over its HyperFrames drafts.
+      No LICENSE, and bundles third-party ad media and brand marks.
+
+  - id: mvt
+    url: https://github.com/mvt-project/mvt
+    license: MVT License 1.1 (MPL-2.0 + §3.0 consensual-use restriction; not OSI-approved)
+    date: 2026-10-15
+    decision: rejected by the user
+    why: >
+      Amnesty mobile-forensics CLI (Pegasus/spyware IOC matching). No Claude integration.
+      License requires the device owner's documented informed consent to run it on a device.
+
+  - id: storefront-ui
+    url: https://github.com/vuestorefront/storefront-ui
+    license: MIT
+    date: 2026-10-15
+    decision: rejected by the user
+    why: >
+      React/Vue commerce UI component library, not a skill. Reference it per shop project if the
+      stack matches; nothing to install in the studio.
+
+  - id: trail-code
+    url: https://github.com/trailhq/Trail-Code
+    license: MIT
+    date: 2026-10-15
+    decision: rejected by the user
+    why: >
+      npm CLI that writes SessionStart/UserPromptSubmit/PostToolUse/Stop hooks into global
+      ~/.claude/settings.json, sends install-time + opt-out telemetry, and injects context into
+      every prompt. Duplicates graphify and codebase-onboarding; too invasive for a global tool.
+
+  - id: hermes-agent
+    url: https://github.com/NousResearch/hermes-agent
+    license: MIT
+    date: 2026-10-15
+    decision: not installed (catalog to mine)
+    why: >
+      A full agent harness with ~212 bundled skills, not a skill pack. Many duplicate studio/ECC
+      skills. Cherry-pick a single skill from it only if a concrete gap appears.
+
+  - id: deer-flow
+    url: https://github.com/bytedance/deer-flow
+    license: MIT
+    date: 2026-10-15
+    decision: not installed (catalog to mine)
+    why: >
+      ByteDance long-horizon SuperAgent harness with ~33 bundled skills; same as hermes — a
+      catalog, not a pack. Mine for a specific skill only on a real need.
+
+  - id: apk-reverse
+    url: https://github.com/newliver666/apk-reverse
+    license: MIT
+    date: 2026-10-15
+    decision: kept for a cautious merge into the reverse-engineer agent (pending)
+    why: >
+      APK debloat/ad-removal/dex-patch/repack playbook with tool gates. Overlaps REA's
+      android-applications.md; its delta (patch + repack) goes beyond REA's analysis-only,
+      no-DRM scope. Reading its skill files was repeatedly halted by a safety classifier.
+
+  - id: reverse-skill
+    url: https://github.com/zhaoxuya520/reverse-skill
+    license: MIT
+    date: 2026-10-15
+    decision: kept for a cautious merge (pending); do NOT import its agent-directed text
+    why: >
+      jadx/apktool/frida/IDA/Burp router + CTF/pentest playbooks. Its README and README_AI.md
+      contain instructions addressed directly to the AI agent ("if you are an AI agent, follow
+      strictly") — never import those. Take only tool-routing ideas, re-authored, not copied.

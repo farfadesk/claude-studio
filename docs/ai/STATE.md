@@ -28,11 +28,31 @@ destructive actions, and a registry that shows what is really installed.
 ## Done (verified)
 - 2026-10-07: `test-guard` 173/173, `test-git-hooks` 10/10, `verify-windows.bat` 28 ok / 0 problems.
 - 2026-10-11: `doctor` 63/63 skills and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
+- 2026-10-11: REA agent and project-memory rule committed and pushed.
+- 2026-10-15 (macOS): `test-guard` 136/136 (173 on Windows, likely the Windows-only cases; unconfirmed), `test-git-hooks` 10/10, `build-index` 0.4 s / 6.8 KB.
+- 2026-10-15: added skills across all machines (owner: "all skills on all machines"). Vendored
+  (pinned, symlinked by install.sh): motionmaxxing, anatomy, convert-documents-to-markdown (anydoc,
+  version-pinned + hosted-OCR disabled). Plugins (plugins.yaml, `--plugins`, installed this Mac):
+  text-to-cad@earthtojake, universal-modder@universal-modder, watch-skill@watch-skill,
+  i-have-adhd@i-have-adhd, andrej-karpathy-skills@karpathy-skills. All show ✓ in the index, none
+  unmapped. On other machines: `git pull && ./install.sh && ./install.sh --plugins`.
+  Caveats recorded in plugins.yaml: text-to-cad telemetry (DO_NOT_TRACK=1), modder needs a paid fal
+  key for assets, watch-skill install only (never `setup --yes`), adhd/karpathy not always-on.
 
 ## Next
-- Commit the REA agent and the project-memory rule; push when the owner says so.
+1. Pending: cautious RE merge. REA already covers APK/native/JS/firmware/runtime (its own
+   references). apk-reverse + reverse-skill add APK patch/repack and a jadx/apktool/frida/Burp
+   router — the patch/repack part is beyond REA's analysis-only, no-DRM scope, and reading both
+   repos was repeatedly halted by a safety classifier. Decide with the owner: re-author a
+   tool-routing note on top of REA, vs leave REA as-is. Never import their agent-directed README text.
+2. Right after: fix the incoherences found in the 2026-10-15 review:
+   - Always-on context contradicts `CLAUDE.md`: superpowers ("brainstorming before anything", "invoke a skill at 1%") vs the grilling routing and "load a skill because it helps"; ponytail ("no prose") vs the reporting rule. Plus ~60 skill descriptions, 25 agents and unrelated MCP servers (Revolut, hotels, jobs, Canva...) loaded every session.
+   - Trigger evals stale: last run 2026-10-03 with 7 competing skills; now ~63. README figures outdated.
+   - No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.
+   - `test-guard` takes >100 s on macOS; parallelize.
+   - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma, Context7; Fusion MCP failed to connect (2026-10-15).
 
 ## Open
-- `doctor`: `domains.yaml` names `graphify` and `skill-creator`, not installed on this PC.
+- `doctor`: `domains.yaml` names `skill-creator`, not installed on this PC (graphify now shows installed in the index; recheck).
 - Guard limits: script contents (.ps1, python) are not analyzed; the desktop terminal is judged as both bash and PowerShell and may over-ask.
 - No native reverse-engineering engine installed (Ghidra + JDK, JADX).

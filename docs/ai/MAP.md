@@ -27,7 +27,7 @@ exploring; open only what the task needs.
 ## Capabilities
 - `skills/studio-*`: studio skills (design, qa, library, 3d, hardware, ecommerce, compliance).
 - `agents/`: design-reviewer, security-privacy-reviewer, reverse-engineer (REA with an inline MCP server).
-- `vendor/`: pinned third-party skills and agents, listed in `vendor/README.md` (ecc, gsap, lottie, brag, mattpocock, img2threejs submodule, rea).
+- `vendor/`: pinned third-party skills and agents, listed in `vendor/README.md` (ecc, gsap, lottie, brag, mattpocock, img2threejs submodule, rea, motionmaxxing, anatomy, anydoc).
 
 ## Registry (`registry/`)
 - `domains.yaml`: domain to skills, agents, plugins, tools, GitHub lists.
