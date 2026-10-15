@@ -84,12 +84,17 @@ plugins:
     license: MIT
     version_seen: "HEAD 23902ef (2026-10-14; no tags)"
     domain: game-dev
-    hooks: "fal.ai MCP server + the `um` CLI"
+    hooks: "fal.ai MCP server (DENIED by install.sh, 2026-10-15) + the `um` CLI"
     notes: >
       PC-game modding skills for games the owner owns. Needs Git, Python 3.10+, ffmpeg, and
       Blender for 3D→sprite renders. Asset generation uses fal.ai — a PAID API: store a key with
       `um fal key set` (or browser OAuth). Owner chose global anyway (2026-10-15); fal is only
-      needed for the asset steps.
+      needed for the asset steps. 2026-10-15: owner declined fal (paid). install.sh adds
+      `{"serverUrl": "https://mcp.fal.ai/*"}` to settings `deniedMcpServers`. Assets instead:
+      Claude-coded (pixel art, SVG, procedural textures, text-to-cad GLB, synthesized SFX), CC0
+      libraries (Kenney, Poly Haven), or `um comfy` on a local ComfyUI (not installed; M1 8 GB
+      fits SD 1.5 only). To re-enable: drop the entry from DENIED in install.sh, set FAL_KEY in
+      ~/.claude/settings.json `env`.
 
   - id: watch-skill@watch-skill
     marketplace: oxbshw/watch-skill

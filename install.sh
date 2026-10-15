@@ -132,6 +132,17 @@ for key, value in ENV.items():
         env.pop(key)
 if not env:
     settings.pop("env")
+DENIED = [  # plugin MCP servers we never use (registry/plugins.yaml says why)
+    {"serverUrl": "https://mcp.fal.ai/*"},  # universal-modder's fal: paid, no key
+]
+denied = settings.setdefault("deniedMcpServers", [])
+for entry in DENIED:
+    if action == "install" and entry not in denied:
+        denied.append(entry)
+    elif action != "install" and entry in denied:
+        denied.remove(entry)
+if not denied:
+    settings.pop("deniedMcpServers")
 if settings == original:
     print("  ok      hooks: index + guard (%s)" % path)
 else:
