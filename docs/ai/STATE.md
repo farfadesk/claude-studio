@@ -13,21 +13,29 @@ destructive actions, and a registry that shows what is really installed.
 - Windows: the symlink install needs Developer Mode; the PC runs Windows 11 26H2.
 
 ## Decisions
-- 2026-10-06: unused plugin MCP servers (Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P) denied by URL in `~/.claude/settings.json`; Figma kept.
+- 2026-10-06: unused plugin MCP servers (Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P) denied by URL; Figma kept. Since 2026-10-15 written by install.sh on every machine (it had been PC-only).
 - 2026-10-06: added Context7, Android CLI, Blender Lab (port 9877) and MCP for Blender (9876, telemetry off).
 - 2026-10-07: OrcaSlicer and `printer3d` (Creality K1C rooted, Moonraker, klipper mode); Kiln rejected (account, Moonraker anyway).
 - 2026-10-07: Windows install by real symlinks rather than copies; `install-windows.bat` delegates to `install.sh`.
 - 2026-10-07: guard ported to Windows paths (Git Bash, system folders) and to PowerShell; hook output in UTF-8.
 - 2026-10-07: Stripe through the claude.ai connector, test mode only (the local server's localhost OAuth redirect never completed).
-- 2026-10-07: design plugin's gmail and google calendar duplicates denied by `serverName`.
+- 2026-10-07: design plugin's gmail and google calendar duplicates denied by `serverName` (not present on the Mac on 2026-10-15; not re-added).
 - 2026-10-07: routing rule renamed "raisonnement v3.5"; tag `raisonnement-v3.5` on `fa774bc`.
 - 2026-10-07: Unity Editor + CLI MCP bridge and a game-dev domain (`ceba8a0`, another session).
 - 2026-10-11: REA vendored (skill pinned `ed084b3`); agent `reverse-engineer` preloads only that skill and runs `rea-agents@6.4.0` as an inline MCP server, not a global one.
 - 2026-10-11: project memory rule in `CLAUDE.md` (`docs/ai/MAP.md` + `STATE.md`); applied to this repo first.
+- 2026-10-15: all picked skills global on every machine (owner), incl. anatomy, motionmaxxing, universal-modder, watch-skill.
+- 2026-10-15: fal declined (paid): game/mod assets made by code or CC0 (CLAUDE.md Technology); guard asks before `um fal`.
+- 2026-10-15 coherence pass (owner approved): CLAUDE.md "Precedence" block names superpowers (1% rule off,
+  grilling replaces brainstorming/writing-plans gates), ponytail (code only; kept in full mode by the owner),
+  agent MUST/PROACTIVELY wording, a test rule, French for skill-prescribed text, and owners for overlapping skills.
+  Vendored descriptions narrowed and broken references fixed (list in vendor/README.md "Local patches").
+  Guard denies `watch-skill setup` (rewrites every agent's MCP config). studio-design leads design;
+  impeccable only on request (global vs per project: owner to decide).
 
 ## Done (verified)
 - 2026-10-07: `test-guard` 173/173, `test-git-hooks` 10/10, `verify-windows.bat` 28 ok / 0 problems.
-- 2026-10-11: `doctor` 63/63 skills and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
+- 2026-10-11: `doctor` 63/63 skills (now expects 66 studio+vendored) and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
 - 2026-10-11: REA agent and project-memory rule committed and pushed.
 - 2026-10-15 (macOS): `test-guard` 136/136 (173 on Windows, likely the Windows-only cases; unconfirmed), `test-git-hooks` 10/10, `build-index` 0.4 s / 6.8 KB.
 - 2026-10-15: added skills across all machines (owner: "all skills on all machines"). Vendored
@@ -48,20 +56,25 @@ destructive actions, and a registry that shows what is really installed.
   install.sh DENIED for every machine: Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P
   (kfinance.kensho.com), by serverUrl. Desktop-plugin servers are invisible to the CLI: confirm
   after an app restart that they no longer show "requires authentication".
+- 2026-10-15 coherence pass verified: `test-guard` 148/148, `test-git-hooks` 10/10, index with no unmapped
+  skill, trigger evals 46/46 (44 first pass; 2 test defects fixed with the `borne-site` fixture), incl.
+  collision cases: architecture diagram → diagram-design not anatomy, isometric figure → anatomy, small
+  change → no grilling/brainstorming, new project → grilling not brainstorming, launch video → motionmaxxing.
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
   agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
 
 ## Next
-1. Fix the incoherences found in the 2026-10-15 review:
-   - Always-on context contradicts `CLAUDE.md`: superpowers ("brainstorming before anything", "invoke a skill at 1%") vs the grilling routing and "load a skill because it helps"; ponytail ("no prose") vs the reporting rule. Plus ~60 skill descriptions, 25 agents and unrelated MCP servers (Revolut, hotels, jobs, Canva...) loaded every session.
-   - Trigger evals stale: last run 2026-10-03 with 7 competing skills; now ~63. README figures outdated.
-   - No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.
-   - `test-guard` takes >100 s on macOS; parallelize.
-   - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma, Context7; Fusion MCP failed to connect (2026-10-15).
+- Owner: impeccable global or per project; disable the sp-global plugin in the app (its MCP is denied, its
+  skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
+- No CI: run `test-guard` + `test-git-hooks` on macOS and Windows in GitHub Actions.
+- `test-guard` takes >100 s on macOS; parallelize.
+- Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma auth, Context7;
+  yt-dlp for watch-skill URLs. Fusion MCP answers only while Fusion runs.
+- Unrelated claude.ai connectors (Revolut, hotels, jobs, Canva...) still load every session.
 
 ## Open
-- `doctor`: `domains.yaml` names `skill-creator`, not installed on this PC (graphify now shows installed in the index; recheck).
+- Local `~/.claude/skills/skill-creator` (stray Jun 3 copy) moved to `~/.claude/backups/claude-studio-20261015-dedup/`; domains.yaml now names `anthropic-skills:skill-creator`.
 - Guard limits: script contents (.ps1, python) are not analyzed; the desktop terminal is judged as both bash and PowerShell and may over-ask.
 - No native reverse-engineering engine installed (Ghidra + JDK, JADX).

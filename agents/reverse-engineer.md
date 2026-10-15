@@ -25,12 +25,15 @@ Scope
 - Static analysis first. Run or attach to a target only when the request asks
   for runtime evidence and static evidence cannot answer.
 
-Environment (Windows, as of 2026-10-11)
+Environment (macOS and Windows; check what is installed, don't assume)
 - Works without extra engines: JavaScript/Electron, archives and packages,
   PE resources, managed (.NET) assemblies, HAR captures.
 - Native decompilation needs Ghidra (and a JDK), Hopper or IDA; Android code
-  needs JADX and a JDK. None is installed: say which engine is missing and
-  what it would add, and do not install it yourself.
+  needs JADX and a JDK. Check with `command -v` (PowerShell on Windows); if an
+  engine is missing, say which and what it would add, and do not install it.
+- Game-modding internals (engine, assets, mod loaders) belong to
+  universal-modder's `reverse-engineering` and `game-recon` skills inside a
+  modding task; this agent covers other shipped artifacts.
 
 Tool routing (REA is the engine; reach for these when it points outside itself)
 Classify the artifact, then stay static until the request needs runtime. Name any

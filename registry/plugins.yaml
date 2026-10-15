@@ -9,7 +9,7 @@ plugins:
   - id: superpowers@claude-plugins-official
     repo: obra/superpowers
     license: MIT
-    version_seen: 6.4.2
+    version_seen: 6.4.1
     domain: method
     hooks: "SessionStart: injects the using-superpowers skill (brainstorm → plan → TDD → verify)"
     notes: >
@@ -55,7 +55,7 @@ plugins:
     license: Apache-2.0
     version_seen: 4.5.0
     domain: web-design
-    hooks: none
+    hooks: "SessionStart; PostToolUse on Edit|Write (design detector, 5 s); Stop (30 s 'Design deep pass')"
     notes: >
       Design vocabulary + commands for UI work; run `/impeccable init` per project. Its engine is a
       binary downloaded on first run into ~/.impeccable/bin/. Complements studio-design, which

@@ -73,6 +73,7 @@ Skip this for changes inside an existing design system. There, follow the system
 
 Pick the lightest technology that achieves the intent:
 CSS transitions/animations → Web Animations API → Motion (React) → GSAP (complex timelines, scroll choreography) → Three.js/WebGL/WebGPU (only when 3D *is* the content).
+This skill makes that choice; the library skills (`motion-*`, `gsap-*`) then implement it and do not re-decide.
 
 - Motion must communicate something: state change, feedback, hierarchy, spatial navigation, story.
 - UI transitions 150–300ms; animate `transform` and `opacity`; avoid layout-thrashing properties.
@@ -80,7 +81,9 @@ CSS transitions/animations → Web Animations API → Motion (React) → GSAP (c
 - `prefers-reduced-motion`: provide a reduced alternative (fades instead of movement, no parallax, no smooth-scroll hijack), not just a disabled state.
 - Split-text effects: animate one element, or mark visual duplicates `aria-hidden="true"`. Otherwise headings are read twice.
 - Experimental interaction (cursor effects, physics, 3D navigation, sound, game mechanics) has to answer "what does this let the user understand or do better?" Always keep a plain path to the same content and an escape hatch.
-- 3D on the web: glTF with Draco/Meshopt, KTX2 textures, lazy-load after the main content, poster-image fallback, pause rendering off-screen, cap DPR at 2, test on a mid-range phone. (A dedicated `studio-3d` skill is planned; until then, apply this and check performance with studio-qa.)
+- 3D on the web: glTF with Draco/Meshopt, KTX2 textures, lazy-load after the main content, poster-image fallback, pause rendering off-screen, cap DPR at 2, test on a mid-range phone. Details in `studio-3d`; check performance with studio-qa.
+
+Companion skills, used under this skill's direction: `impeccable` only when the user asks for it or the project already has DESIGN.md / `.impeccable`; `motionmaxxing` for launch and promo films (`brag-slim` only on `/brag-slim`); `anatomy` for isometric physical-object figures; anthropic `canvas-design` / `theme-factory` only for a static art PNG/PDF; `design:*` skills for critique, UX copy and handoff checklists.
 
 ## 8. Responsive: mobile is its own composition
 

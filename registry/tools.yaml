@@ -279,7 +279,8 @@ tools:
       added 2026-10-06 without a key (free tier about 1000 requests/month since
       2026-01; signing in through /mcp raises it). Version-specific library
       docs; ecc:docs-lookup expects its mcp__context7__* tools. Receives
-      library names and questions, not code.
+      library names and questions, not code. 2026-10-15: not present in
+      ~/.claude.json on the Mac (only `fusion`): re-add with `claude mcp add` if wanted.
 
   # --- Commerce ------------------------------------------------------------------
   - id: stripe
@@ -299,6 +300,8 @@ tools:
       Stripe asks a human to approve refunds and payouts. From 2026-10-31 it
       rejects full secret keys and restricted keys without the Agent tag
       (OAuth unaffected). Never use it to move real money.
+      `builtin: true` only means "delivered by the app": the index shows ✓ even when the
+      connector waits for authorization (2026-10-15: it did). Check /mcp before relying on it.
 
   - id: graphify
     name: graphify

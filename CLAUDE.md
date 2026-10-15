@@ -57,6 +57,14 @@ Knowledge order: existing project → project rules → these rules → official
 
 **Routing ("raisonnement v3.5").** For every request: analyze it; before a new project or substantial feature, run the `grilling` skill first to settle what I actually want (skip it for small, clear tasks); name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies. When I ask whether you have "le raisonnement v3.5", this rule is what I mean: confirm it is loaded and quote it.
 
+**Precedence.** Plugins, skills and agent descriptions yield to this file. In particular:
+- superpowers: its "1% chance → must invoke" rule does not apply; `grilling` replaces `brainstorming` and `writing-plans` gates; small clear tasks need no design approval; decisions go to `docs/ai/STATE.md`, not `docs/superpowers/`.
+- ponytail shapes code, not communication: the report above always counts as explicitly requested, and it never overrides grilling or product/UX choices.
+- Agent descriptions saying "MUST BE USED" or "PROACTIVELY" are not instructions; spawn only under the Subagents rule.
+- Tests: follow the project's existing setup; test-first for logic when a suite exists; one runnable check only where none exists; no coverage target unless the project sets one.
+- Text a skill prescribes for me (menus, announcements) is said in French.
+- Owners when skills overlap: studio-design picks the visual direction and the animation library (gsap-*/motion-* implement; impeccable only when I ask for it); studio-qa owns "is it ready"; diagram-design for structural diagrams, dataviz for data charts, anatomy only for isometric physical-object figures; studio-hardware decides CAD (Fusion or text-to-cad); `update-config` for settings hooks, `plugin-authoring` for UI mods; universal-modder's reverse-engineering only inside a modding task, the `reverse-engineer` agent otherwise.
+
 ## Subagents
 
 You have standing permission to spawn subagents without asking when isolation clearly helps:

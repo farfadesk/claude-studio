@@ -118,6 +118,14 @@ def main():
     for cmd in ["npx hyperframes usage --json", "npx hyperframes@0.8.116 usage"]:
         bash("deny (reads the Claude token): " + cmd, "deny", cmd, P)
     bash("none: npx hyperframes render", None, "npx hyperframes render", P)
+    for cmd in ["watch-skill setup --yes", "uvx watch-skill setup", "~/.local/bin/watch-skill setup --yes"]:
+        bash("deny: " + cmd, "deny", cmd, P)
+    for cmd in ["watch-skill setup --dry-run", "watch-skill setup-vision", "watch-skill serve", "watch-skill doctor"]:
+        bash("none: " + cmd, None, cmd, P)
+    for cmd in ["um fal image \"a potion\"", "um fal run fal-ai/flux --prompt x"]:
+        bash("ask: " + cmd, "ask", cmd, P)
+    for cmd in ["um fal key status", "um comfy status", "um --help"]:
+        bash("none: " + cmd, None, cmd, P)
     bash("deny via desktop terminal tool: rm -rf ~", "deny", "rm -rf ~", P, tool="mcp__terminal__run_in_terminal")
     if os.name == "nt":  # Git Bash: drive paths, quoted backslashes, Windows system folders
         for cmd in ["rm -rf /c", "rm -rf /c/Users", "rm -rf C:/Windows/System32/drivers",

@@ -135,4 +135,4 @@ domains:
 
   - id: studio
     label: Extending this studio (skills, hooks, settings)
-    skills: [skill-creator, update-config]
+    skills: ["anthropic-skills:skill-creator", update-config]

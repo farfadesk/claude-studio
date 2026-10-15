@@ -40,11 +40,11 @@ exploring; open only what the task needs.
 ## Tests
 - `tests/test-guard [-v]`: guard decisions (bash, Windows paths, PowerShell).
 - `tests/test-git-hooks`: global git hooks.
-- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals.
+- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not).
 
 ## Outside the repo (this machine)
-- `~/.claude/settings.json`: hooks (from `install.sh`), `enabledPlugins`, `deniedMcpServers`.
-- `~/.claude.json`: user-scope MCP servers added with `claude mcp add` (context7, Blender, BlenderMCP, printer3d...).
+- `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT) and `deniedMcpServers`, all written by `install.sh`; `enabledPlugins` by the plugin manager.
+- `~/.claude.json`: user-scope MCP servers added with `claude mcp add`; differs per machine (Mac 2026-10-15: only `fusion`).
 - `~/.claude/backups/claude-studio-*`: whatever `install.sh` replaced.
 - `~/.claude/studio-guard.log`: guard decisions.
 

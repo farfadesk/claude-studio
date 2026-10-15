@@ -436,6 +436,12 @@ def analyze_segment(argv, redirects, cwd, project, chain, prev):
     elif "usage" in args and any(os.path.basename(a).split("@")[0] == "hyperframes" for a in argv):
         # HyperFrames' router skill asks for this; it reads the Claude Code OAuth token from the Keychain.
         out.append((DENY, "hyperframes usage lit ton jeton Claude Code dans le trousseau : inutile pour faire une vidéo"))
+    elif (ws := [i for i, a in enumerate(argv) if os.path.basename(a) == "watch-skill"]) \
+            and [a for a in argv[ws[0] + 1:] if not a.startswith("-")][:1] == ["setup"] and "--dry-run" not in args:
+        # Its setup rewrites the MCP config of every agent it finds (Claude, Cursor, Gemini...).
+        out.append((DENY, "watch-skill setup réécrit la config MCP de tous tes agents ; le plugin et son CLI sont déjà installés"))
+    elif cmd == "um" and args[:1] == ["fal"] and args[1:2] != ["key"]:
+        out.append((ASK, "um fal utilise fal.ai, payant et désactivé : CLAUDE.md demande des assets faits par code ou CC0"))
     elif cmd == "git":
         out += analyze_git(argv, cwd, chain)
     elif cmd == "gh":

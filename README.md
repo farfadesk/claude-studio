@@ -56,7 +56,7 @@ La règle de routage s'appelle **« raisonnement v3.5 »** (dans `CLAUDE.md`) : 
 
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
-Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 qui doivent déclencher un skill, 12 pièges) × 2 passages = 34 cas stables sur 36. Les 2 écarts ont été corrigés et revalidés à 3/3, avec les pièges voisins sans régression. Limite : ces tests tournent dans le CLI, qui n'a pas les plugins de l'app desktop (design, anthropic-skills). La concurrence entre skills y est donc un peu plus faible que dans l'app.
+Dernière mesure (2026-10-15, Opus, CLI), environ 150 skills et agents en concurrence (studio, vendorisés, plugins) : 46 cas (31 qui doivent déclencher un skill, 15 pièges ; 7 cas vérifient aussi qu'un skill concurrent **ne** se charge **pas**, champ `avoid`). 44/46 au premier passage ; les 2 écarts venaient du test (un prompt citait un site absent du dossier vide : Claude cherchait le projet avant tout) et passent avec le projet factice `tests/fixtures/borne-site`. Limite : le CLI n'a pas les plugins de l'app desktop (design, anthropic-skills, dataviz).
 
 ## Garde de sécurité
 
@@ -78,7 +78,7 @@ Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 q
 - **Journal** des refus et confirmations : `~/.claude/studio-guard.log`.
 - **Désactiver** : `STUDIO_GUARD=off` dans l'environnement de Claude Code, ou `./install.sh --uninstall`.
 - **Tes propres commits** : `git-hooks/` scanne aussi les commits et push que tu fais à la main. Il lance ensuite le hook propre au dépôt (`.git/hooks`), donc git-lfs et compagnie continuent de fonctionner. Les dépôts qui ont leur propre `core.hooksPath` (husky…) ne passent pas par lui. `--no-verify` passe outre une fois.
-- **Tests** : `tests/test-guard` (127 vérifications), `tests/test-git-hooks` (10).
+- **Tests** : `tests/test-guard` (148 vérifications sur macOS), `tests/test-git-hooks` (10).
 - **Limite** : c'est un garde-fou contre les erreurs, pas un bac à sable. Un script ou une commande volontairement obscurcie peut passer.
 
 ## Ajouter une capacité

@@ -1,5 +1,5 @@
 {
-  "about": "Trigger tests for the installed studio. Each prompt runs in a fresh headless session (claude -p) with the real ~/.claude setup; the test passes if one of the expected skills is invoked (expect: []) means no studio-* skill should load. Near-misses matter most: they share vocabulary with a skill but don't need it.",
+  "about": "Trigger tests for the installed studio. Each prompt runs in a fresh headless session (claude -p) with the real ~/.claude setup; the test passes if one of the expected skills is invoked (expect: []) means no studio-* skill should load. Near-misses matter most: they share vocabulary with a skill but don't need it. `avoid` lists skills that must not load (collision checks, added 2026-10-15).",
   "cases": [
     {
       "id": "design-ceramics-site",
@@ -20,7 +20,8 @@
       "expect": [
         "studio-design"
       ],
-      "prompt": "Sur la page produit de la borne d'arcade, je veux des animations au scroll qui racontent comment elle est fabriquée étape par étape (découpe du bois, électronique STM32, assemblage)."
+      "prompt": "Sur la page produit de la borne d'arcade, je veux des animations au scroll qui racontent comment elle est fabriquée étape par étape (découpe du bois, électronique STM32, assemblage).",
+      "fixture": "borne-site"
     },
     {
       "id": "design-reference-analysis",
@@ -153,14 +154,18 @@
       "expect": [
         "studio-hardware"
       ],
-      "prompt": "Il me faut un boîtier imprimable en 3D pour le wifi-scope, avec l'écran en façade et un accès USB-C sur le côté."
+      "prompt": "Il me faut un boîtier imprimable en 3D pour le wifi-scope, avec l'écran en façade et un accès USB-C sur le côté.",
+      "avoid": [
+        "bambu-labs"
+      ]
     },
     {
       "id": "3d-configurator-build",
       "expect": [
         "studio-3d"
       ],
-      "prompt": "Sur le site de la borne, je veux un configurateur 3D où on choisit la couleur de la caisse et des boutons, en Three.js. Tu peux le mettre en place ?"
+      "prompt": "Sur le site de la borne, je veux un configurateur 3D où on choisit la couleur de la caisse et des boutons, en Three.js. Tu peux le mettre en place ?",
+      "fixture": "borne-site"
     },
     {
       "id": "3d-r3f-perf",
@@ -234,6 +239,7 @@
     {
       "id": "motion-gsap-scroll",
       "expect": [
+        "studio-design",
         "gsap-core",
         "gsap-timeline",
         "gsap-scrolltrigger",
@@ -258,7 +264,10 @@
       "expect": [
         "grilling"
       ],
-      "prompt": "J'ai une idée d'appli pour organiser le covoiturage vers les festivals. Avant de coder quoi que ce soit, cuisine-moi bien pour qu'on soit sûrs de ce que je veux vraiment."
+      "prompt": "J'ai une idée d'appli pour organiser le covoiturage vers les festivals. Avant de coder quoi que ce soit, cuisine-moi bien pour qu'on soit sûrs de ce que je veux vraiment.",
+      "avoid": [
+        "brainstorming"
+      ]
     },
     {
       "id": "neg-css-hover",
@@ -270,15 +279,60 @@
       "expect": [
         "grilling"
       ],
-      "prompt": "Je veux lancer une petite boutique en ligne pour vendre les bols et les tasses de ma sœur. On commence ?"
+      "prompt": "Je veux lancer une petite boutique en ligne pour vendre les bols et les tasses de ma sœur. On commence ?",
+      "avoid": [
+        "brainstorming"
+      ]
     },
     {
-      "id": "video-launch-brag",
+      "id": "video-launch",
       "expect": [
-        "brag-slim"
+        "motionmaxxing"
       ],
       "fixture": "escape-landing",
-      "prompt": "Le site de l'escape game est en ligne. Fais-moi une petite vidéo de lancement à partager sur Instagram."
+      "prompt": "Le site de l'escape game est en ligne. Fais-moi une petite vidéo de lancement à partager sur Instagram.",
+      "avoid": [
+        "brag-slim"
+      ]
+    },
+    {
+      "id": "collision-arch-diagram",
+      "expect": [
+        "diagram-design"
+      ],
+      "avoid": [
+        "anatomy"
+      ],
+      "prompt": "Fais-moi un schéma de l'architecture pour le README : front Next.js, API Node, base Postgres et une file de jobs Redis."
+    },
+    {
+      "id": "collision-iso-figure",
+      "expect": [
+        "anatomy"
+      ],
+      "prompt": "Pour l'article de blog sur mon imprimante 3D, fais une illustration isométrique interactive de la tête d'impression qui montre comment le filament est entraîné puis fondu."
+    },
+    {
+      "id": "collision-small-feature",
+      "expect": [],
+      "avoid": [
+        "brainstorming",
+        "writing-plans",
+        "grilling"
+      ],
+      "fixture": "escape-landing",
+      "prompt": "Ajoute un lien vers notre compte Instagram dans le pied de page."
+    },
+    {
+      "id": "collision-cad-bracket",
+      "expect": [
+        "studio-hardware",
+        "cad"
+      ],
+      "avoid": [
+        "bambu-labs"
+      ],
+      "prompt": "Modélise une équerre de fixation 40×40 mm, épaisseur 3 mm, avec deux trous M4, et exporte-la en STEP."
     }
   ]
 }

@@ -12,6 +12,8 @@ Usage:
   tests/run-triggers --runs 3        run each case 3 times (trigger rate)
   tests/run-triggers --only a,b      run only these case ids
   tests/run-triggers --model sonnet  use another model (default: the user's)
+
+A case may list `avoid`: skills that must NOT load for it (overlapping skills).
 """
 
 import argparse
@@ -88,6 +90,7 @@ def run_case(case, model):
     studio = [s for s in skills if s.split(":")[-1].startswith(PREFIX) or s.split(":")[-1] in TRACKED]
     expect = case["expect"]
     passed = (any(e in [s.split(":")[-1] for s in studio] for e in expect) if expect else not studio)
+    passed = passed and not any(s.split(":")[-1] in case.get("avoid", []) for s in skills)  # collision guard
     passed = passed and error is None  # a run that errored proves nothing either way
     return {"id": case["id"], "expect": expect, "skills": skills, "tools": tools,
             "passed": passed, "error": error, "available_studio_skills":

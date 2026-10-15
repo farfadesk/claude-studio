@@ -20,6 +20,28 @@ Never edit vendored files in place: re-sync from upstream, then re-check.
 | `anatomy/` | [wheresryan22/anatomy](https://github.com/wheresryan22/anatomy) | MIT (`anatomy/LICENSE`) | `bc943e4` (2026-10-14) | `anatomy` skill: crafted interactive isometric SVG figures of physical machines that explain an idea, optional WebGL shaders. Kept: SKILL.md, `kit/`, `references/`, `scripts/`, SECURITY.md. **Dropped** `examples/` (10 MB), `evals/`, `tests/`, Codex `agents/`. Needs Node 20.10+ and Chrome for the checks. Its description is pushy and can collide with the `diagram-design` plugin. `scripts/publish.mjs` force-pushes to the user's own fork only when asked. |
 | `anydoc/` | [firecrawl/anydoc](https://github.com/firecrawl/anydoc) | MIT (`anydoc/LICENSE`) | `261fc25` / npm `@firecrawl/anydoc@0.2.4` (2026-10-01) | `convert-documents-to-markdown` skill only: one SKILL.md that runs the anydoc CLI (doc/docx/ppt/xls/odf/rtf/epub/pdf/csv → Markdown). **Local patch**: version pinned to `@0.2.4` and `--ocr hosted` forbidden without the owner's go-ahead (it uploads the document to Firecrawl). Re-apply after any re-sync. Needs Node 20+; `npx` fetches a prebuilt binary on first run. Anthropic's `pdf`/`docx`/`xlsx`/`pptx` skills overlap; this is a fast single-command read path. |
 
+## Local patches (2026-10-15 coherence pass)
+
+Re-apply after any re-sync from upstream. Why: the 2026-10-15 audit found skills and agents
+claiming the same requests or contradicting CLAUDE.md (see docs/ai/STATE.md).
+
+- `gsap/` (core, frameworks, react, scrolltrigger, timeline) and `ecc/` `motion-*`: descriptions no
+  longer "recommend" a library; they apply once it is chosen (studio-design picks it).
+- `lottie/` text-to-lottie: "product promos" removed; only when the deliverable is Lottie JSON.
+- `brag/` brag-slim: `disable-model-invocation: true` (only `/brag-slim`; motionmaxxing owns launch films).
+- `anatomy/`: catch-all wording ("even if they never say isometric") replaced by a scope and
+  "Not for architecture/flow/data diagrams (diagram-design) or charts (dataviz)".
+- `anydoc/`: "Not for creating/editing office files or PDFs Read can open" (plus the earlier pin).
+- `ecc/` verification-loop, production-audit, browser-qa: "studio-qa owns readiness checks";
+  accessibility: native-first, "Not for React (frontend-a11y) or full audits (studio-qa)";
+  search-first: researcher-agent claim dropped, "load studio-library first";
+  deep-research: Firecrawl/Exa replaced by native WebSearch/WebFetch (owner declined those MCPs);
+  tdd-workflow: missing `scripts/setup-package-manager.js` step replaced, 80% target replaced by
+  the project's own target.
+- `ecc/agents`: "MUST BE USED", "Use PROACTIVELY", "Automatically activated" removed from 16
+  descriptions; security-reviewer scoped to code-level vulnerabilities; e2e-runner no longer
+  runs `npm install -g agent-browser`.
+
 ## ECC selection
 
 Agents: architect, planner, code-reviewer, code-explorer, typescript-reviewer,
