@@ -11,6 +11,7 @@ exploring; open only what the task needs.
 - `bin/build-index`: SessionStart hook that prints the studio index (domains, tools, GitHub library, references). `--plain` for humans.
 - `bin/doctor`: end-to-end check through a headless `claude` session (rules, registry, skills, agents, plugins, hooks, MCP).
 - `bin/sync-github`: refreshes `registry/github.json`; the index runs it weekly.
+- `bin/vault-index`: writes the Obsidian graph notes (`Studio.md` → one note per GitHub repo → its MAP/STATE/Rapports); run by the post-commit hook and install.sh.
 
 ## Rules and docs
 - `CLAUDE.md`: global rules, linked as `~/.claude/CLAUDE.md`, loaded in every session.

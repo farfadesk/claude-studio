@@ -264,6 +264,7 @@ elif command -v gh >/dev/null 2>&1 && gh repo clone farfadesk/obsidian-studio "$
 else
   echo "  skip    vault: run 'gh auth login', then rerun (repo farfadesk/obsidian-studio, private)"
 fi
+[ -d "$VAULT" ] && "$PYTHON" "$STUDIO/bin/vault-index" "$VAULT"  # graph link notes, one per GitHub repo
 
 echo "Checking the index…"
 "$PYTHON" "$STUDIO/bin/build-index" --plain | head -3

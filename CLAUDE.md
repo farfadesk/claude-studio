@@ -44,7 +44,7 @@ In every project you work on (not a throwaway scratch task), keep two short file
 
 At the start of a session, read them before exploring, then open only the files the task needs. Create them during the first real work in a project. Update MAP.md when the structure changes, and STATE.md after each decision or milestone and before a long task risks compacting the context. Keep each under about 150 lines: summarize and point to files, don't copy code. The project's `CLAUDE.md` imports it with `@docs/ai/STATE.md` (from `.claude/CLAUDE.md`: `@../docs/ai/STATE.md`) so it is reloaded automatically after compaction; add that line if it is missing. Never write secrets or personal data in them. Your auto-memory keeps my preferences and feedback; these files keep the project.
 
-**Vault.** My Obsidian vault mirrors this memory in `~/Obsidian/Studio/Projets/<repo>/`: the global post-commit hook copies `docs/ai/*` there (the repo stays the source). Write test, QA and audit reports directly to `~/Obsidian/Studio/Projets/<repo>/Rapports/YYYY-MM-DD-<topic>.md`, never into the repo. Never write secrets there.
+**Vault.** My Obsidian vault mirrors this memory in `~/Obsidian/Studio/Projets/<repo>/`: the global post-commit hook copies `docs/ai/*` there (the repo stays the source). Write test, QA and audit reports directly to `~/Obsidian/Studio/Projets/<repo>/Rapports/YYYY-MM-DD-<topic>.md`, never into the repo, then run `~/claude-studio/bin/vault-index` (links it in the graph). Never write secrets there.
 
 ## Capability discovery
 

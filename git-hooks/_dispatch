@@ -40,9 +40,10 @@ vault_copy() {  # copy docs/ai/*.md into the Obsidian vault and commit there loc
   repo="$(basename "$(dirname "$common")")"  # the main repo's name, also from a worktree
   dest="$vault/Projets/$repo"
   mkdir -p "$dest" && cp "$top"/docs/ai/*.md "$dest/" 2>/dev/null || return 0
-  if [ -n "$(git -C "$vault" status --porcelain -- "Projets/$repo")" ]; then
-    git -C "$vault" add -- "Projets/$repo" &&
-      git -C "$vault" commit -q -m "$repo: memory @ $(git rev-parse --short HEAD)" -- "Projets/$repo" >/dev/null 2>&1 ||
+  python3 "$studio/bin/vault-index" "$vault" >/dev/null 2>&1  # link notes for the graph view
+  if [ -n "$(git -C "$vault" status --porcelain -- Projets Studio.md)" ]; then
+    git -C "$vault" add -- Projets Studio.md &&
+      git -C "$vault" commit -q -m "$repo: memory @ $(git rev-parse --short HEAD)" -- Projets Studio.md >/dev/null 2>&1 ||
       echo "studio : copie vers le coffre faite, mais le commit du coffre a échoué ($vault)." >&2
   fi
 }

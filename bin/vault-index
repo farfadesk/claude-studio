@@ -1,0 +1,81 @@
+#!/usr/bin/env python3
+"""Build the link notes that make the Obsidian vault a graph.
+
+Studio.md links every project; Projets/<repo>/<repo>.md links every note in
+that project's folder (MAP, STATE, Rapports/..., the owner's own notes). The
+project list is the owner's GitHub repos (registry/github.json) plus any
+folder already in Projets/. Files are rewritten only when their content
+changes, so a run with nothing new leaves git clean.
+
+Usage: bin/vault-index [VAULT]   (default: $STUDIO_VAULT or ~/Obsidian/Studio)
+"""
+
+import json
+import os
+import sys
+from pathlib import Path
+
+STUDIO = Path(__file__).resolve().parent.parent
+VAULT = Path(sys.argv[1] if len(sys.argv) > 1 else
+             os.environ.get("STUDIO_VAULT", Path.home() / "Obsidian" / "Studio"))
+SKIP = {"obsidian-studio"}  # the vault's own repo
+
+
+def github_repos():
+    try:
+        data = json.loads((STUDIO / "registry" / "github.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {name.split("/")[-1]: info for name, info in data.get("repos", {}).items() if info.get("own")}
+
+
+def write(path, text):
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def link(rel, label):
+    return "[[%s|%s]]" % (rel.with_suffix("").as_posix(), label)
+
+
+def project_note(name, info, folder):
+    notes = sorted(p.relative_to(VAULT) for p in folder.rglob("*.md") if p.name != name + ".md")
+    lines = ["---", "tags: [projet]"]
+    if info.get("url"):
+        lines.append("github: %s" % info["url"])
+    lines += ["---", "", "# %s" % name, ""]
+    if info.get("description"):
+        lines += [info["description"], ""]
+    if info:
+        lines.append("- GitHub : %s · %s · %s · dernier push %s" % (
+            info.get("url", "?"), info.get("language") or "langage ?",
+            "privé" if info.get("private") else "public", (info.get("pushed_at") or "?")[:10]))
+    lines.append("- Retour : [[Studio]]")
+    lines += ["", "## Notes", ""]
+    if notes:
+        lines += ["- " + link(n, n.stem) for n in notes]
+    else:
+        lines.append("Pas encore de mémoire : elle arrive au premier commit d'un `docs/ai/` dans ce repo.")
+    return "\n".join(lines) + "\n"
+
+
+def main():
+    if not (VAULT / ".git").exists() and not VAULT.exists():
+        return 0
+    repos = github_repos()
+    names = set(repos) | {p.name for p in (VAULT / "Projets").glob("*") if p.is_dir()}
+    names -= SKIP
+    for name in sorted(names):
+        folder = VAULT / "Projets" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        write(folder / (name + ".md"), project_note(name, repos.get(name, {}), folder))
+    root = ["# Studio", "", "Mes projets GitHub. Chaque note de projet relie sa carte (MAP), "
+            "ses décisions (STATE) et ses rapports.", ""]
+    root += ["- " + link(Path("Projets", n, n + ".md"), n) for n in sorted(names)]
+    write(VAULT / "Studio.md", "\n".join(root) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

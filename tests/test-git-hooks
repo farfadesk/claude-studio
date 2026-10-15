@@ -118,6 +118,10 @@ def main():
     log = lambda: subprocess.run(["git", "log", "--oneline"], cwd=vault, capture_output=True, text=True).stdout
     check("post-commit copies docs/ai into the vault", copied.exists() and "decided X" in copied.read_text())
     check("and commits it in the vault", "memo: memory @" in log(), log())
+    note = Path(vault, "Projets", "memo", "memo.md")
+    check("graph notes: project note links its memory, Studio links the project",
+          note.exists() and "[[Projets/memo/STATE|STATE]]" in note.read_text()
+          and "[[Projets/memo/memo|memo]]" in Path(vault, "Studio.md").read_text())
     before = log()
     Path(r, "app.js").write_text("1\n")
     git(r, "add", "-A")
