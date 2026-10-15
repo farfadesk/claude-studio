@@ -1,7 +1,6 @@
 ---
 name: studio-ecommerce
-description: >
-  Building or reworking an online shop end to end: choosing between a hosted platform (Shopify, headless Shopify), an open-source commerce engine (Medusa, Saleor, WooCommerce) or a light custom site with Stripe Checkout; catalog and product model (variants, stock), product pages, search and filters, cart, checkout, payments (Stripe, Mollie, PayPal; SCA/3-D Secure), taxes (TVA, EU OSS), shipping (Colissimo, Mondial Relay, Sendcloud/Boxtal), accounts and order history, transactional emails, returns and refunds, SEO for products, and the trust signals that make people buy. Use it when the user wants to sell something online, add a cart/checkout/payment, compare shop platforms, or improve conversion ("vendre en ligne", "boutique", "panier", "paiement", "Shopify ou sur mesure ?", "Stripe", "frais de port"). Pairs with studio-design for the storefront and studio-compliance for French/EU consumer law. Not for a single routine edit inside an established shop codebase.
+description: "Building or reworking an online shop: Shopify vs open-source engine (Medusa, Saleor, WooCommerce) vs custom site with Stripe Checkout; catalog, variants, stock, cart, checkout, payments (Stripe, Mollie, PayPal, SCA), TVA/OSS, shipping (Colissimo, Mondial Relay), accounts, emails, returns, product SEO, trust. Use when the user wants to sell online, add a cart or payment, compare platforms (\"vendre en ligne\", \"boutique\", \"panier\", \"frais de port\"). Pairs with studio-design and studio-compliance. Not for one routine edit in an existing shop."
 metadata:
   domains: [ecommerce]
 ---

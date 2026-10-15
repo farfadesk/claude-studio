@@ -1,7 +1,6 @@
 ---
 name: studio-3d
-description: >
-  Real-time 3D and games on the web: Three.js (WebGL and WebGPU/TSL), React Three Fiber and drei, Babylon.js, PlayCanvas; product configurators, interactive 3D scenes on a site, scroll-driven 3D, small web games and playful 3D portfolios; the asset pipeline from Blender or CAD to optimized glTF (gltf-transform, Meshopt/Draco, KTX2); rendering budgets, loading, mobile performance, fallbacks and accessibility of 3D. Use it whenever a task involves building, fixing or speeding up anything rendered in 3D in the browser, choosing a 3D engine, preparing 3D models for the web, or a web game ("configurateur 3D", "scène 3D", "Three.js", "R3F", "WebGPU", "jeu web", "ça rame", "modèle glTF"). Pairs with studio-design for art direction. Not for CAD modeling of physical parts (studio-hardware) or 2D-only UI animation.
+description: "Real-time 3D and games on the web: Three.js (WebGL, WebGPU/TSL), React Three Fiber, Babylon.js, PlayCanvas; configurators, 3D scenes, scroll-driven 3D, web games; Blender/CAD to optimized glTF (Draco, Meshopt, KTX2); rendering budgets, loading, mobile performance, fallbacks. Use when building, fixing or speeding up anything 3D in the browser or choosing a 3D engine (\"configurateur 3D\", \"R3F\", \"jeu web\", \"ça rame\"). Pairs with studio-design. Not for physical CAD parts (studio-hardware) or 2D UI animation."
 metadata:
   domains: [3d-web]
 ---

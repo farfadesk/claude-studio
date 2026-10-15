@@ -1,7 +1,6 @@
 ---
 name: studio-qa
-description: >
-  Verification and quality gate before any meaningful work is called finished: build, types, lint and tests; runtime and console errors; visual QA in a real browser at mobile, tablet and desktop sizes; accessibility, performance, SEO/metadata, loading/empty/error states, forms and links; secrets, security and RGPD basics; firmware builds and flash/RAM size for embedded projects; ending with an honest report of what was and wasn't verified. Use it after implementing or changing a feature, before saying something works or is ready, before a commit, PR, release, deploy or flash, and whenever the user asks to test, check, verify, audit or review, or asks whether something is ready or works ("vérifie", "teste", "ça marche ?", "c'est prêt ?", "prêt pour la prod ?", "avant de push", "avant la mise en prod", "avant de flasher", "corrige ce qui cloche"). Load it first, before inspecting the project: it defines what to inspect. Not for writing one unit test or explaining a concept.
+description: "Quality gate before work is called finished: build, types, lint, tests, console errors, browser QA at mobile/tablet/desktop, accessibility, performance, SEO, states, forms, secrets and RGPD basics, firmware size; ends with an honest verified/not-verified report. Use after a change, before saying it works, before a commit, PR, deploy or flash, and when asked to test, verify or audit (\"vérifie\", \"teste\", \"c'est prêt ?\", \"avant de push\", \"corrige ce qui cloche\"). Load it first: it defines what to inspect. Not for writing one unit test."
 metadata:
   domains: [qa]
 ---

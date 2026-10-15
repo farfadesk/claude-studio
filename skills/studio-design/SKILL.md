@@ -1,7 +1,6 @@
 ---
 name: studio-design
-description: >
-  Art direction, interface design and motion design for anything visual: websites, landing and product pages, portfolios, storefronts, web or mobile app screens, game UIs, redesigns, components, typography, color, layout, animations, scroll-driven storytelling, transitions, and analysis of design references or inspiration sites. Load it before proposing a visual direction and before writing, reworking or animating UI code (scroll effects, transitions, 3D on a page), even when the request sounds like pure implementation. Also whenever the user says a page looks generic, "template", "fait IA", fade or pas pro, or asks for a site, une page, une maquette, une refonte, une identité visuelle, une palette, une typo, des animations au scroll, or wants to take inspiration from a site without copying it. It carries the user's anti-generic rules, French typography rules, and their curated visual references. Not for backend-only, firmware or CAD work, or for a one-line CSS tweak inside an established design system.
+description: "Art direction, interface and motion design for anything visual: sites, landing and product pages, portfolios, storefronts, app and game screens, redesigns, typography, color, layout, scroll animations, transitions, design references. Load it before proposing a visual direction and before writing or animating UI code, even when it sounds like pure implementation, and when a page looks generic (\"fait IA\", \"fade\", \"template\") or the user asks for un site, une maquette, une refonte, une palette, une typo. Carries the anti-generic rules and visual references. Not for backend, firmware, CAD or a one-line CSS tweak."
 metadata:
   domains: [web-design]
 ---

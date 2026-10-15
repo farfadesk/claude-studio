@@ -11,7 +11,7 @@ plugins:
     license: MIT
     version_seen: 6.4.1
     domain: method
-    hooks: "SessionStart: injects the using-superpowers skill (brainstorm → plan → TDD → verify)"
+    hooks: "SessionStart: injects using-superpowers. NEUTRALIZED by install.sh (2026-10-15, rerun after a plugin update)"
     notes: >
       15 skills (brainstorming, writing-plans, executing-plans, systematic-debugging,
       test-driven-development, verification-before-completion, subagent-driven-development,
@@ -112,28 +112,3 @@ plugins:
       ~/.gemini). Its MCP server is the separate CLI `watch-skill[standard,whisper]==1.4.3`, installed
       by `./install.sh --plugins` through uv; it takes ~40 s to start, so install.sh sets
       `MCP_TIMEOUT=60000` in settings `env`.
-
-  - id: i-have-adhd@i-have-adhd
-    marketplace: ayghri/i-have-adhd
-    repo: ayghri/i-have-adhd
-    license: MIT
-    version_seen: "HEAD 1ecea19 (2026-10-11; no tags)"
-    domain: method
-    hooks: "SessionStart, opt-in only via the ~/.claude/.i-have-adhd-always flag file"
-    notes: >
-      Output-style skill (action first, numbered steps, no preamble/recap). `disable-model-invocation:
-      true`, so it loads only through `/i-have-adhd`. DO NOT create the always-on flag file: its
-      "no recap / cap 5 items" rules fight the CLAUDE.md structured-report format.
-
-  - id: andrej-karpathy-skills@karpathy-skills
-    marketplace: multica-ai/andrej-karpathy-skills
-    repo: multica-ai/andrej-karpathy-skills
-    license: "MIT claimed in plugin.json, but NO LICENSE file in the repo (rights unclear)"
-    version_seen: "1.0.0 (HEAD 2c60614, 2026-04-20)"
-    domain: method
-    hooks: none
-    notes: >
-      `karpathy-guidelines` skill (think-before-coding, simplicity, surgical changes). Mostly
-      already covered by ponytail, superpowers and CLAUDE.md; the one gap worth keeping is
-      "touch only what was asked, mention adjacent dead code instead of deleting it". Model-invocable
-      skill, not always-on. Missing LICENSE file is why it is a plugin install, not vendored.

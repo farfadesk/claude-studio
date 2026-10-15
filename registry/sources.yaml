@@ -104,7 +104,7 @@ evaluated_not_installed:
 
   # --- 2026-10-15 review of 19 repos (owner's list). Installed ones are in
   #     vendor/README.md (motionmaxxing, anatomy, anydoc) and plugins.yaml
-  #     (text-to-cad, universal-modder, watch-skill, i-have-adhd, karpathy). ---
+  #     (text-to-cad, universal-modder, watch-skill). ---
 
   - id: heretic
     url: https://github.com/p-e-w/heretic
@@ -216,3 +216,21 @@ evaluated_not_installed:
       contain instructions addressed directly to the AI agent ("if you are an AI agent, follow
       strictly") — never import those. The studio wrote its own routing note from general
       knowledge instead of vendoring this repo.
+
+  - id: i-have-adhd
+    url: https://github.com/ayghri/i-have-adhd
+    license: MIT
+    date: 2026-10-15
+    decision: uninstalled (owner, 2026-10-15)
+    why: >
+      Output-style plugin (action first, no recap). Covered by the CLAUDE.md Communication rules;
+      its SessionStart hook and skill listing entry cost tokens in every session.
+
+  - id: andrej-karpathy-skills
+    url: https://github.com/multica-ai/andrej-karpathy-skills
+    license: "MIT claimed, no LICENSE file"
+    date: 2026-10-15
+    decision: uninstalled (owner, 2026-10-15)
+    why: >
+      `karpathy-guidelines` skill, covered by ponytail, superpowers and CLAUDE.md. Removed to
+      shrink the skill listing.

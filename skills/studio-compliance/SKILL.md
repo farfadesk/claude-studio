@@ -1,7 +1,6 @@
 ---
 name: studio-compliance
-description: >
-  Privacy (RGPD/CNIL), legal information and security basics for websites, apps and online shops operating in France/EU: cookies and trackers (analytics, pixels, embeds, consent banners), forms and accounts that collect personal data, newsletters and email tracking, privacy policy and mentions légales, CGV and French consumer law for online sales (pre-contractual information, order button, 14-day withdrawal and the online withdrawal button, mediator, legal guarantees), the European Accessibility Act, data transfers to US services, secrets and security headers. Use it whenever a task adds analytics or third-party scripts, collects or stores personal data, writes legal pages, prepares a site or shop for launch, or asks "RGPD", "cookies", "bandeau", "mentions légales", "CGV", "conforme ?", "données personnelles", "politique de confidentialité". Load it first when asked to draft or review legal pages (mentions légales, politique de confidentialité, CGV), before inspecting the project: it says which facts to look for. It produces checklists and drafts, never a compliance certificate.
+description: "Privacy (RGPD/CNIL), legal pages and security basics for French/EU sites, apps and shops: cookies, analytics and consent banners, forms and personal data, newsletters, mentions légales, politique de confidentialité, CGV and consumer law (withdrawal, guarantees), EAA, US transfers, secrets and headers. Use when a task adds trackers, collects personal data, writes legal pages or prepares a launch (\"RGPD\", \"cookies\", \"bandeau\", \"conforme ?\"); load it first for legal pages. Drafts and checklists, never a compliance certificate."
 metadata:
   domains: [privacy-security]
 ---

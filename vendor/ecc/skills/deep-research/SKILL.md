@@ -1,6 +1,6 @@
 ---
 name: deep-research
-description: Produce cited research reports from multiple web sources using the native WebSearch and WebFetch tools — plan sub-questions, search and deep-read sources, then synthesize findings with inline citations and confidence levels. Use when the user asks to research a topic in depth, run a deep dive or investigation, or do competitive analysis, technology evaluation, market sizing, or due diligence on a company.
+description: "Cited research reports from multiple web sources with the native WebSearch and WebFetch tools: sub-questions, deep reads, synthesis with inline citations and confidence levels. Use when asked to research a topic in depth, run a deep dive, competitive analysis, technology evaluation, market sizing or due diligence."
 metadata:
   origin: ECC
 ---

@@ -1,6 +1,6 @@
 ---
 name: motion-advanced
-description: Advanced motion patterns for React / Next.js — drag & drop, gestures, text animations, SVG path drawing, custom hooks, imperative sequences (useAnimate), loaders, and the full API decision tree. Requires motion-foundations. Use when building drag and drop, gestures, text or SVG animation, or imperative animation sequences in React or Next.js, once Motion is the chosen library; studio-design picks the animation library.
+description: "Advanced Motion patterns for React/Next.js: drag and drop, gestures, text and SVG path animation, useAnimate sequences, loaders. Requires motion-foundations. Use for those once Motion is the chosen library; studio-design picks the animation library."
 tags: [motion, animation, advanced, gestures, svg]
 category: frontend
 author: jeff

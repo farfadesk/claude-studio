@@ -1,6 +1,6 @@
 ---
 name: browser-qa
-description: "Run automated post-deploy UI verification with a browser automation MCP (claude-in-chrome, Playwright, or Puppeteer): console-error and Core Web Vitals smoke checks, form and auth-flow interaction tests, screenshot visual regression across three breakpoints, and axe-core accessibility audits ending in a SHIP / DO-NOT-SHIP verdict. Use when testing a deployed feature on staging or preview, before shipping frontend changes, reviewing a frontend PR, or checking responsive layout and accessibility. Not for general readiness checks: studio-qa owns those and may call this."
+description: "Automated UI verification through a browser MCP (claude-in-chrome, Playwright, Puppeteer): console and Core Web Vitals smoke checks, form and auth flows, screenshots at three breakpoints, axe-core audit, SHIP / DO-NOT-SHIP verdict. Use when testing a feature on staging or preview, before shipping frontend changes, or checking responsive layout. Not for general readiness checks: studio-qa owns those and may call this."
 metadata:
   origin: ECC
 ---
