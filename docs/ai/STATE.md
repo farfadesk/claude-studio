@@ -146,6 +146,13 @@ destructive actions, and a registry that shows what is really installed.
   roots, verified C:\..., C:\Projets, M:\..., C:\Windows still refused. Launcher also fixes the 8k JIT load (lms load).
   PC drives are C: and M: (no D:). Its session list shows normal Claude sessions too (shared ~/.claude).
 
+- 2026-10-16 IA locale model picker (owner: only Local and Claude; picked "Local + the Claude models"). Patches 3-5 in
+  patch-cloudcli.mjs: "Local (<model>)" first and default; a Local turn gets IA_LOCALE_LOCAL_ENV (settings.json env:
+  LM Studio, router plugin, connectors off) through the SDK `env` option, every other model runs on the user's Claude
+  account (spends Claude tokens); Cursor/Codex/OpenCode removed from the UI. The server itself no longer carries the
+  LM Studio env. Verified in-process: catalog order/default, bundle has no other provider. Not yet verified: a real
+  Local turn and a real Claude turn from the window.
+
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
