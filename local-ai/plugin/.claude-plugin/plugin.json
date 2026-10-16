@@ -1,5 +1,0 @@
-{
-  "name": "ia-locale",
-  "version": "1.0.0",
-  "description": "Skills only the local model sees (IA locale app). Loaded through CLAUDE_CODE_PLUGIN_DIRS in local-ai/settings.json; normal Claude sessions never load it."
-}

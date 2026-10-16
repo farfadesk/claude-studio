@@ -13,13 +13,6 @@ exploring; open only what the task needs.
 - `bin/sync-github`: refreshes `registry/github.json`; the index runs it weekly.
 - `bin/vault-index`: writes the Obsidian graph notes (`Studio.md` → one note per GitHub repo → its MAP/STATE/Rapports) and `Catalogue/<domain>.md` (every skill, agent, plugin and tool with its description, for the owner; Claude never reads it); run by the post-commit hook and install.sh.
 
-## IA locale (local model)
-- `local-ai/settings.json`: settings of the isolated VS Code "IA locale" (Claude Code extension → LM Studio on localhost:1234, connectors off, model name). install.sh copies it to `~/.ia-locale/data/User/`.
-- `local-ai/ia-locale.ps1`: the Windows "IA locale" app (Start-menu shortcut): loads the model at 64k/1 slot, patches and starts CloudCLI 1.37.4 (`@cloudcli-ai/cloudcli`, npm global) on 127.0.0.1:3210 with the settings.json env and every drive as workspace root, opens an Edge `--app` window. Data in `~/.ia-locale/cloudcli` (auth.db, server.log). `local-ai/patch-cloudcli.mjs`: multi-root workspace patch (idempotent).
-- `bin/ia-locale [FOLDER]`: fallback, opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
-- `local-ai/plugin/hooks/route-skill.py` (+ `hooks.json`): IA locale only. UserPromptSubmit hook: LM Studio embeddings (nomic-embed-text-v2-moe) shortlist 5 skills + those CLAUDE.md routing rules name, the chat model keeps 0-3 that apply (multi-domain tasks), their SKILL.md are injected (20k chars shared). `--eval [ids]` scores it on tests/triggers.json + `local-ai/router-cases.json` (untested skills, `expect_all` multi-skill cases, negatives). Cache `~/.ia-locale/skill-embeddings.json`. Env: IA_LOCALE_LMSTUDIO_URL, IA_LOCALE_EMBED_MODEL, IA_LOCALE_ROUTER_EFFORT.
-- Model served by LM Studio (`~/.lmstudio/bin/lms`), on the PC via LM Link; `vault-index` writes `ChatGPT_MD/agents/Consignes studio.md` (CLAUDE.md as the Obsidian chat's system prompt).
-
 ## Rules and docs
 - `CLAUDE.md`: global rules, linked as `~/.claude/CLAUDE.md`, loaded in every session.
 - `.claude/CLAUDE.md`: this repo's project memory (imports `docs/ai/STATE.md`).
@@ -49,7 +42,7 @@ exploring; open only what the task needs.
 - `tests/test-guard [-v]`: guard decisions (bash, Windows paths, PowerShell); checks run in a thread pool, `barrier()` before any repo change. Windows runs ~38 extra `os.name == "nt"` cases; the gitleaks-only case is skipped without gitleaks.
 - `.github/workflows/tests.yml`: CI, test-guard + test-git-hooks on macos-latest and windows-latest (Git Bash, symlinks on, python3 shim).
 - `tests/test-git-hooks`: global git hooks.
-- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not); `--timeout` for slow local models; it counts Skill calls only, so IA locale routing is scored by `route-skill.py --eval`.
+- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not); `--timeout` per case, `--model` to test another model.
 
 ## Outside the repo (this machine)
 - `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT), `deniedMcpServers` and `skillListingBudgetFraction`, all written by `install.sh`; `enabledPlugins` by the plugin manager.

@@ -71,10 +71,6 @@ domains:
     plugins: [watch-skill@watch-skill]
     tools: [ffmpeg]
 
-  - id: local-ai
-    label: Local model for heavy private code (IA locale app, LM Studio, LM Link to the PC)
-    tools: [lm-studio, heretic]
-
   - id: library
     label: Prior art, dependency and tool choice, capability gaps, public APIs, MCP servers
     skills: [studio-library, search-first, deep-research]
