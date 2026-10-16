@@ -128,7 +128,17 @@ destructive actions, and a registry that shows what is really installed.
   prompt. impeccable excluded from routing (CLAUDE.md: only on request). Deleted on the PC (owner): Devstral, Qwen3-Coder,
   nomic v1.5, and Ollama with its 6 models (49 GB); empty folder `%LOCALAPPDATA%/Programs/Ollama` left (guard denies).
 
+- 2026-10-16 IA locale reverse engineering, tested on a packaged JS widget (zip): the router injects
+  reverse-engineer-anything every time, and now tells the model to delegate to the `reverse-engineer` agent (skills
+  preloaded by an agent are mapped from agents/*.md) and to look in the working directory first. gpt-oss-20b in 3 runs:
+  never delegated (so REA's MCP tools were never used), analyzed the file once (unzip + read) then LM Studio failed
+  ("peg-native format" 500, runtime llama.cpp cuda12 2.59.0 already latest), asked where the file was twice.
+  Verdict: RE is unreliable in IA locale; use normal Claude Code (reverse-engineer agent) for it.
+  LM Studio JIT reloads gpt-oss at 8192 ctx / parallel 4 after an unload -> 400 on a 32k Claude Code turn. Fix is
+  the per-model default in the app (My Models > gear > Context Length 65536, parallel 1); its file format is undocumented.
+
 ## Next
+- Owner, PC: LM Studio > My Models > gear on gpt-oss-20b: Context Length 65536, parallel 1 (else JIT loads 8k and IA locale fails).
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
 - IA locale router: on the Mac, `lms get https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe-GGUF -y` (or check LM Link serves the PC's), then run `route-skill.py --eval`. Remaining misses: motionmaxxing vs brag-slim, diagram-design, humanizer, ADR, search-first (flaky). Mac: remove unused qwen3-4b and nomic v1.5 in LM Studio.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).

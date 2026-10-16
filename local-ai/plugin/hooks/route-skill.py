@@ -166,6 +166,17 @@ def choose(prompt, ranked, k=SHORTLIST):
     return [by_name[p] for p in dict.fromkeys(picks) if p in by_name][:MAX_SKILLS]
 
 
+def agents_preloading():
+    """skill -> agent whose frontmatter `skills:` list preloads it (the agent owns that skill's tools)."""
+    owners = {}
+    for f in (HOME / ".claude" / "agents").glob("*.md"):
+        m = re.match(r"^---\s*\n(.*?)\n---", f.read_text(encoding="utf-8", errors="replace"), re.S)
+        block = re.search(r"^skills:\s*\n((?:\s+-\s*\S+\s*\n?)+)", m.group(1), re.M) if m else None
+        for skill in re.findall(r"-\s*(\S+)", block.group(1)) if block else []:
+            owners.setdefault(skill, f.stem)
+    return owners
+
+
 def hook():
     data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
     prompt = (data.get("prompt") or "").strip()
@@ -178,14 +189,20 @@ def hook():
     if not hits:
         return
     budget = MAX_CHARS // len(hits)  # several skills share the context budget
-    parts = []
+    owners = agents_preloading()
+    parts, delegate = [], []
     for _, name, path in hits:
+        if name in owners:  # its tools live in that agent (e.g. REA's MCP server): hand the task over
+            delegate.append("Delegate this to the `%s` agent now (Agent tool, subagent_type \"%s\"): it "
+                            "preloads `%s` and has the tools it needs, which you do not." % (owners[name], owners[name], name))
+            continue
         body = path.read_text(encoding="utf-8", errors="replace")
         if len(body) > budget:
             body = body[:budget] + "\n\n[truncated: Read %s for the rest]" % path
         parts.append("## Skill `%s` (other files in %s)\n\n%s" % (name, path.parent, body))
-    ctx = ("[IA locale skill router] This request needs the skill(s) %s. Apply them together, the first "
-           "leads where they overlap.\n\n%s" % (", ".join("`%s`" % n for _, n, _ in hits), "\n\n".join(parts)))
+    ctx = ("[IA locale skill router] This request needs %s. Act on it: files the user names are usually "
+           "in the working directory, so look there (Glob, ls) before asking where they are.\n%s\n\n%s" % (
+               ", ".join("`%s`" % n for _, n, _ in hits), "\n".join(delegate), "\n\n".join(parts))).strip()
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}}))
 
 
