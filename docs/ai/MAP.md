@@ -15,7 +15,8 @@ exploring; open only what the task needs.
 
 ## IA locale (local model)
 - `local-ai/settings.json`: settings of the isolated VS Code "IA locale" (Claude Code extension → LM Studio on localhost:1234, connectors off, model name). install.sh copies it to `~/.ia-locale/data/User/`.
-- `bin/ia-locale [FOLDER]`: opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
+- `local-ai/ia-locale.ps1`: the Windows "IA locale" app (Start-menu shortcut): loads the model at 64k/1 slot, patches and starts CloudCLI 1.37.4 (`@cloudcli-ai/cloudcli`, npm global) on 127.0.0.1:3210 with the settings.json env and every drive as workspace root, opens an Edge `--app` window. Data in `~/.ia-locale/cloudcli` (auth.db, server.log). `local-ai/patch-cloudcli.mjs`: multi-root workspace patch (idempotent).
+- `bin/ia-locale [FOLDER]`: fallback, opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
 - `local-ai/plugin/hooks/route-skill.py` (+ `hooks.json`): IA locale only. UserPromptSubmit hook: LM Studio embeddings (nomic-embed-text-v2-moe) shortlist 5 skills + those CLAUDE.md routing rules name, the chat model keeps 0-3 that apply (multi-domain tasks), their SKILL.md are injected (20k chars shared). `--eval [ids]` scores it on tests/triggers.json + `local-ai/router-cases.json` (untested skills, `expect_all` multi-skill cases, negatives). Cache `~/.ia-locale/skill-embeddings.json`. Env: IA_LOCALE_LMSTUDIO_URL, IA_LOCALE_EMBED_MODEL, IA_LOCALE_ROUTER_EFFORT.
 - Model served by LM Studio (`~/.lmstudio/bin/lms`), on the PC via LM Link; `vault-index` writes `ChatGPT_MD/agents/Consignes studio.md` (CLAUDE.md as the Obsidian chat's system prompt).
 

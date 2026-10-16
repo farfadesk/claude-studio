@@ -59,14 +59,16 @@ rem Tools first: install.sh configures IA locale only if VS Code is there.
 rem uv runs the text-to-cad and watch-skill MCP servers; Obsidian opens the vault.
 where uv >nul 2>&1 || winget install -e --id astral-sh.uv --silent --accept-source-agreements --accept-package-agreements
 winget list -e --id Obsidian.Obsidian >nul 2>&1 || winget install -e --id Obsidian.Obsidian --silent --accept-source-agreements --accept-package-agreements
-rem IA locale: VS Code (isolated instance) + LM Studio (local model, LM Link)
+rem IA locale: LM Studio (local model, LM Link); VS Code stays the fallback editor (install.sh configures it)
 winget list -e --id Microsoft.VisualStudioCode >nul 2>&1 || winget install -e --id Microsoft.VisualStudioCode --silent --accept-source-agreements --accept-package-agreements
 winget list -e --id ElementLabs.LMStudio >nul 2>&1 || winget install -e --id ElementLabs.LMStudio --silent --accept-source-agreements --accept-package-agreements
 rem install.sh backs up whatever it replaces in %C%\backups and is safe to rerun.
 "%GITBASH%" "%S:\=/%/install.sh"
 if errorlevel 1 goto :installfail
-rem Start menu shortcut "IA locale" (install.sh already wrote its settings and extension)
-powershell -NoProfile -Command "$c=Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'; if (Test-Path $c) { $d=Join-Path $env:USERPROFILE '.ia-locale'; $l=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\IA locale.lnk')); $l.TargetPath=$c; $l.Arguments=('--user-data-dir \"' + $d + '\data\" --extensions-dir \"' + $d + '\extensions\"'); $l.Save() }"
+rem IA locale app window: CloudCLI (web UI for Claude Code, pinned; its native modules need their install scripts)
+where npm >nul 2>&1 && call npm install -g @cloudcli-ai/cloudcli@1.37.4 --allow-scripts=@cloudcli-ai/cloudcli,bcrypt,better-sqlite3,node-pty
+rem Start menu shortcut "IA locale" -> local-ai\ia-locale.ps1 (loads the model, starts CloudCLI on 127.0.0.1, opens its window)
+powershell -NoProfile -Command "$l=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\IA locale.lnk')); $l.TargetPath=(Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'); $l.Arguments=('-NoProfile -WindowStyle Hidden -ExecutionPolicy Bypass -File \"' + (Join-Path $env:USERPROFILE 'claude-studio\local-ai\ia-locale.ps1') + '\"'); $l.IconLocation=(Join-Path $env:LOCALAPPDATA 'Programs\LM Studio\LM Studio.exe') + ',0'; $l.WindowStyle=7; $l.Save()"
 
 echo.
 echo == 4/5 Plugins (from registry\plugins.yaml)

@@ -137,8 +137,17 @@ destructive actions, and a registry that shows what is really installed.
   LM Studio JIT reloads gpt-oss at 8192 ctx / parallel 4 after an unload -> 400 on a 32k Claude Code turn. Fix is
   the per-model default in the app (My Models > gear > Context Length 65536, parallel 1); its file format is undocumented.
 
+- 2026-10-16 IA locale app (owner: not VS Code, an app like Claude Desktop; picked CloudCLI over VS Code-as-app and
+  opcode, whose last release is 2025-08). CloudCLI 1.37.4 (AGPL, siteboon/claudecodeui, release 2026-10-09): Agent SDK
+  with settingSources user/project/local + claude_code preset, so CLAUDE.md, skills, hooks, router and guard load;
+  env from settings.json -> LM Studio, no Anthropic tokens. Checked: no telemetry SDK (outbound: GitHub release check,
+  react-scan version ping, Google Fonts); default HOST 0.0.0.0 -> forced 127.0.0.1; tools disabled by default in its UI.
+  Upstream allows one WORKSPACES_ROOT and a drive root never matches: local patch (patch-cloudcli.mjs) for several
+  roots, verified C:\..., C:\Projets, M:\..., C:\Windows still refused. Launcher also fixes the 8k JIT load (lms load).
+  PC drives are C: and M: (no D:). Its session list shows normal Claude sessions too (shared ~/.claude).
+
 ## Next
-- Owner, PC: LM Studio > My Models > gear on gpt-oss-20b: Context Length 65536, parallel 1 (else JIT loads 8k and IA locale fails).
+- Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
 - IA locale router: on the Mac, `lms get https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe-GGUF -y` (or check LM Link serves the PC's), then run `route-skill.py --eval`. Remaining misses: motionmaxxing vs brag-slim, diagram-design, humanizer, ADR, search-first (flaky). Mac: remove unused qwen3-4b and nomic v1.5 in LM Studio.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
