@@ -167,6 +167,9 @@ destructive actions, and a registry that shows what is really installed.
   `watch-skill setup --yes`, router 8/8 on a mixed subset (incl. grilling on a project start, missed before).
   local-ai/settings.json: all 4 model vars. The original openai/gpt-oss-20b (12 GB) is unused; the guard refuses to
   delete ~/.lmstudio/models/lmstudio-community/gpt-oss-20b-GGUF, owner to run it.
+  Full router eval with it: 96/105 after raising the chooser max_tokens 600 -> 1500 (its reasoning emptied 5 answers);
+  misses: 3 absent skills, brag-slim for a launch video, 5 'no skill' on library/qa/adr/docker prompts. It adds
+  grilling more often (portfolio, Python refactor).
 
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.

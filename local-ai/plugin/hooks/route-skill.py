@@ -156,7 +156,8 @@ def choose(prompt, ranked, k=SHORTLIST):
             "type": "object", "required": ["skills"], "properties": {"skills": {
                 "type": "array", "maxItems": MAX_SKILLS, "items": {"type": "string", "enum": names}}}}}},
         # medium reasoning: +2/58 on the one-skill router but 2.5x slower, with empty answers
-        "temperature": 0, "max_tokens": 600, "reasoning_effort": os.environ.get("IA_LOCALE_ROUTER_EFFORT", "low")}
+        "temperature": 0, "max_tokens": 1500,  # reasoning comes first; 600 left some answers empty
+        "reasoning_effort": os.environ.get("IA_LOCALE_ROUTER_EFFORT", "low")}
     req = urllib.request.Request(BASE + "/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json", "Authorization": "Bearer lmstudio"})
     with urllib.request.urlopen(req, timeout=120) as r:
