@@ -1,0 +1,194 @@
+#!/usr/bin/env python3
+"""Build the link notes that make the Obsidian vault a graph.
+
+Studio.md links every project and the catalogue; Projets/<repo>/<repo>.md links
+every note in that project's folder (MAP, STATE, Rapports/..., the owner's own
+notes); Catalogue/<domain>.md lists each domain's skills, agents, plugins and
+tools with their descriptions (for the owner to browse; Claude never reads it);
+ChatGPT_MD/agents/Consignes studio.md turns CLAUDE.md into the system prompt of
+the local model used by the ChatGPT MD plugin (model from local-ai/settings.json). The
+project list is the owner's GitHub repos (registry/github.json) plus any
+folder already in Projets/. Files are rewritten only when their content
+changes, so a run with nothing new leaves git clean.
+
+Usage: bin/vault-index [VAULT]   (default: $STUDIO_VAULT or ~/Obsidian/Studio)
+"""
+
+import json
+import os
+import re
+import sys
+from pathlib import Path
+
+STUDIO = Path(__file__).resolve().parent.parent
+VAULT = Path(sys.argv[1] if len(sys.argv) > 1 else
+             os.environ.get("STUDIO_VAULT", Path.home() / "Obsidian" / "Studio"))
+SKIP = {"obsidian-studio"}  # the vault's own repo
+CLAUDE = Path.home() / ".claude"
+
+
+def github_repos():
+    try:
+        data = json.loads((STUDIO / "registry" / "github.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {name.split("/")[-1]: info for name, info in data.get("repos", {}).items() if info.get("own")}
+
+
+def write(path, text):
+    if not path.exists() or path.read_text(encoding="utf-8") != text:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(text, encoding="utf-8")
+
+
+def link(rel, label):
+    return "[[%s|%s]]" % (rel.with_suffix("").as_posix(), label)
+
+
+def project_note(name, info, folder):
+    notes = sorted(p.relative_to(VAULT) for p in folder.rglob("*.md") if p.name != name + ".md")
+    lines = ["---", "tags: [projet]"]
+    if info.get("url"):
+        lines.append("github: %s" % info["url"])
+    lines += ["---", "", "# %s" % name, ""]
+    if info.get("description"):
+        lines += [info["description"], ""]
+    if info:
+        lines.append("- GitHub : %s · %s · %s · dernier push %s" % (
+            info.get("url", "?"), info.get("language") or "langage ?",
+            "privé" if info.get("private") else "public", (info.get("pushed_at") or "?")[:10]))
+    lines.append("- Retour : [[Studio]]")
+    lines += ["", "## Notes", ""]
+    if notes:
+        lines += ["- " + link(n, n.stem) for n in notes]
+    else:
+        lines.append("Pas encore de mémoire : elle arrive au premier commit d'un `docs/ai/` dans ce repo.")
+    return "\n".join(lines) + "\n"
+
+
+def frontmatter(path):
+    try:
+        block = path.read_text(encoding="utf-8").split("---", 2)[1]
+    except (OSError, IndexError):
+        return {}
+    try:
+        import yaml
+        return yaml.safe_load(block) or {}
+    except Exception:  # unquoted ": " in a description: Claude Code tolerates it, YAML doesn't
+        m = re.search(r"^description:\s*(.*(?:\n[ \t]+.*)*)", block, re.M)
+        return {"description": m.group(1).strip("\"'>|- ")} if m else {}
+
+
+def descriptions():
+    """name -> description, for every skill and agent this machine knows."""
+    found = {}
+    def add(key, path):
+        fm = frontmatter(path)
+        if fm.get("description"):
+            found.setdefault(key, " ".join(str(fm["description"]).split()))
+    for p in CLAUDE.glob("skills/*/SKILL.md"):
+        add(p.parent.name, p.resolve())
+    for p in CLAUDE.glob("skills/synced/*/*/SKILL.md"):
+        add("anthropic-skills:" + p.parent.name, p)
+    for p in CLAUDE.glob("plugins/synced/*/*/skills/*/SKILL.md"):
+        add("%s:%s" % (p.parents[2].name, p.parent.name), p)
+    for p in CLAUDE.glob("agents/*.md"):
+        add(p.stem, p.resolve())
+    plugin_skills = {}
+    try:
+        installed = json.loads((CLAUDE / "plugins" / "installed_plugins.json").read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        installed = {}
+    for pid, entries in (installed.get("plugins") or {}).items():
+        for e in entries if isinstance(entries, list) else [entries]:
+            root, name = Path(e.get("installPath", "")), pid.split("@")[0]
+            for p in sorted(root.glob("skills/*/SKILL.md")) + sorted(root.glob("agents/*.md")):
+                key = "%s:%s" % (name, p.parent.name if p.name == "SKILL.md" else p.stem)
+                add(key, p)
+                plugin_skills.setdefault(pid, []).append(key)
+    return found, plugin_skills
+
+
+def catalogue():
+    try:
+        import yaml
+        domains = yaml.safe_load((STUDIO / "registry" / "domains.yaml").read_text(encoding="utf-8"))["domains"]
+        tools = {t["id"]: t for t in yaml.safe_load(
+            (STUDIO / "registry" / "tools.yaml").read_text(encoding="utf-8"))["tools"]}
+    except Exception:
+        return []  # no PyYAML or no registry: keep the rest of the vault
+    desc, plugin_skills = descriptions()
+    item = lambda n: "- **%s** — %s" % (n, desc.get(n) or desc.get(n.split(":")[-1]) or
+                                         "skill intégré à Claude Code ou à l'app (pas de fichier lisible)")
+    ids = []
+    for d in domains:
+        lines = ["---", "tags: [catalogue]", "---", "", "# %s" % d.get("label", d["id"]), "",
+                 "Domaine `%s` · retour : [[Catalogue]]" % d["id"], ""]
+        for title, names in (("Skills", d.get("skills")), ("Agents", d.get("agents"))):
+            if names:
+                lines += ["## " + title, ""] + [item(n) for n in names] + [""]
+        for pid in d.get("plugins") or []:
+            lines += ["## Plugin %s" % pid.split("@")[0], ""]
+            lines += [item(k) for k in plugin_skills.get(pid, [])] or ["- (non installé sur cette machine)"]
+            lines.append("")
+        dom_tools = [tools[t] for t in d.get("tools") or [] if t in tools]
+        if dom_tools:
+            lines += ["## Outils", ""] + ["- **%s** — %s" % (t.get("name", t["id"]),
+                      " ".join(str(t.get("notes", "")).split())[:300]) for t in dom_tools] + [""]
+        write(VAULT / "Catalogue" / (d["id"] + ".md"), "\n".join(lines).rstrip() + "\n")
+        ids.append((d["id"], d.get("label", "")))
+    local = sorted((STUDIO / "local-ai" / "plugin" / "skills").glob("*/SKILL.md"))
+    lines = ["---", "tags: [catalogue]", "---", "", "# IA locale : skills réservés", "",
+             "Chargés seulement par l'app « IA locale » (`local-ai/plugin/skills/`) ; Claude ne les voit pas. "
+             "Retour : [[Catalogue]]", ""]
+    lines += ["- **%s** — %s" % (p.parent.name, frontmatter(p).get("description", "")) for p in local] or \
+             ["Aucun pour l'instant : ajoute un dossier `local-ai/plugin/skills/<nom>/SKILL.md` dans claude-studio."]
+    write(VAULT / "Catalogue" / "ia-locale.md", "\n".join(lines) + "\n")
+    ids.append(("ia-locale", "Skills réservés à l'IA locale"))
+    index = ["# Catalogue", "", "Ce que le studio sait faire, par domaine. Généré par "
+             "`~/claude-studio/bin/vault-index` depuis le registre ; ne pas éditer à la main.", "",
+             "Retour : [[Studio]]", ""]
+    index += ["- [[Catalogue/%s|%s]] — %s" % (i, i, label) for i, label in ids]
+    write(VAULT / "Catalogue.md", "\n".join(index) + "\n")
+    return ids
+
+
+def local_agent():
+    """ChatGPT MD agent note: CLAUDE.md as the system prompt of the local model."""
+    try:
+        rules = (STUDIO / "CLAUDE.md").read_text(encoding="utf-8")
+        cfg = json.loads((STUDIO / "local-ai" / "settings.json").read_text(encoding="utf-8"))
+        model = next(e["value"] for e in cfg["claudeCode.environmentVariables"] if e["name"] == "ANTHROPIC_MODEL")
+    except (OSError, ValueError, StopIteration, KeyError):
+        return
+    head = ("---\nmodel: lmstudio@%s\ntemperature: 0.3\n---\n\n"
+            "You run locally in the owner's Obsidian vault, without tools, skills or agents. Apply the rules below "
+            "where they make sense for a chat: language, output format, priorities, asking before guessing, honesty, "
+            "security and privacy. Ignore what is about Claude Code mechanics (hooks, skills, subagents, MCP). "
+            "Generated from ~/claude-studio/CLAUDE.md by bin/vault-index: edit that file, not this note.\n\n" % model)
+    write(VAULT / "ChatGPT_MD" / "agents" / "Consignes studio.md", head + rules)
+
+
+def main():
+    if not (VAULT / ".git").exists() and not VAULT.exists():
+        return 0
+    repos = github_repos()
+    names = set(repos) | {p.name for p in (VAULT / "Projets").glob("*") if p.is_dir()}
+    names -= SKIP
+    for name in sorted(names):
+        folder = VAULT / "Projets" / name
+        folder.mkdir(parents=True, exist_ok=True)
+        write(folder / (name + ".md"), project_note(name, repos.get(name, {}), folder))
+    has_catalogue = bool(catalogue())
+    local_agent()
+    root = ["# Studio", "", "Mes projets GitHub. Chaque note de projet relie sa carte (MAP), "
+            "ses décisions (STATE) et ses rapports.", ""]
+    if has_catalogue:
+        root += ["Ce que le studio sait faire : [[Catalogue]]", ""]
+    root += ["- " + link(Path("Projets", n, n + ".md"), n) for n in sorted(names)]
+    write(VAULT / "Studio.md", "\n".join(root) + "\n")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

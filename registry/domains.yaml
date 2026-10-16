@@ -24,9 +24,10 @@ domains:
   - id: web-design
     label: Web/app UI, art direction, redesigns, visual references, motion, launch videos
     skills: [studio-design, "design:design-critique", "design:ux-copy", "design:design-system",
+             "design:design-handoff", "anthropic-skills:canvas-design", "anthropic-skills:theme-factory",
              make-interfaces-feel-better, motion-foundations, motion-patterns, motion-advanced,
              gsap-core, gsap-timeline, gsap-scrolltrigger, gsap-plugins, gsap-utils, gsap-react,
-             gsap-frameworks, gsap-performance, text-to-lottie, brag-slim]
+             gsap-frameworks, gsap-performance, text-to-lottie, brag-slim, motionmaxxing]
     agents: [design-reviewer]
     plugins: [impeccable@impeccable]
     tools: [browser-pane, chrome, figma, ffmpeg]
@@ -50,13 +51,29 @@ domains:
   - id: qa
     label: Verification, visual QA, accessibility, code and security review
     skills: [studio-qa, code-review, security-review, "design:accessibility-review", accessibility,
-             frontend-a11y, browser-qa, e2e-testing, verification-loop, production-audit]
+             frontend-a11y, browser-qa, e2e-testing, verification-loop, production-audit,
+             code-review, simplify]
     agents: [code-reviewer, e2e-runner, silent-failure-hunter, a11y-architect]
     tools: [browser-pane, chrome]
 
   - id: writing
-    label: Prose that must not read as AI, documentation, editorial diagrams
+    label: Prose that must not read as AI, documentation, diagrams, figures and charts
+    skills: [anatomy, dataviz]
     plugins: [humanizer@humanizer, diagram-design@diagram-design]
+
+  - id: documents
+    label: Reading or producing office files and PDFs (Word, Excel, PowerPoint, ODF, EPUB)
+    skills: [convert-documents-to-markdown, "anthropic-skills:pdf", "anthropic-skills:docx",
+             "anthropic-skills:xlsx", "anthropic-skills:pptx"]
+
+  - id: media
+    label: Understanding video, audio and screen recordings (transcripts, frames, what happened)
+    plugins: [watch-skill@watch-skill]
+    tools: [ffmpeg]
+
+  - id: local-ai
+    label: Local model for heavy private code (IA locale app, LM Studio, LM Link to the PC)
+    tools: [lm-studio]
 
   - id: library
     label: Prior art, dependency and tool choice, capability gaps, public APIs, MCP servers
@@ -87,13 +104,15 @@ domains:
     github_lists: [3d, webgl, threejs, webgpu, games]
 
   - id: game-dev
-    label: Desktop/console games in Unity, game design, Blender-to-engine pipelines, multiplayer
+    label: Desktop/console games in Unity, PC game modding, game design, Blender-to-engine pipelines, multiplayer
     skills: [studio-3d, grilling]
+    plugins: [universal-modder@universal-modder]
     tools: [unity, blender, blender-mcp-community]
     github_lists: [gamedev, unity]
 
   - id: cad
     label: Mechanical design, Fusion, manufacturing, 3D printing
+    plugins: [text-to-cad@earthtojake]
     tools: [fusion, orcaslicer, printer3d]
     github_lists: [cad, fusion]
 
@@ -130,4 +149,4 @@ domains:
 
   - id: studio
     label: Extending this studio (skills, hooks, settings)
-    skills: [skill-creator, update-config]
+    skills: ["anthropic-skills:skill-creator", update-config, plugin-authoring]

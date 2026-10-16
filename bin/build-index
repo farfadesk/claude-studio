@@ -193,8 +193,11 @@ def build(cwd):
     out = []
     now = dt.datetime.now().strftime("%Y-%m-%d %H:%M")
     out.append("# Studio index (generated %s by ~/claude-studio/bin/build-index)" % now)
-    out.append("Match the task to a domain, then load only what helps. Library, tools, references "
-               "and the gap procedure: skill `studio-library`. Registry: ~/claude-studio/registry/.")
+    out.append("Match the task to a domain. If one matches, load the skill in it that fits before working "
+               "(a studio-* skill leads its domain); combine skills when the task spans several domains; "
+               "questions, explanations and small clear edits need none. "
+               "Library, tools, references and the gap procedure: skill `studio-library`. "
+               "Registry: ~/claude-studio/registry/.")
     if yaml is None:
         out.append("Warning: PyYAML is missing for %s, so the registry was skipped (pip3 install --user pyyaml)."
                    % sys.executable)
@@ -214,7 +217,7 @@ def build(cwd):
         for dom_id in ((fm.get("metadata") or {}).get("domains") or []):
             for d in domains:
                 if d["id"] == dom_id and name not in (d.get("skills") or []):
-                    d.setdefault("skills", []).append(name)
+                    d.setdefault("skills", []).insert(0, name)  # studio skills lead their domain
 
     plugins = installed_plugins()
     agent_names = set(scan_agents(CLAUDE_DIR / "agents"))
@@ -248,6 +251,10 @@ def build(cwd):
         if unmapped:
             out.append("Unmapped skills: %s. Propose a domain for them in registry/domains.yaml."
                        % ", ".join(unmapped))
+        mapped_plugins = {p for d in domains for p in (d.get("plugins") or [])}
+        stray_plugins = sorted(p for p in plugins if p not in mapped_plugins)
+        if stray_plugins:
+            out.append("Unmapped plugins: %s. Map them in registry/domains.yaml." % ", ".join(stray_plugins))
 
     guard = guard_active()
     if guard is not None:

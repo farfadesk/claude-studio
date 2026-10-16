@@ -1,0 +1,40 @@
+name: tests
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash  # Git Bash on Windows, as install.sh expects
+    env:
+      PYTHONIOENCODING: utf-8
+    steps:
+      # git-hooks/* are symlinks to _dispatch; without this Windows checks them out as text files.
+      - name: Enable symlinks (Windows)
+        if: runner.os == 'Windows'
+        run: git config --global core.symlinks true
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install PyYAML, expose python3
+        run: |
+          python -m pip install --quiet PyYAML
+          # The hooks and test shebangs call python3; setup-python only ships python.exe on Windows.
+          command -v python3 || cp "$(command -v python)" "$(dirname "$(command -v python)")/python3.exe"
+      - run: git config --global user.email ci@example.com && git config --global user.name ci
+      - name: test-guard
+        run: python3 tests/test-guard
+      - name: test-git-hooks
+        run: python3 tests/test-git-hooks

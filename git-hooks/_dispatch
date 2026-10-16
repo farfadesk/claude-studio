@@ -32,9 +32,26 @@ scan() {  # $1: staged | unpushed
   return 0
 }
 
+vault_copy() {  # copy docs/ai/*.md into the Obsidian vault and commit there locally (never pushes)
+  local vault="${STUDIO_VAULT:-$HOME/Obsidian/Studio}" top common repo dest
+  top="$(git rev-parse --show-toplevel 2>/dev/null)" || return 0
+  [ -d "$vault/.git" ] && [ -d "$top/docs/ai" ] || return 0
+  common="$(cd "$(git rev-parse --git-common-dir)" && pwd -P)"
+  repo="$(basename "$(dirname "$common")")"  # the main repo's name, also from a worktree
+  dest="$vault/Projets/$repo"
+  mkdir -p "$dest" && cp "$top"/docs/ai/*.md "$dest/" 2>/dev/null || return 0
+  python3 "$studio/bin/vault-index" "$vault" >/dev/null 2>&1  # link notes for the graph view
+  if [ -n "$(git -C "$vault" status --porcelain -- Projets Studio.md Catalogue Catalogue.md ChatGPT_MD)" ]; then
+    git -C "$vault" add -- Projets Studio.md Catalogue Catalogue.md ChatGPT_MD &&
+      git -C "$vault" commit -q -m "$repo: memory @ $(git rev-parse --short HEAD)" -- Projets Studio.md Catalogue Catalogue.md ChatGPT_MD >/dev/null 2>&1 ||
+      echo "studio : copie vers le coffre faite, mais le commit du coffre a échoué ($vault)." >&2
+  fi
+}
+
 case "$name" in
   pre-commit) scan staged || exit 1 ;;
   pre-push) scan unpushed || exit 1 ;;
+  post-commit) vault_copy ;;
 esac
 
 git_dir="$(git rev-parse --git-common-dir 2>/dev/null)" || exit 0

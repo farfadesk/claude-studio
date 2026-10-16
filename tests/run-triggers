@@ -12,6 +12,9 @@ Usage:
   tests/run-triggers --runs 3        run each case 3 times (trigger rate)
   tests/run-triggers --only a,b      run only these case ids
   tests/run-triggers --model sonnet  use another model (default: the user's)
+
+A case may list `avoid`: skills that must NOT load for it (overlapping skills).
+Spawned agents are recorded by their subagent_type and checked like skills.
 """
 
 import argparse
@@ -69,6 +72,8 @@ def run_case(case, model):
                         skills.append(str(inp.get("skill", "")))
                     elif name == "Read" and str(inp.get("file_path", "")).endswith("SKILL.md"):
                         skills.append(Path(inp["file_path"]).parent.name)
+                    elif name in ("Agent", "Task"):  # agents count like skills (expect/avoid by name)
+                        skills.append(str(inp.get("subagent_type", "")))
             if ev.get("type") == "result" and ev.get("is_error") and ev.get("subtype") != "error_max_turns":
                 # e.g. expired login or API error: the model never ran, so nothing was tested.
                 # Hitting --max-turns is our own observation window ending, not an error.
@@ -88,6 +93,7 @@ def run_case(case, model):
     studio = [s for s in skills if s.split(":")[-1].startswith(PREFIX) or s.split(":")[-1] in TRACKED]
     expect = case["expect"]
     passed = (any(e in [s.split(":")[-1] for s in studio] for e in expect) if expect else not studio)
+    passed = passed and not any(s.split(":")[-1] in case.get("avoid", []) for s in skills)  # collision guard
     passed = passed and error is None  # a run that errored proves nothing either way
     return {"id": case["id"], "expect": expect, "skills": skills, "tools": tools,
             "passed": passed, "error": error, "available_studio_skills":

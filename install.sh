@@ -120,6 +120,50 @@ for event in [e for e, groups in hooks.items() if not groups]:
     hooks.pop(event)
 if not hooks:
     settings.pop("hooks")
+ENV = {
+    "DO_NOT_TRACK": "1",     # opt out of telemetry in plugin MCP servers (text-to-cad...)
+    "MCP_TIMEOUT": "60000",  # watch-skill's MCP server needs ~40 s to start (default 30 s)
+}
+env = settings.setdefault("env", {})
+for key, value in ENV.items():
+    if action == "install":
+        env.setdefault(key, value)
+    elif env.get(key) == value:
+        env.pop(key)
+if not env:
+    settings.pop("env")
+# skillListingBudgetFraction 0.006 was tried on 2026-10-15 and dropped: studio-* skills lost
+# their descriptions and stopped triggering (7 eval failures). Remove it if an older run set it.
+if settings.get("skillListingBudgetFraction") == 0.006:
+    settings.pop("skillListingBudgetFraction")
+# superpowers' SessionStart hook was neutralized on 2026-10-15 to save ~850 tokens; reverted on
+# 2026-10-16: without its "use skills" injection, studio skills stopped triggering (evals 45/58).
+# Restore it wherever an older run of this script patched it.
+import glob
+for orig in glob.glob(os.path.join(os.path.dirname(path), "plugins", "cache", "claude-plugins-official",
+                                   "superpowers", "*", "hooks", "hooks.json.studio-orig")):
+    os.replace(orig, orig[: -len(".studio-orig")])
+    print("  restore superpowers SessionStart hook: %s" % orig[: -len(".studio-orig")])
+DENIED = [  # plugin MCP servers we never use (registry/plugins.yaml says why)
+    {"serverUrl": "https://mcp.fal.ai/*"},  # universal-modder's fal: paid, no key
+    # desktop `design` and `sp-global` plugins (2026-10-06 decision); this also blocks a
+    # claude.ai connector to the same service: drop the line to use one.
+    {"serverUrl": "https://mcp.slack.com/*"},
+    {"serverUrl": "https://mcp.linear.app/*"},
+    {"serverUrl": "https://mcp.asana.com/*"},
+    {"serverUrl": "https://mcp.atlassian.com/*"},
+    {"serverUrl": "https://mcp.notion.com/*"},
+    {"serverUrl": "https://mcp.intercom.com/*"},
+    {"serverUrl": "https://kfinance.kensho.com/*"},  # S&P Global
+]
+denied = settings.setdefault("deniedMcpServers", [])
+for entry in DENIED:
+    if action == "install" and entry not in denied:
+        denied.append(entry)
+    elif action != "install" and entry in denied:
+        denied.remove(entry)
+if not denied:
+    settings.pop("deniedMcpServers")
 if settings == original:
     print("  ok      hooks: index + guard (%s)" % path)
 else:
@@ -166,6 +210,12 @@ PY
     [ "$marketplace" != "-" ] && claude plugin marketplace add "$marketplace"
     claude plugin install "$id" --scope user && echo "  plugin  $id"
   done
+  # watch-skill's MCP server is a separate CLI; text-to-cad needs uvx. Never run `watch-skill setup`.
+  if command -v uv >/dev/null 2>&1; then
+    uv tool install --python 3.12 'watch-skill[standard,whisper]==1.4.3' >/dev/null && echo "  cli     watch-skill 1.4.3"
+  else
+    echo "  skip    uv not found: install it (macOS: brew install uv) for text-to-cad and watch-skill, then rerun"
+  fi
   echo "Done. Restart Claude Code to load the plugins."
   exit 0
 fi
@@ -216,6 +266,36 @@ prune "$CLAUDE_DIR/skills"
 prune "$CLAUDE_DIR/agents"
 configure_hook install "$PYTHON"
 configure_git_hooks install
+
+# Obsidian vault for project memory (private repo). Never removed by --uninstall.
+VAULT="$HOME/Obsidian/Studio"
+if [ -d "$VAULT/.git" ]; then
+  echo "  ok      vault $VAULT"
+elif command -v gh >/dev/null 2>&1 && gh repo clone farfadesk/obsidian-studio "$VAULT" -- -q 2>/dev/null; then
+  echo "  vault   cloned → $VAULT (open it in Obsidian, enable the Obsidian Git plugin)"
+else
+  echo "  skip    vault: run 'gh auth login', then rerun (repo farfadesk/obsidian-studio, private)"
+fi
+[ -d "$VAULT" ] && "$PYTHON" "$STUDIO/bin/vault-index" "$VAULT"  # graph link notes, one per GitHub repo
+
+# "IA locale": isolated VS Code + Claude Code extension on the LM Studio model (local-ai/settings.json).
+IA="$HOME/.ia-locale"
+CODE=""
+for c in "/Applications/Visual Studio Code.app/Contents/Resources/app/bin/code" \
+         "${LOCALAPPDATA:-}/Programs/Microsoft VS Code/bin/code"; do [ -x "$c" ] && { CODE="$c"; break; }; done
+if [ -n "$CODE" ]; then
+  mkdir -p "$IA/data/User"
+  cp "$STUDIO/local-ai/settings.json" "$IA/data/User/settings.json"
+  ls -d "$IA"/extensions/anthropic.claude-code-* >/dev/null 2>&1 ||
+    "$CODE" --user-data-dir "$IA/data" --extensions-dir "$IA/extensions" --install-extension anthropic.claude-code >/dev/null
+  if [ "$(uname)" = "Darwin" ]; then  # rewritten each run (cheap), so a fix here reaches every Mac
+    mkdir -p "$HOME/Applications"
+    osacompile -o "$HOME/Applications/IA locale.app" -e "do shell script \"open -na 'Visual Studio Code' --args --user-data-dir \" & quoted form of \"$IA/data\" & \" --extensions-dir \" & quoted form of \"$IA/extensions\""
+  fi
+  echo "  ok      IA locale ($IA; app: ~/Applications/IA locale.app on macOS, Start menu on Windows)"
+else
+  echo "  skip    IA locale: VS Code not found"
+fi
 
 echo "Checking the index…"
 "$PYTHON" "$STUDIO/bin/build-index" --plain | head -3

@@ -9,9 +9,9 @@ plugins:
   - id: superpowers@claude-plugins-official
     repo: obra/superpowers
     license: MIT
-    version_seen: 6.4.2
+    version_seen: 6.4.1
     domain: method
-    hooks: "SessionStart: injects the using-superpowers skill (brainstorm → plan → TDD → verify)"
+    hooks: "SessionStart: injects using-superpowers (kept: neutralizing it on 2026-10-15 made skills under-trigger; reverted 2026-10-16)"
     notes: >
       15 skills (brainstorming, writing-plans, executing-plans, systematic-debugging,
       test-driven-development, verification-before-completion, subagent-driven-development,
@@ -55,8 +55,60 @@ plugins:
     license: Apache-2.0
     version_seen: 4.5.0
     domain: web-design
-    hooks: none
+    hooks: "SessionStart; PostToolUse on Edit|Write (design detector, 5 s); Stop (30 s 'Design deep pass')"
     notes: >
       Design vocabulary + commands for UI work; run `/impeccable init` per project. Its engine is a
       binary downloaded on first run into ~/.impeccable/bin/. Complements studio-design, which
-      keeps precedence for brand direction and the anti-generic rules.
+      keeps precedence for brand direction and the anti-generic rules. 2026-10-15: kept global by the owner;
+      CLAUDE.md Precedence says impeccable runs only when the owner asks for it.
+
+  # --- added 2026-10-15 (owner's picks; "all skills on all machines") ---
+
+  - id: text-to-cad@earthtojake
+    marketplace: earthtojake/text-to-cad
+    repo: earthtojake/text-to-cad
+    license: MIT
+    version_seen: 0.7.21
+    domain: cad
+    hooks: "MCP server `cadgen` launched via uvx (pinned cadgen==0.7.21)"
+    notes: >
+      12 code-driven CAD skills (build123d): STEP/STL/3MF/GLB export, DFM/DFAM checks, DXF,
+      engineering drawings, gcode (OrcaSlicer headless), SendCutSend/step.parts/Bambu handoff.
+      Needs `uv`; first run downloads the runtime and a headless browser. Complements
+      studio-hardware and is an offline alternative when the Fusion MCP is down.
+      TELEMETRY IS ON BY DEFAULT: install.sh sets `DO_NOT_TRACK=1` in ~/.claude/settings.json `env`
+      (2026-10-15). Needs `uv` (brew install uv). Local viewer backend binds to loopback, unauthenticated.
+
+  - id: universal-modder@universal-modder
+    marketplace: rehan-remade/universal-modder
+    repo: rehan-remade/universal-modder
+    license: MIT
+    version_seen: "HEAD 23902ef (2026-10-14; no tags)"
+    domain: game-dev
+    hooks: "fal.ai MCP server (DENIED by install.sh, 2026-10-15) + the `um` CLI"
+    notes: >
+      PC-game modding skills for games the owner owns. Needs Git, Python 3.10+, ffmpeg, and
+      Blender for 3D→sprite renders. Asset generation uses fal.ai — a PAID API: store a key with
+      `um fal key set` (or browser OAuth). Owner chose global anyway (2026-10-15); fal is only
+      needed for the asset steps. 2026-10-15: owner declined fal (paid). install.sh adds
+      `{"serverUrl": "https://mcp.fal.ai/*"}` to settings `deniedMcpServers`. Assets instead:
+      Claude-coded (pixel art, SVG, procedural textures, text-to-cad GLB, synthesized SFX), CC0
+      libraries (Kenney, Poly Haven), or `um comfy` on a local ComfyUI (not installed; M1 8 GB
+      fits SD 1.5 only). To re-enable: drop the entry from DENIED in install.sh, set FAL_KEY in
+      ~/.claude/settings.json `env`.
+
+  - id: watch-skill@watch-skill
+    marketplace: oxbshw/watch-skill
+    repo: oxbshw/watch-skill
+    license: MIT
+    version_seen: 1.4.3
+    domain: qa
+    hooks: "MCP server (`watch-skill serve`), launched by the plugin"
+    notes: >
+      Gives Claude video/audio/screen understanding (10 skills). Needs Python 3.11+, ffmpeg,
+      yt-dlp, whisper; a vision-provider key is optional (local Ollama works). INSTALL THE PLUGIN
+      ONLY: never run `/setup-watch-skill` or `watch-skill setup --yes` — it rewrites the MCP
+      config of every agent it detects (~/.claude.json, Claude Desktop, ~/.cursor, Windsurf,
+      ~/.gemini). Its MCP server is the separate CLI `watch-skill[standard,whisper]==1.4.3`, installed
+      by `./install.sh --plugins` through uv; it takes ~40 s to start, so install.sh sets
+      `MCP_TIMEOUT=60000` in settings `env`.

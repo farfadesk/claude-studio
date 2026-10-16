@@ -279,7 +279,26 @@ tools:
       added 2026-10-06 without a key (free tier about 1000 requests/month since
       2026-01; signing in through /mcp raises it). Version-specific library
       docs; ecc:docs-lookup expects its mcp__context7__* tools. Receives
-      library names and questions, not code.
+      library names and questions, not code. 2026-10-15: not present in
+      ~/.claude.json on the Mac (only `fusion`): re-add with `claude mcp add` if wanted.
+
+  # --- Local AI -------------------------------------------------------------------
+  - id: lm-studio
+    name: LM Studio (IA locale)
+    domain: local-ai
+    detect: {app: ["/Applications/LM Studio.app", "~/AppData/Local/Programs/LM Studio"]}
+    drive: cli
+    cli: ~/.lmstudio/bin/lms
+    notes: >
+      Proprietary, free for personal and work use; engines llama.cpp/MLX are open. Serves an
+      Anthropic-compatible /v1/messages on localhost:1234 (0.4.1+), so Claude Code runs on a local
+      model with the same CLAUDE.md, skills, hooks and guard. The "IA locale" app is an isolated
+      VS Code (~/.ia-locale, settings from local-ai/settings.json) whose Claude Code extension
+      points there; claude.ai connectors are off in it (they would send ~128 tool schemas and
+      overflow the context). LM Link (preview, account, E2E encrypted) lets the Mac use the PC's
+      model (12 GB GPU) as if local. Claude Code's starting prompt is ~35k+ tokens: load the model
+      with `lms load <model> -c 65536 --parallel 1` (parallel slots split the context).
+      WebSearch/WebFetch are Anthropic-side and unavailable there.
 
   # --- Commerce ------------------------------------------------------------------
   - id: stripe
@@ -299,6 +318,8 @@ tools:
       Stripe asks a human to approve refunds and payouts. From 2026-10-31 it
       rejects full secret keys and restricted keys without the Agent tag
       (OAuth unaffected). Never use it to move real money.
+      `builtin: true` only means "delivered by the app": the index shows ✓ even when the
+      connector waits for authorization (2026-10-15: it did). Check /mcp before relying on it.
 
   - id: graphify
     name: graphify

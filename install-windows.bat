@@ -55,26 +55,28 @@ reg query "HKLM\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock" /v All
 if errorlevel 1 goto :nodevmode
 set "GITBASH=%ProgramFiles%\Git\bin\bash.exe"
 if not exist "%GITBASH%" goto :nogit
+rem Tools first: install.sh configures IA locale only if VS Code is there.
+rem uv runs the text-to-cad and watch-skill MCP servers; Obsidian opens the vault.
+where uv >nul 2>&1 || winget install -e --id astral-sh.uv --silent --accept-source-agreements --accept-package-agreements
+winget list -e --id Obsidian.Obsidian >nul 2>&1 || winget install -e --id Obsidian.Obsidian --silent --accept-source-agreements --accept-package-agreements
+rem IA locale: VS Code (isolated instance) + LM Studio (local model, LM Link)
+winget list -e --id Microsoft.VisualStudioCode >nul 2>&1 || winget install -e --id Microsoft.VisualStudioCode --silent --accept-source-agreements --accept-package-agreements
+winget list -e --id ElementLabs.LMStudio >nul 2>&1 || winget install -e --id ElementLabs.LMStudio --silent --accept-source-agreements --accept-package-agreements
 rem install.sh backs up whatever it replaces in %C%\backups and is safe to rerun.
 "%GITBASH%" "%S:\=/%/install.sh"
 if errorlevel 1 goto :installfail
+rem Start menu shortcut "IA locale" (install.sh already wrote its settings and extension)
+powershell -NoProfile -Command "$c=Join-Path $env:LOCALAPPDATA 'Programs\Microsoft VS Code\Code.exe'; if (Test-Path $c) { $d=Join-Path $env:USERPROFILE '.ia-locale'; $l=(New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path $env:APPDATA 'Microsoft\Windows\Start Menu\Programs\IA locale.lnk')); $l.TargetPath=$c; $l.Arguments=('--user-data-dir \"' + $d + '\data\" --extensions-dir \"' + $d + '\extensions\"'); $l.Save() }"
 
 echo.
-echo == 4/5 Plugins (keep in sync with registry\plugins.yaml)
+echo == 4/5 Plugins (from registry\plugins.yaml)
+set "PATH=%USERPROFILE%\.local\bin;%PATH%"
 where claude >nul 2>&1
 if errorlevel 1 (
   echo    Claude Code not found: install it, then run this file again for the plugins.
   goto :end
 )
-call claude plugin marketplace add DietrichGebert/ponytail
-call claude plugin marketplace add blader/humanizer
-call claude plugin marketplace add cathrynlavery/diagram-design
-call claude plugin marketplace add pbakaus/impeccable
-call claude plugin install superpowers@claude-plugins-official --scope user
-call claude plugin install ponytail@ponytail --scope user
-call claude plugin install humanizer@humanizer --scope user
-call claude plugin install diagram-design@diagram-design --scope user
-call claude plugin install impeccable@impeccable --scope user
+"%GITBASH%" "%S:\=/%/install.sh" --plugins
 
 :end
 echo.

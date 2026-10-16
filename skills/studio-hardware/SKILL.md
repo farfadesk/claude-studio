@@ -59,7 +59,8 @@ Claude drives Fusion through **Autodesk's official Fusion MCP Server** (built in
 - Read the design first (components, bodies, parameters) before changing anything; work in small, verifiable steps; prefer user parameters over hard-coded numbers so the part stays editable.
 - Its execute tool runs arbitrary Python inside Fusion with the user's rights. Stick to the Fusion API (`adsk.core`, `adsk.fusion`); scripts that touch files, processes or the network outside it go through the studio guard's confirmation.
 - Save or snapshot before large changes; use undo when a step goes wrong; never close a document with unsaved user work.
-- Without the bridge: design by specification (dimensions, tolerances, sketch-by-sketch steps), or a Fusion Python script the user runs (Utilities > Scripts and Add-Ins), and review exported STEP/STL dimensions.
+- Choosing the CAD path: Fusion when the project has a `.f3d` or the user names Fusion; otherwise code-driven CAD with the `text-to-cad:cad` skill (build123d, exports STEP/STL/3MF, works offline). Without either: design by specification, or a Fusion Python script the user runs (Utilities > Scripts and Add-Ins), and review exported STEP/STL dimensions.
+- Printing: check printability with `text-to-cad:dfam-check`, slice with `text-to-cad:gcode` (needs OrcaSlicer), and send to the Creality K1C through the `printer3d` tool (Moonraker). Never `text-to-cad:bambu-labs`: there is no Bambu printer.
 
 Rules of thumb for printed enclosures (FDM; adjust per printer and material): 0.2–0.4 mm clearance for sliding fits, ≥1.2–2 mm walls, screw bosses sized for heat-set inserts or self-tapping screws, chamfers instead of overhangs >45°, ventilation for regulators and LED drivers. Bring the PCB outline and component heights from KiCad (STEP export) into Fusion so holes and connectors line up the first time.
 

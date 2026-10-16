@@ -52,11 +52,11 @@ Le garde comprend les commandes Git Bash : chemins `C:\…` (entre guillemets), 
 
 **Vérifier que tout est chargé** : `bin/doctor` démarre une vraie session Claude Code et compare ce qu'elle charge (skills, agents, plugins, serveurs MCP, hooks) à ce que le studio déclare. Il prouve aussi que le garde intercepte une commande. Code de sortie 1 s'il manque quelque chose.
 
-La règle de routage s'appelle **« raisonnement v3.5 »** (dans `CLAUDE.md`) : grilling avant tout nouveau projet, puis skills / MCP / agents nommés et utilisés à chaque demande. Le tag git `raisonnement-v3` marque l'état vérifié ; `raisonnement-v3.5` le suivant : studio installé sous Windows par liens, garde bash et PowerShell, nouveaux serveurs MCP au registre.
+La règle de routage s'appelle **« raisonnement v5 »** (dans `CLAUDE.md`) : grilling avant tout nouveau projet, puis skills / MCP / agents nommés et utilisés à chaque demande. Le tag git `raisonnement-v3` marque l'état vérifié ; `raisonnement-v3.5` le suivant : studio installé sous Windows par liens, garde bash et PowerShell, nouveaux serveurs MCP au registre. `raisonnement-v5` (2026-10-16) : règle de préséance sur les plugins, skills recadrés et testés (58 cas de déclenchement, sur- et sous-usage), questions d'abord et sortie caveman lite, coffre Obsidian (mémoire, rapports, graphe, catalogue), garde étendu, CI macOS + Windows, et l'app « IA locale » (Claude Code sur un modèle LM Studio, avec ses propres skills).
 
 Le déclenchement d'un skill n'est jamais garanti : ça dépend de sa description. D'où `tests/run-triggers`, qui mesure ce qui se déclenche vraiment sur des demandes réalistes.
 
-Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 qui doivent déclencher un skill, 12 pièges) × 2 passages = 34 cas stables sur 36. Les 2 écarts ont été corrigés et revalidés à 3/3, avec les pièges voisins sans régression. Limite : ces tests tournent dans le CLI, qui n'a pas les plugins de l'app desktop (design, anthropic-skills). La concurrence entre skills y est donc un peu plus faible que dans l'app.
+Dernière mesure (2026-10-16, Opus, CLI, version raisonnement v5) : 58 cas (sous-usage, sur-usage, collisions). Passage complet : 54/58. Les 4 écarts rejoués 3 fois : 2 corrigés par une ligne de `CLAUDE.md` puis 3/3 (schéma d'architecture → diagram-design, vidéo de lancement → motionmaxxing, voisins sans régression), 2 instables à 2/3 (paiement Stripe → studio-ecommerce, scroll GSAP). Cause de fond : Claude Code plafonne la liste des skills à environ 30 000 caractères et en affiche une centaine sans description ; la règle « Use without being asked » compense pour les skills importants. Limite : le CLI n'a pas le plugin design de l'app desktop.
 
 ## Garde de sécurité
 
@@ -78,7 +78,7 @@ Dernière mesure (2026-10-01, Opus, CLI), 7 skills en concurrence : 36 cas (24 q
 - **Journal** des refus et confirmations : `~/.claude/studio-guard.log`.
 - **Désactiver** : `STUDIO_GUARD=off` dans l'environnement de Claude Code, ou `./install.sh --uninstall`.
 - **Tes propres commits** : `git-hooks/` scanne aussi les commits et push que tu fais à la main. Il lance ensuite le hook propre au dépôt (`.git/hooks`), donc git-lfs et compagnie continuent de fonctionner. Les dépôts qui ont leur propre `core.hooksPath` (husky…) ne passent pas par lui. `--no-verify` passe outre une fois.
-- **Tests** : `tests/test-guard` (127 vérifications), `tests/test-git-hooks` (10).
+- **Tests** : `tests/test-guard` (148 vérifications sur macOS), `tests/test-git-hooks` (10).
 - **Limite** : c'est un garde-fou contre les erreurs, pas un bac à sable. Un script ou une commande volontairement obscurcie peut passer.
 
 ## Ajouter une capacité

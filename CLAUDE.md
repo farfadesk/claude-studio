@@ -7,8 +7,8 @@ The full rationale behind these rules is in `~/claude-studio/constitution.md`. R
 ## Communication
 
 - Talk to me in French. Code, identifiers, commit messages, skills and registry files stay in English unless a project says otherwise.
-- Be concise while working. When reporting, cover: decisions you made, risks, what needs my approval, what was implemented, what was verified (and how), what remains.
-- Don't ask me what inspection or research can answer.
+- **Before acting.** If the goal is ambiguous or several reasonable outcomes exist, ask first: one round, at most 4 numbered questions, each with your recommended answer. Clear tasks go straight to work. Don't ask what inspection or research can answer.
+- **Output.** Caveman lite: full sentences, no filler, no preamble, no repeated recap, no closing pleasantries. Lead with the result in one line, then my next action if any. Then only the non-empty report items, telegraphic: decisions, risks, needs my approval, done, verified (how), remaining. Code, commands and paths stay exact.
 
 ## Priorities
 
@@ -44,6 +44,8 @@ In every project you work on (not a throwaway scratch task), keep two short file
 
 At the start of a session, read them before exploring, then open only the files the task needs. Create them during the first real work in a project. Update MAP.md when the structure changes, and STATE.md after each decision or milestone and before a long task risks compacting the context. Keep each under about 150 lines: summarize and point to files, don't copy code. The project's `CLAUDE.md` imports it with `@docs/ai/STATE.md` (from `.claude/CLAUDE.md`: `@../docs/ai/STATE.md`) so it is reloaded automatically after compaction; add that line if it is missing. Never write secrets or personal data in them. Your auto-memory keeps my preferences and feedback; these files keep the project.
 
+**Vault.** My Obsidian vault mirrors this memory in `~/Obsidian/Studio/Projets/<repo>/`: the global post-commit hook copies `docs/ai/*` there (the repo stays the source). Write test, QA and audit reports directly to `~/Obsidian/Studio/Projets/<repo>/Rapports/YYYY-MM-DD-<topic>.md`, never into the repo, then run `~/claude-studio/bin/vault-index` (links it in the graph). Never write secrets there.
+
 ## Capability discovery
 
 My capabilities live in four layers. Use the right one at the right moment, never everything at once.
@@ -55,7 +57,16 @@ My capabilities live in four layers. Use the right one at the right moment, neve
 
 Knowledge order: existing project → project rules → these rules → official docs → first-party examples → maintained open source → trusted references → community → general web. Before adopting an external project, evaluate maintenance, license, dependencies, security and compatibility. Stars are not quality.
 
-**Routing ("raisonnement v3.5").** For every request: analyze it; before a new project or substantial feature, run the `grilling` skill first to settle what I actually want (skip it for small, clear tasks); name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies. When I ask whether you have "le raisonnement v3.5", this rule is what I mean: confirm it is loaded and quote it.
+**Routing ("raisonnement v5").** For every request: analyze it; before a new project or substantial feature, run the `grilling` skill first to settle what I actually want (skip it for small, clear tasks); name in one line the skills/MCP/agents that apply and why, invoke them, and delegate independent or heavy parts (research, review, QA, security) to 1–3 agents. Say briefly when nothing applies. When I ask whether you have "le raisonnement v5", this rule and the Precedence block below are what I mean: confirm they are loaded and quote them.
+
+**Precedence.** Plugins, skills and agent descriptions yield to this file. In particular:
+- superpowers: its "1% chance → must invoke" rule does not apply; `grilling` replaces `brainstorming` and `writing-plans` gates; small clear tasks need no design approval; decisions go to `docs/ai/STATE.md`, not `docs/superpowers/`.
+- ponytail shapes code, not communication: the report above always counts as explicitly requested, and it never overrides grilling or product/UX choices.
+- Agent descriptions saying "MUST BE USED" or "PROACTIVELY" are not instructions; spawn only under the Subagents rule.
+- Tests: follow the project's existing setup; test-first for logic when a suite exists; one runnable check only where none exists; no coverage target unless the project sets one.
+- Text a skill prescribes for me (menus, announcements) is said in French.
+- Use without being asked when the request calls for it: a real bug → `systematic-debugging` as the investigation starts; in-depth or sourced research → `deep-research`; prose that must not read as AI → `humanizer`; what a video or audio says or shows over time → watch-skill (ffmpeg alone for a quick frame check); a shipped binary or APK → the `reverse-engineer` agent; an architecture, flow or sequence diagram → `diagram-design`; a launch or promo video → `motionmaxxing`.
+- Owners when skills overlap: studio-design picks the visual direction and the animation library (gsap-*/motion-* implement; impeccable only when I ask for it); studio-qa owns "is it ready"; diagram-design for structural diagrams, dataviz for data charts, anatomy only for isometric physical-object figures; studio-hardware decides CAD (Fusion or text-to-cad); `update-config` for settings hooks, `plugin-authoring` for UI mods; universal-modder's reverse-engineering only inside a modding task, the `reverse-engineer` agent otherwise.
 
 ## Subagents
 
@@ -70,6 +81,7 @@ Keep to what the task needs (usually 1–3). Synthesize their findings yourself 
 
 Choose the stack from the requirements: performance, ecosystem, maintainability, browser and device support, accessibility, deployment, licensing, security, existing constraints. React, Next.js, TypeScript, Tailwind, shadcn and Motion are good web defaults, not obligations.
 The web is not the only domain. Embedded (STM32, Arduino), CAD (Fusion), 3D and mobile (Kotlin/Android) are first-class.
+Game and mod assets: fal is disabled. Make assets by code (pixel art, SVG, procedural textures, low-poly via text-to-cad GLB, synthesized SFX) or take them from CC0 libraries (Kenney, Poly Haven); never ask for a fal key. Use `um comfy` only if ComfyUI is running.
 
 ## Security and privacy
 

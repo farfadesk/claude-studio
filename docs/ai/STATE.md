@@ -13,26 +13,110 @@ destructive actions, and a registry that shows what is really installed.
 - Windows: the symlink install needs Developer Mode; the PC runs Windows 11 26H2.
 
 ## Decisions
-- 2026-10-06: unused plugin MCP servers (Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P) denied by URL in `~/.claude/settings.json`; Figma kept.
+- 2026-10-06: unused plugin MCP servers (Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P) denied by URL; Figma kept. Since 2026-10-15 written by install.sh on every machine (it had been PC-only).
 - 2026-10-06: added Context7, Android CLI, Blender Lab (port 9877) and MCP for Blender (9876, telemetry off).
 - 2026-10-07: OrcaSlicer and `printer3d` (Creality K1C rooted, Moonraker, klipper mode); Kiln rejected (account, Moonraker anyway).
 - 2026-10-07: Windows install by real symlinks rather than copies; `install-windows.bat` delegates to `install.sh`.
 - 2026-10-07: guard ported to Windows paths (Git Bash, system folders) and to PowerShell; hook output in UTF-8.
 - 2026-10-07: Stripe through the claude.ai connector, test mode only (the local server's localhost OAuth redirect never completed).
-- 2026-10-07: design plugin's gmail and google calendar duplicates denied by `serverName`.
+- 2026-10-07: design plugin's gmail and google calendar duplicates denied by `serverName` (not present on the Mac on 2026-10-15; not re-added).
 - 2026-10-07: routing rule renamed "raisonnement v3.5"; tag `raisonnement-v3.5` on `fa774bc`.
 - 2026-10-07: Unity Editor + CLI MCP bridge and a game-dev domain (`ceba8a0`, another session).
 - 2026-10-11: REA vendored (skill pinned `ed084b3`); agent `reverse-engineer` preloads only that skill and runs `rea-agents@6.4.0` as an inline MCP server, not a global one.
 - 2026-10-11: project memory rule in `CLAUDE.md` (`docs/ai/MAP.md` + `STATE.md`); applied to this repo first.
+- 2026-10-15: all picked skills global on every machine (owner), incl. anatomy, motionmaxxing, universal-modder, watch-skill.
+- 2026-10-15: fal declined (paid): game/mod assets made by code or CC0 (CLAUDE.md Technology); guard asks before `um fal`.
+- 2026-10-15 coherence pass (owner approved): CLAUDE.md "Precedence" block names superpowers (1% rule off,
+  grilling replaces brainstorming/writing-plans gates), ponytail (code only; kept in full mode by the owner),
+  agent MUST/PROACTIVELY wording, a test rule, French for skill-prescribed text, and owners for overlapping skills.
+  Vendored descriptions narrowed and broken references fixed (list in vendor/README.md "Local patches").
+  Guard denies `watch-skill setup` (rewrites every agent's MCP config). studio-design leads design;
+  impeccable only on request; it stays global (owner, 2026-10-15).
 
 ## Done (verified)
 - 2026-10-07: `test-guard` 173/173, `test-git-hooks` 10/10, `verify-windows.bat` 28 ok / 0 problems.
-- 2026-10-11: `doctor` 63/63 skills and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
+- 2026-10-11: `doctor` 63/63 skills (now expects 66 studio+vendored) and 25/25 agents loaded; `reverse-engineer` answered from a headless session with only `reverse-engineer-anything` preloaded and the `mcp__rea__*` tools.
+- 2026-10-11: REA agent and project-memory rule committed and pushed.
+- 2026-10-15 (macOS): `test-guard` 136/136 (173 on Windows, likely the Windows-only cases; unconfirmed), `test-git-hooks` 10/10, `build-index` 0.4 s / 6.8 KB.
+- 2026-10-15: added skills across all machines (owner: "all skills on all machines"). Vendored
+  (pinned, symlinked by install.sh): motionmaxxing, anatomy, convert-documents-to-markdown (anydoc,
+  version-pinned + hosted-OCR disabled). Plugins (plugins.yaml, `--plugins`, installed this Mac):
+  text-to-cad@earthtojake, universal-modder@universal-modder, watch-skill@watch-skill,
+  i-have-adhd@i-have-adhd, andrej-karpathy-skills@karpathy-skills. All show ✓ in the index, none
+  unmapped. On other machines: `git pull && ./install.sh && ./install.sh --plugins`.
+  Caveats recorded in plugins.yaml: text-to-cad telemetry (DO_NOT_TRACK=1), modder needs a paid fal
+  key for assets, watch-skill install only (never `setup --yes`), adhd/karpathy not always-on.
+- 2026-10-15: plugin MCP servers fixed on this Mac: `brew install uv` (text-to-cad ✔ connected),
+  `watch-skill[standard,whisper]==1.4.3` CLI via uv (✔ connected; base package lacks fastmcp).
+  install.sh now writes `env` DO_NOT_TRACK=1 + MCP_TIMEOUT=60000 (watch-skill starts in ~38 s);
+  `--plugins` installs the watch-skill CLI. Fusion still failing (app not running).
+- 2026-10-15: fal declined by the owner (paid): install.sh writes `deniedMcpServers`
+  `https://mcp.fal.ai/*`; `claude mcp list` no longer shows it. No ComfyUI for now.
+- 2026-10-15: the 2026-10-06 MCP denials were missing on this Mac (likely PC-only); now in
+  install.sh DENIED for every machine: Slack, Linear, Asana, Atlassian, Notion, Intercom, S&P
+  (kfinance.kensho.com), by serverUrl. Desktop-plugin servers are invisible to the CLI: confirm
+  after an app restart that they no longer show "requires authentication".
+- 2026-10-15 coherence pass verified: `test-guard` 148/148, `test-git-hooks` 10/10, index with no unmapped
+  skill, trigger evals 46/46 (44 first pass; 2 test defects fixed with the `borne-site` fixture), incl.
+  collision cases: architecture diagram → diagram-design not anatomy, isometric figure → anatomy, small
+  change → no grilling/brainstorming, new project → grilling not brainstorming, launch video → motionmaxxing.
+- 2026-10-15 (owner, after 2 grilling rounds): "native" behavior = rules in CLAUDE.md, not plugins: ask first when
+  the goal is ambiguous (≤4 questions with recommendations), caveman-lite French output led by result + next action.
+  caveman 4.0 not installed (installer scans agents/logins, account-based routing). Obsidian vault
+  `~/Obsidian/Studio` (private repo `farfadesk/obsidian-studio`): repo stays the source, post-commit hook copies
+  docs/ai, reports go straight to the vault, no Obsidian MCP (zero per-session tokens). Obsidian Git plugin syncs.
+  install-windows.bat now installs plugins from plugins.yaml (it had 5 hardcoded) plus uv and Obsidian.
+- 2026-10-15: vault graph = `Studio.md` → `Projets/<repo>/<repo>.md` (all 11 own GitHub repos, tag #projet) → each note in the folder; generated by `bin/vault-index` (hook + install), graph colors in the vault's `.obsidian/graph.json`.
+- 2026-10-15 routing pass: domains.yaml reorganized (new `documents`, `media`; desktop and built-in skills mapped);
+  index puts studio skills first, flags unmapped plugins, and tells to load the fitting skill (none for questions or
+  small edits). CLAUDE.md "Use without being asked" rule (debugging at investigation start, deep-research, humanizer,
+  watch-skill, reverse-engineer agent). Evals track agents; 58/58 incl. 18 over-use traps.
+- 2026-10-15: skills NOT moved to Obsidian (selection uses the native descriptions; reading a vault catalogue per task would cost tokens). Instead: generated catalogue `Catalogue/<domain>.md` for the owner (205 entries), and the index says to combine skills across domains.
+- 2026-10-16 IA locale (owner, 2 grilling rounds): heavy private code on a local model, LM Studio, separate app,
+  same skills/hooks. Chosen: isolated VS Code "IA locale" + Claude Code extension pointed at LM Studio (only option
+  with CLAUDE.md + skills + hooks/guard and a separate app; Claude desktop 3P mode would take over the whole app,
+  OpenCode has no hooks). Model served by the PC (12 GB GPU) through LM Link; benchmark gpt-oss-20b / Devstral Small 2
+  / Gemma 4 on the PC before fixing the model (placeholder `openai/gpt-oss-20b` in local-ai/settings.json).
+  Obsidian chat: plugin ChatGPT MD (MIT, LM Studio native), agent note generated from CLAUDE.md. AirLLM rejected (too slow).
+  Smoke test on the Mac (qwen3-4b): local session loads 154 skills, the index hook and plugin MCP servers; claude.ai
+  connectors must be off (ENABLE_CLAUDEAI_MCP_SERVERS=false, else ~128 tool schemas overflow even 64k context);
+  `--parallel 1` needed; the M1 8 GB ran out of GPU memory after 21 min: the Mac cannot host the model.
+  Guard firing on a local-model tool call not verified (no tool call happened).
+- 2026-10-16: IA locale has its own skills (owner): `local-ai/plugin/skills/<name>/SKILL.md`, loaded only by the app
+  through CLAUDE_CODE_PLUGIN_DIRS (documented, Claude Code >= 2.1.280); verified a probe skill loads with the variable
+  and is absent from a normal session. Listed in the vault as Catalogue/ia-locale.md. macOS app launches via
+  `open -na 'Visual Studio Code' --args ...` (the shell-script version did not start).
+- 2026-10-16 token pass outcome: karpathy/adhd stay uninstalled. Everything that cut tokens was REVERTED because
+  skills stopped triggering: listing budget 0.006 (7 studio-* failures), shortened descriptions and the superpowers
+  SessionStart neutralization (final salvo 45/58; restoring the hook fixed 6/12, the long descriptions 5 of the rest).
+  Lesson: the skill listing (~5,300 tokens) and the superpowers injection (~850) are worth their cost.
+- 2026-10-16: routing rule renamed "raisonnement v5" (tag `raisonnement-v5`). Final salvo: test-guard 148/148,
+  test-git-hooks 15/15, doctor 0 problems, index clean, trigger evals 54/58 on the full pass; the 4 misses replayed
+  3x: diagram-design and motionmaxxing added to the "Use without being asked" line → 3/3 (neighbours 3/3);
+  ecom-stripe-checkout and motion-gsap-scroll flaky at 2/3 (accepted).
+- 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
+  `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
+  within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their
+  agent-directed text); patch/repack deliberately excluded. Both repos marked rejected in sources.yaml.
+- 2026-10-15: CI workflow `.github/workflows/tests.yml` (branch `ci-and-fast-guard-tests`, not pushed, never run on
+  GitHub yet). test-guard parallelized (thread pool + barriers) and test repos skip the global git hooks:
+  27 s -> ~10 s on this Mac (>100 s not reproduced), still 148/148; test-git-hooks 15/15. Windows count is
+  higher because of ~38 Windows-only cases (Git Bash paths, PowerShell), not a different suite.
 
 ## Next
-- Nothing pending. REA agent, project-memory rule and the Unity registry commit are on GitHub (`471492c`, 2026-10-11).
+- Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
+- Owner: disable the sp-global plugin in the app (its MCP is denied, its
+  skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
+- On the PC (owner present): run install-windows.bat, open LM Studio once, `lms login` + `lms link enable`, download
+  the 3 candidate models, benchmark them (trigger evals + a real coding task + a guard-deny check), set the winner in
+  local-ai/settings.json. On the Mac: `lms login` + LM Link, then open "IA locale". Install ChatGPT MD in Obsidian.
+- Guard false positive: `curl localhost... | python3 -c` (stdin is data, not code) is blocked as download-and-run.
+- Owner: push `ci-and-fast-guard-tests` and check the first Actions run (Windows python3 shim and symlinks untested).
+- Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma auth, Context7;
+  yt-dlp for watch-skill URLs. Fusion MCP answers only while Fusion runs.
+- Unrelated claude.ai connectors (Revolut, hotels, jobs, Canva...) still load every session.
 
 ## Open
-- `doctor`: `domains.yaml` names `graphify` and `skill-creator`, not installed on this PC.
+- Local `~/.claude/skills/skill-creator` (stray Jun 3 copy) moved to `~/.claude/backups/claude-studio-20261015-dedup/`; domains.yaml now names `anthropic-skills:skill-creator`.
 - Guard limits: script contents (.ps1, python) are not analyzed; the desktop terminal is judged as both bash and PowerShell and may over-ask.
 - No native reverse-engineering engine installed (Ghidra + JDK, JADX).
