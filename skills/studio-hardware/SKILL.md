@@ -1,6 +1,7 @@
 ---
 name: studio-hardware
-description: "Embedded firmware, electronics and mechanical design: STM32 (HAL, CubeMX, arm-none-eabi), Arduino/ESP32 (arduino-cli, PlatformIO), wiring, sensors, displays, USB HID; KiCad PCBs (ERC/DRC, Gerbers, BOM, placement); enclosures and parts in Fusion or for 3D printing; flashing and debugging boards. Use for any task on a microcontroller, circuit, PCB, CAD part or enclosure (\"la borne\", \"le firmware\", \"le PCB\", \"le boîtier\", \"flasher\", \"brancher\"). Not for edits that don't depend on hardware, conceptual questions or web UI."
+description: >
+  Embedded firmware, electronics and mechanical design for physical projects: STM32 (HAL/LL, CubeMX .ioc, arm-none-eabi toolchain), Arduino and ESP32 (arduino-cli, PlatformIO), wiring, buttons, displays, sensors, USB HID, power; PCB design in KiCad (schematic, ERC/DRC, Gerbers, BOM, assembly files); enclosures and parts in Autodesk Fusion or for 3D printing; flashing and debugging on real boards. Use it for any task that touches a microcontroller project, a circuit, a PCB, a CAD part or an enclosure — writing or fixing firmware, choosing a component, checking pinouts or voltage levels, preparing fabrication files, or designing a case — and for "la borne", "la carte", "le firmware", "le PCB", "le boîtier", "flasher", "souder", "brancher". Not for routine edits that don't depend on hardware behavior (renames, formatting, README), general conceptual questions, or web/app UI work.
 metadata:
   domains: [embedded, electronics, cad]
 ---

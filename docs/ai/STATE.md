@@ -86,9 +86,14 @@ destructive actions, and a registry that shows what is really installed.
   through CLAUDE_CODE_PLUGIN_DIRS (documented, Claude Code >= 2.1.280); verified a probe skill loads with the variable
   and is absent from a normal session. Listed in the vault as Catalogue/ia-locale.md. macOS app launches via
   `open -na 'Visual Studio Code' --args ...` (the shell-script version did not start).
-- 2026-10-16 token pass (owner approved 1-4 in the side session): descriptions shortened, karpathy/adhd uninstalled,
-  superpowers SessionStart hook neutralized by install.sh (~850 tokens/session). skillListingBudgetFraction 0.006
-  DROPPED: the side session's evals had 7 real failures, all studio-* skills not triggering, before its usage limit.
+- 2026-10-16 token pass outcome: karpathy/adhd stay uninstalled. Everything that cut tokens was REVERTED because
+  skills stopped triggering: listing budget 0.006 (7 studio-* failures), shortened descriptions and the superpowers
+  SessionStart neutralization (final salvo 45/58; restoring the hook fixed 6/12, the long descriptions 5 of the rest).
+  Lesson: the skill listing (~5,300 tokens) and the superpowers injection (~850) are worth their cost.
+- 2026-10-16: routing rule renamed "raisonnement v5" (tag `raisonnement-v5`). Final salvo: test-guard 148/148,
+  test-git-hooks 15/15, doctor 0 problems, index clean, trigger evals 54/58 on the full pass; the 4 misses replayed
+  3x: diagram-design and motionmaxxing added to the "Use without being asked" line → 3/3 (neighbours 3/3);
+  ecom-stripe-checkout and motion-gsap-scroll flaky at 2/3 (accepted).
 - 2026-10-15: RE "merge" settled as a studio-authored tool-routing note added to
   `agents/reverse-engineer.md` (jadx/apktool/Ghidra/Frida/Burp/pwntools/angr), analysis-first,
   within REA's scope. apk-reverse/reverse-skill content NOT copied (classifier blocks + their

@@ -11,7 +11,7 @@ plugins:
     license: MIT
     version_seen: 6.4.1
     domain: method
-    hooks: "SessionStart: injects using-superpowers. NEUTRALIZED by install.sh (2026-10-15, rerun after a plugin update)"
+    hooks: "SessionStart: injects using-superpowers (kept: neutralizing it on 2026-10-15 made skills under-trigger; reverted 2026-10-16)"
     notes: >
       15 skills (brainstorming, writing-plans, executing-plans, systematic-debugging,
       test-driven-development, verification-before-completion, subagent-driven-development,

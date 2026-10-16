@@ -1,6 +1,6 @@
 ---
 name: gsap-core
-description: "Official GSAP skill for the core API: gsap.to/from/fromTo, easing, stagger, defaults, gsap.matchMedia (responsive, reduced motion). Use once GSAP is chosen or in the project, for tweens and DOM/SVG animation in any framework or vanilla JS. studio-design picks the animation library."
+description: Official GSAP skill for the core API — gsap.to(), from(), fromTo(), easing, duration, stagger, defaults, gsap.matchMedia() (responsive, prefers-reduced-motion). Use once GSAP is chosen or already in the project: GSAP tweens, easing, basic animation, responsive or reduced-motion animation, or when animating DOM/SVG with GSAP. studio-design picks the animation library. GSAP runs in any framework or vanilla JS; powers Webflow Interactions.
 license: MIT
 ---
 

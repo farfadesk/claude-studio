@@ -136,19 +136,14 @@ if not env:
 # their descriptions and stopped triggering (7 eval failures). Remove it if an older run set it.
 if settings.get("skillListingBudgetFraction") == 0.006:
     settings.pop("skillListingBudgetFraction")
-# superpowers' SessionStart hook injects using-superpowers (its "1% rule", overridden by
-# CLAUDE.md) into every session. Neutralize it in each cached version; rerun after a plugin update.
+# superpowers' SessionStart hook was neutralized on 2026-10-15 to save ~850 tokens; reverted on
+# 2026-10-16: without its "use skills" injection, studio skills stopped triggering (evals 45/58).
+# Restore it wherever an older run of this script patched it.
 import glob
-for hooks_json in glob.glob(os.path.join(os.path.dirname(path), "plugins", "cache",
-                                         "claude-plugins-official", "superpowers", "*", "hooks", "hooks.json")):
-    orig = hooks_json + ".studio-orig"
-    if action == "install" and "session-start" in open(hooks_json, encoding="utf-8").read():
-        os.replace(hooks_json, orig)
-        with open(hooks_json, "w", encoding="utf-8") as f:
-            f.write('{"hooks": {}}\n')
-        print("  patch   superpowers SessionStart hook off: %s" % hooks_json)
-    elif action != "install" and os.path.exists(orig):
-        os.replace(orig, hooks_json)
+for orig in glob.glob(os.path.join(os.path.dirname(path), "plugins", "cache", "claude-plugins-official",
+                                   "superpowers", "*", "hooks", "hooks.json.studio-orig")):
+    os.replace(orig, orig[: -len(".studio-orig")])
+    print("  restore superpowers SessionStart hook: %s" % orig[: -len(".studio-orig")])
 DENIED = [  # plugin MCP servers we never use (registry/plugins.yaml says why)
     {"serverUrl": "https://mcp.fal.ai/*"},  # universal-modder's fal: paid, no key
     # desktop `design` and `sp-global` plugins (2026-10-06 decision); this also blocks a

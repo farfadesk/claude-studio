@@ -41,10 +41,9 @@ claiming the same requests or contradicting CLAUDE.md (see docs/ai/STATE.md).
 - `ecc/agents`: "MUST BE USED", "Use PROACTIVELY", "Automatically activated" removed from 16
   descriptions; security-reviewer scoped to code-level vulnerabilities; e2e-runner no longer
   runs `npm install -g agent-browser`.
-- 2026-10-15 token pass: descriptions shortened (same trigger words and "Not for X (use Y)" lines)
-  for anatomy, motionmaxxing, gsap-core, text-to-lottie and `ecc/` browser-qa, accessibility,
-  git-workflow, deep-research, motion-advanced, motion-foundations. Why: Claude Code caps the skill
-  listing (`skillListingBudgetFraction`) and silently drops descriptions past the budget.
+- 2026-10-15 token pass (shortened descriptions) was REVERTED on 2026-10-16: shorter descriptions
+  made skills stop triggering (trigger evals 45/58). Keep descriptions long enough to carry their
+  trigger phrases; rerun tests/run-triggers after any description change.
 
 ## ECC selection
 
