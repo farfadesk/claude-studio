@@ -153,6 +153,15 @@ destructive actions, and a registry that shows what is really installed.
   LM Studio env. Verified in-process: catalog order/default, bundle has no other provider. Not yet verified: a real
   Local turn and a real Claude turn from the window.
 
+- 2026-10-16 heretic (owner: "je veux tout ce qu'il y a dans heretic", reversing the 2026-10-15 rejection). Installed
+  heretic-llm[research]==1.4.0 (latest release; main is 2.0.0.dev) in ~/.heretic/venv, Python 3.12, torch 2.11.0+cu128
+  (verified: cuda True on the RTX 4070 Ti, `heretic --help` runs). Registry: tools.yaml `heretic`, domain local-ai;
+  removed from sources.yaml (that list is for rejected projects). IA locale model: the published
+  bartowski/p-e-w_gpt-oss-20b-heretic-GGUF MXFP4_MOE (11.28 GB, Apache-2.0, same format as gpt-oss-20b);
+  `lms get <hf-url>@<variant>` did not find the variant, so curl into ~/.lmstudio/models/bartowski/.
+  Not verified: running heretic on gpt-oss-20b itself in 12 GB (bnb_4bit). Refused to help use it on the OFME
+  (Online-Fix) Ready or Not copy.
+
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).

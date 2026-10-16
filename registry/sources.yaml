@@ -106,13 +106,6 @@ evaluated_not_installed:
   #     vendor/README.md (motionmaxxing, anatomy, anydoc) and plugins.yaml
   #     (text-to-cad, universal-modder, watch-skill). ---
 
-  - id: heretic
-    url: https://github.com/p-e-w/heretic
-    license: AGPL-3.0
-    date: 2026-10-15
-    decision: rejected by the user
-    why: Tool to strip refusal/safety behavior from language models. Out of scope and AGPL.
-
   - id: invisible_playwright
     url: https://github.com/feder-cr/invisible_playwright
     license: MIT

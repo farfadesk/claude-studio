@@ -299,6 +299,21 @@ tools:
       model (12 GB GPU) as if local. Claude Code's starting prompt is ~35k+ tokens: load the model
       with `lms load <model> -c 65536 --parallel 1` (parallel slots split the context).
       WebSearch/WebFetch are Anthropic-side and unavailable there.
+      The Windows "IA locale" app is now CloudCLI in an Edge app window (local-ai/ia-locale.ps1).
+
+  - id: heretic
+    name: Heretic (abliteration)
+    domain: local-ai
+    detect: {app: ["~/.heretic/venv/Scripts/heretic.exe", "~/.heretic/venv/bin/heretic"]}
+    drive: cli
+    cli: ~/.heretic/venv/Scripts/heretic
+    notes: >
+      p-e-w/heretic, AGPL-3.0, heretic-llm[research]==1.4.0 (pinned release) in its own venv
+      ~/.heretic/venv (Python 3.12, torch+torchvision cu128 from download.pytorch.org: the PyPI
+      default would be CPU-only). Removes refusals from a Hugging Face transformers model (not GGUF):
+      `heretic --model <hf-id>`, `--quantization bnb_4bit` to fit 12 GB; output must be converted to
+      GGUF for LM Studio. Installed on the owner's request (2026-10-16), reversing the 2026-10-15
+      rejection; the IA locale model is the published p-e-w gpt-oss-20b-heretic (bartowski GGUF).
 
   # --- Commerce ------------------------------------------------------------------
   - id: stripe
