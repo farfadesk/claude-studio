@@ -171,6 +171,15 @@ destructive actions, and a registry that shows what is really installed.
   misses: 3 absent skills, brag-slim for a launch video, 5 'no skill' on library/qa/adr/docker prompts. It adds
   grilling more often (portfolio, Python refactor).
 
+- 2026-10-17 IA locale autonomy (owner: "il me demande de le faire, je veux qu'il fasse tout de lui-meme"). In the
+  owner's session the heretic model answered `/reverse-engineer-anything` with commands for the user to run: the hook
+  skipped slash prompts entirely. route-skill.py now adds an autonomy directive to every Local turn (use your tools,
+  never tell the user to run what you can run, ask only for real decisions), slash commands included, plus agent
+  delegation for agent-owned skills. Tested on the neutral gm-widget zip, slash form and plain form: both ran the
+  tools themselves (unzip, Read) and answered right. Seen: the model prefixed Bash with
+  `GATEGUARD_BASH_ROUTINE_DISABLED=1;` (copied from the ecc GateGuard message; an inline shell var does not reach
+  the hook, studio-guard unaffected). Not tested on the OFME copy, by choice.
+
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).

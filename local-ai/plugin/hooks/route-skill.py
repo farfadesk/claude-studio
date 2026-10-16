@@ -178,32 +178,48 @@ def agents_preloading():
     return owners
 
 
+# Local models explain instead of acting ("run `dir /s *.exe`"); every Local turn gets this, skill or not.
+AUTONOMY = ("[IA locale] Work as an autonomous agent: do the task yourself with your tools (Bash or PowerShell, "
+            "Glob, Grep, Read, Edit, Write, Agent) and keep going until it is done. Never tell the user to run a "
+            "command or open a file you can run or open yourself; run it and use the result. Paths the user gives "
+            "are real: list and read them. Ask only for a decision that is truly the user's (taste, money, "
+            "something destructive); for anything else pick the sensible default and say which.")
+
+
+def delegation(names, owners):
+    return ["Delegate this to the `%s` agent now (Agent tool, subagent_type \"%s\"): it preloads `%s` and has "
+            "the tools it needs, which you do not." % (owners[n], owners[n], n) for n in names if n in owners]
+
+
 def hook():
     data = json.loads(sys.stdin.buffer.read().decode("utf-8-sig"))
     prompt = (data.get("prompt") or "").strip()
-    if not prompt or prompt.startswith("/"):  # slash commands pick their own skill
+    if not prompt:
+        return
+    owners = agents_preloading()
+    if prompt.startswith("/"):  # a slash command loads its own skill: no routing, but act and delegate
+        command = prompt[1:].split()[0].split(":")[-1] if len(prompt) > 1 else ""
+        out = [AUTONOMY] + delegation([command], owners)
+        print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit",
+                                                 "additionalContext": "\n".join(out)}}))
         return
     try:
         hits = choose(prompt, route(prompt, index()))
-    except Exception:  # LM Studio down, no embedding model, unparsable answer: fail open
-        return
-    if not hits:
-        return
-    budget = MAX_CHARS // len(hits)  # several skills share the context budget
-    owners = agents_preloading()
-    parts, delegate = [], []
+    except Exception:  # LM Studio down, no embedding model, unparsable answer: routing fails open
+        hits = []
+    parts = []
+    budget = MAX_CHARS // max(len(hits), 1)  # several skills share the context budget
     for _, name, path in hits:
         if name in owners:  # its tools live in that agent (e.g. REA's MCP server): hand the task over
-            delegate.append("Delegate this to the `%s` agent now (Agent tool, subagent_type \"%s\"): it "
-                            "preloads `%s` and has the tools it needs, which you do not." % (owners[name], owners[name], name))
             continue
         body = path.read_text(encoding="utf-8", errors="replace")
         if len(body) > budget:
             body = body[:budget] + "\n\n[truncated: Read %s for the rest]" % path
         parts.append("## Skill `%s` (other files in %s)\n\n%s" % (name, path.parent, body))
-    ctx = ("[IA locale skill router] This request needs %s. Act on it: files the user names are usually "
-           "in the working directory, so look there (Glob, ls) before asking where they are.\n%s\n\n%s" % (
-               ", ".join("`%s`" % n for _, n, _ in hits), "\n".join(delegate), "\n\n".join(parts))).strip()
+    out = [AUTONOMY] + delegation([n for _, n, _ in hits], owners)
+    if hits:
+        out.append("[IA locale skill router] This request needs %s." % ", ".join("`%s`" % n for _, n, _ in hits))
+    ctx = ("\n".join(out) + "\n\n" + "\n\n".join(parts)).strip()
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}}))
 
 
