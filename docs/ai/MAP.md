@@ -16,7 +16,7 @@ exploring; open only what the task needs.
 ## IA locale (local model)
 - `local-ai/settings.json`: settings of the isolated VS Code "IA locale" (Claude Code extension → LM Studio on localhost:1234, connectors off, model name). install.sh copies it to `~/.ia-locale/data/User/`.
 - `bin/ia-locale [FOLDER]`: opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
-- `local-ai/plugin/hooks/route-skill.py` (+ `hooks.json`): IA locale only. UserPromptSubmit hook: LM Studio embeddings (nomic-embed-text-v2-moe) shortlist 5 skills + those CLAUDE.md routing rules name, the chat model picks one or none, its SKILL.md is injected. `--eval` scores it on tests/triggers.json. Cache `~/.ia-locale/skill-embeddings.json`. Env: IA_LOCALE_LMSTUDIO_URL, IA_LOCALE_EMBED_MODEL, IA_LOCALE_ROUTER_EFFORT.
+- `local-ai/plugin/hooks/route-skill.py` (+ `hooks.json`): IA locale only. UserPromptSubmit hook: LM Studio embeddings (nomic-embed-text-v2-moe) shortlist 5 skills + those CLAUDE.md routing rules name, the chat model keeps 0-3 that apply (multi-domain tasks), their SKILL.md are injected (20k chars shared). `--eval [ids]` scores it on tests/triggers.json + `local-ai/router-cases.json` (untested skills, `expect_all` multi-skill cases, negatives). Cache `~/.ia-locale/skill-embeddings.json`. Env: IA_LOCALE_LMSTUDIO_URL, IA_LOCALE_EMBED_MODEL, IA_LOCALE_ROUTER_EFFORT.
 - Model served by LM Studio (`~/.lmstudio/bin/lms`), on the PC via LM Link; `vault-index` writes `ChatGPT_MD/agents/Consignes studio.md` (CLAUDE.md as the Obsidian chat's system prompt).
 
 ## Rules and docs

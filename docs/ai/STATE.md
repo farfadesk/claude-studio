@@ -121,9 +121,16 @@ destructive actions, and a registry that shows what is really installed.
   answer followed its brief step (partly). Better model: Qwen3-Coder-30B-A3B rejected: 18.6 GB spills past 12 GB VRAM,
   prompt processing ~100 tok/s, i.e. ~5 min before the first token of a 30k-token Claude Code turn.
 
+- 2026-10-16 router v2 (owner: both improvements, several skills at once, delete unused models). Picks 0-3 skills per
+  prompt (JSON array), injected together; CLAUDE.md-named skills always candidates; method skill pulls its domain skill.
+  `local-ai/router-cases.json`: 47 cases (38 skills triggers.json never tests, 4 multi-skill `expect_all`, 5 negatives).
+  `--eval`: 95/105 (3 misses are skills absent on the PC: watch-skill, modder, dataviz); 4/4 multi-skill. ~4-15 s per
+  prompt. impeccable excluded from routing (CLAUDE.md: only on request). Deleted on the PC (owner): Devstral, Qwen3-Coder,
+  nomic v1.5, and Ollama with its 6 models (49 GB); empty folder `%LOCALAPPDATA%/Programs/Ollama` left (guard denies).
+
 ## Next
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
-- IA locale router: on the Mac, `lms get https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe-GGUF -y` (or check LM Link serves the PC's), then run `route-skill.py --eval`. Remaining misses: grilling on project starts, motionmaxxing vs brag-slim, some negatives routed (aria-label, rename).
+- IA locale router: on the Mac, `lms get https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe-GGUF -y` (or check LM Link serves the PC's), then run `route-skill.py --eval`. Remaining misses: motionmaxxing vs brag-slim, diagram-design, humanizer, ADR, search-first (flaky). Mac: remove unused qwen3-4b and nomic v1.5 in LM Studio.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.

@@ -25,10 +25,12 @@ URL = BASE + "/v1/embeddings"
 MODEL = os.environ.get("IA_LOCALE_EMBED_MODEL", "text-embedding-nomic-embed-text-v2-moe")
 CHAT_MODEL = os.environ.get("ANTHROPIC_MODEL", "openai/gpt-oss-20b")  # the model IA locale already runs
 CACHE = HOME / ".ia-locale" / "skill-embeddings.json"
-SHORTLIST = 5  # the expected skill is in the top 5 for 31/37 trigger cases (top 3: 30, top 12: 33)
+SHORTLIST = 6  # the expected skill is in the top 5 for 31/37 trigger cases (top 3: 30, top 12: 33)
+MAX_SKILLS = 3  # skills injected for one prompt (multi-domain tasks); they share MAX_CHARS
 MAX_CHARS = 20000  # ~5k tokens of SKILL.md; the rest stays readable on disk
 # Never routed: CLAUDE.md replaces these (grilling over brainstorming/writing-plans), or they are always-on.
-EXCLUDE = {"using-superpowers", "brainstorming", "writing-plans", "ponytail", "ponytail-help", "grill-me"}
+EXCLUDE = {"using-superpowers", "brainstorming", "writing-plans", "ponytail", "ponytail-help", "grill-me",
+           "impeccable"}  # impeccable: only when the user asks for it (CLAUDE.md)
 
 
 def frontmatter(text):
@@ -124,36 +126,44 @@ def claude_rules():
 
 
 def choose(prompt, ranked, k=SHORTLIST):
-    """Embeddings shortlist the k closest skills; the loaded chat model picks one or none, the way
-    Claude reads the skill listing, but on a short list it can actually handle."""
+    """Embeddings shortlist the k closest skills; the loaded chat model keeps every one that applies
+    (0 to MAX_SKILLS, for tasks that span domains), the way Claude reads the skill listing, but on a
+    short list it can actually handle."""
     rules, ruled = claude_rules()
     # a rule may name an agent (`reverse-engineer`): its skill (reverse-engineer-anything) stands in
     short = ranked[:k] + [r for r in ranked[k:] if any(r[1].split(":")[-1].startswith(x) for x in ruled)]
     options = "\n".join("- %s: %s" % (n, frontmatter(f.read_text(encoding="utf-8", errors="replace"))
                                       .get("description", "")[:500]) for _, n, f in short)
-    names = [n for _, n, _ in short] + ["none"]
+    names = [n for _, n, _ in short]
     body = {
         "model": CHAT_MODEL,
         "messages": [
             {"role": "system", "content":
-             "You route a developer's request to at most one skill, or none.\n"
-             "Step 1: if the request is a question about a concept, an explanation, or a small clear "
-             "edit (rename, one value, one label, one line, one test), answer none, even when a skill "
-             "covers the topic.\n"
-             "Step 2: otherwise pick the skill whose description says it should be used for this "
-             "request; these routing rules from the user's CLAUDE.md come first:\n%s\n"
-             "Answer none when no description fits. Reply with JSON only." % rules},
+             "You route a developer's request to the skills it needs: none, one, or up to %d when the "
+             "task spans several domains (e.g. a shop with a custom design needs both the e-commerce "
+             "and the design skill).\n"
+             "Step 1: return an empty list, even when a skill covers the topic, if the request is a "
+             "question about a concept, an explanation, a single compiler error, a short standalone "
+             "script, or a small clear edit (rename, change one value or duration, add one field, one "
+             "attribute, one label, one line, one test).\n"
+             "Step 2: otherwise keep each skill whose description says it should be used for this "
+             "request, most important first; these routing rules from the user's CLAUDE.md come first:\n"
+             "%s\nWhen a method skill applies (debugging, TDD, review, grilling), also keep the domain "
+             "skill of what is worked on (firmware -> hardware, shop -> e-commerce). Do not add a skill "
+             "only because it is related. Reply with JSON only." % (MAX_SKILLS, rules)},
             {"role": "user", "content": "Request:\n%s\n\nSkills:\n%s" % (prompt[:2000], options)}],
         "response_format": {"type": "json_schema", "json_schema": {"name": "route", "strict": True, "schema": {
-            "type": "object", "properties": {"skill": {"type": "string", "enum": names}},
-            "required": ["skill"]}}},
-        "temperature": 0, "max_tokens": 600, "reasoning_effort": os.environ.get("IA_LOCALE_ROUTER_EFFORT", "low")}  # medium: +2/58, 2.5x slower, empty answers
+            "type": "object", "required": ["skills"], "properties": {"skills": {
+                "type": "array", "maxItems": MAX_SKILLS, "items": {"type": "string", "enum": names}}}}}},
+        # medium reasoning: +2/58 on the one-skill router but 2.5x slower, with empty answers
+        "temperature": 0, "max_tokens": 600, "reasoning_effort": os.environ.get("IA_LOCALE_ROUTER_EFFORT", "low")}
     req = urllib.request.Request(BASE + "/v1/chat/completions", json.dumps(body).encode(),
                                  {"Content-Type": "application/json", "Authorization": "Bearer lmstudio"})
     with urllib.request.urlopen(req, timeout=120) as r:
         text = json.load(r)["choices"][0]["message"]["content"]
-    pick = json.loads(text[text.find("{"):text.rfind("}") + 1]).get("skill")
-    return next(((s, n, f) for s, n, f in short if n == pick), None)
+    picks = json.loads(text[text.find("{"):text.rfind("}") + 1]).get("skills") or []
+    by_name = {n: (s, n, f) for s, n, f in short}
+    return [by_name[p] for p in dict.fromkeys(picks) if p in by_name][:MAX_SKILLS]
 
 
 def hook():
@@ -162,45 +172,54 @@ def hook():
     if not prompt or prompt.startswith("/"):  # slash commands pick their own skill
         return
     try:
-        hit = choose(prompt, route(prompt, index()))
+        hits = choose(prompt, route(prompt, index()))
     except Exception:  # LM Studio down, no embedding model, unparsable answer: fail open
         return
-    if not hit:
+    if not hits:
         return
-    score, name, path = hit
-    body = path.read_text(encoding="utf-8", errors="replace")
-    if len(body) > MAX_CHARS:
-        body = body[:MAX_CHARS] + "\n\n[truncated: Read %s for the rest]" % path
-    ctx = ("[IA locale skill router] The skill `%s` fits this request (similarity %.2f). Apply its "
-           "instructions below; its other files are in %s.\n\n%s" % (name, score, path.parent, body))
+    budget = MAX_CHARS // len(hits)  # several skills share the context budget
+    parts = []
+    for _, name, path in hits:
+        body = path.read_text(encoding="utf-8", errors="replace")
+        if len(body) > budget:
+            body = body[:budget] + "\n\n[truncated: Read %s for the rest]" % path
+        parts.append("## Skill `%s` (other files in %s)\n\n%s" % (name, path.parent, body))
+    ctx = ("[IA locale skill router] This request needs the skill(s) %s. Apply them together, the first "
+           "leads where they overlap.\n\n%s" % (", ".join("`%s`" % n for _, n, _ in hits), "\n\n".join(parts)))
     print(json.dumps({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": ctx}}))
 
 
 def evaluate():
-    """Same pass rule as tests/run-triggers: a positive needs an expected skill, a negative must not
-    route to any tracked (studio-* or expected-somewhere) skill nor to an avoided one."""
+    """Same pass rule as tests/run-triggers, on tests/triggers.json plus local-ai/router-cases.json:
+    a positive needs an expected skill (and every `expect_all` one), a negative must not route to any
+    tracked (studio-* or expected-somewhere) skill, and no case may route to an avoided one."""
     cases = json.loads((STUDIO / "tests" / "triggers.json").read_text(encoding="utf-8"))["cases"]
-    tracked = {e for c in cases for e in c["expect"]}
+    extra = STUDIO / "local-ai" / "router-cases.json"
+    if extra.exists():
+        cases += json.loads(extra.read_text(encoding="utf-8"))["cases"]
+    if len(sys.argv) > 2:  # --eval id1,id2: rerun only these
+        cases = [c for c in cases if c["id"] in sys.argv[2].split(",")]
+    tracked = {e for c in cases for e in c["expect"] + c.get("expect_all", [])}
     idx = index()
     qvecs = embed(["search_query: " + c["prompt"] for c in cases])
     ok = 0
     for c, q in zip(cases, qvecs):
         ranked = route(c["prompt"], idx, q)
         try:
-            hit = choose(c["prompt"], ranked)
+            picks = [n for _, n, _ in choose(c["prompt"], ranked)]
         except Exception as e:  # count as no pick, but show why
             print("     %s: chooser error %s" % (c["id"], e))
-            hit = None
-        pick = hit[1] if hit else None
-        if c["expect"]:
-            passed = pick in c["expect"]
+            picks = []
+        if c["expect"] or c.get("expect_all"):
+            passed = (not c["expect"] or any(p in c["expect"] for p in picks)) and \
+                all(e in picks for e in c.get("expect_all", []))
         else:
-            passed = pick is None or not (pick.startswith("studio-") or pick in tracked)
-        passed = passed and pick not in c.get("avoid", [])
+            passed = not any(p.startswith("studio-") or p in tracked for p in picks)
+        passed = passed and not any(p in c.get("avoid", []) for p in picks)
         ok += passed
-        print("%-4s %-26s pick=%-28s shortlist=%s  expect=%s" % (
-            "PASS" if passed else "FAIL", c["id"], pick, ",".join(n for _, n, _ in ranked[:SHORTLIST]),
-            ",".join(c["expect"]) or "none"))
+        print("%-4s %-26s picks=%-40s expect=%s%s" % (
+            "PASS" if passed else "FAIL", c["id"], ",".join(picks) or "-", ",".join(c["expect"]) or "none",
+            (" all=" + ",".join(c["expect_all"])) if c.get("expect_all") else ""))
     print("\n%d/%d cases pass (chooser %s, embeddings %s, %d skills)" % (ok, len(cases), CHAT_MODEL, MODEL, len(idx)))
     return 0 if ok == len(cases) else 1
 
