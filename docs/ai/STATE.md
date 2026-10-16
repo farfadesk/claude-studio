@@ -162,6 +162,12 @@ destructive actions, and a registry that shows what is really installed.
   Not verified: running heretic on gpt-oss-20b itself in 12 GB (bnb_4bit). Refused to help use it on the OFME
   (Online-Fix) Ready or Not copy.
 
+- 2026-10-16 IA locale model switched to p-e-w_gpt-oss-20b-heretic (bartowski MXFP4_MOE GGUF, SHA-256 verified against
+  the HF LFS oid). Same harness tests as gpt-oss-20b: coding task passed in 205 s (gpt-oss: 386 s), guard denied
+  `watch-skill setup --yes`, router 8/8 on a mixed subset (incl. grilling on a project start, missed before).
+  local-ai/settings.json: all 4 model vars. The original openai/gpt-oss-20b (12 GB) is unused; the guard refuses to
+  delete ~/.lmstudio/models/lmstudio-community/gpt-oss-20b-GGUF, owner to run it.
+
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
