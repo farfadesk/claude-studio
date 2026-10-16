@@ -111,9 +111,19 @@ destructive actions, and a registry that shows what is really installed.
   and tool roles are supported, got system" on every Claude Code request (0/12, coding and guard never ran).
   `tests/run-triggers` fixed for Windows (UTF-8 decoding; a process we kill exits 1 there, not -9) and got `--timeout`.
 
+- 2026-10-16 IA locale skill router (owner: "je veux que les skill fonctionne"; picked hook + better model, embeddings).
+  `local-ai/plugin/hooks/route-skill.py`, UserPromptSubmit, IA locale only: nomic-embed-text-v2-moe (multilingual,
+  512 MB, LM Studio) shortlists 5 skills from description sentences + quoted triggers, plus the skills CLAUDE.md's
+  routing lines name; the loaded chat model picks one or none (JSON schema enum); SKILL.md injected (20k chars max).
+  `--eval` on triggers.json (58 cases; 5 expect skills absent on this PC): embeddings alone 27 -> 36 (chunked);
+  + gpt-oss chooser 40; + CLAUDE.md rules 44/58 at ~4 s/prompt (medium reasoning 46/58 but 10 s and empty answers).
+  Verified in a real `claude -p` session with the IA locale env: plugin loaded, hook fired, studio-design injected,
+  answer followed its brief step (partly). Better model: Qwen3-Coder-30B-A3B rejected: 18.6 GB spills past 12 GB VRAM,
+  prompt processing ~100 tok/s, i.e. ~5 min before the first token of a 30k-token Claude Code turn.
+
 ## Next
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
-- IA locale skills: gpt-oss-20b never triggers skills; try Gemma 4 or a Devstral prompt-template override if routing matters.
+- IA locale router: on the Mac, `lms get https://huggingface.co/nomic-ai/nomic-embed-text-v2-moe-GGUF -y` (or check LM Link serves the PC's), then run `route-skill.py --eval`. Remaining misses: grilling on project starts, motionmaxxing vs brag-slim, some negatives routed (aria-label, rename).
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.

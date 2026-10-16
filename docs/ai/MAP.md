@@ -16,6 +16,7 @@ exploring; open only what the task needs.
 ## IA locale (local model)
 - `local-ai/settings.json`: settings of the isolated VS Code "IA locale" (Claude Code extension → LM Studio on localhost:1234, connectors off, model name). install.sh copies it to `~/.ia-locale/data/User/`.
 - `bin/ia-locale [FOLDER]`: opens that VS Code; macOS app `~/Applications/IA locale.app`, Windows Start-menu shortcut (install-windows.bat).
+- `local-ai/plugin/hooks/route-skill.py` (+ `hooks.json`): IA locale only. UserPromptSubmit hook: LM Studio embeddings (nomic-embed-text-v2-moe) shortlist 5 skills + those CLAUDE.md routing rules name, the chat model picks one or none, its SKILL.md is injected. `--eval` scores it on tests/triggers.json. Cache `~/.ia-locale/skill-embeddings.json`. Env: IA_LOCALE_LMSTUDIO_URL, IA_LOCALE_EMBED_MODEL, IA_LOCALE_ROUTER_EFFORT.
 - Model served by LM Studio (`~/.lmstudio/bin/lms`), on the PC via LM Link; `vault-index` writes `ChatGPT_MD/agents/Consignes studio.md` (CLAUDE.md as the Obsidian chat's system prompt).
 
 ## Rules and docs
@@ -47,7 +48,7 @@ exploring; open only what the task needs.
 - `tests/test-guard [-v]`: guard decisions (bash, Windows paths, PowerShell); checks run in a thread pool, `barrier()` before any repo change. Windows runs ~38 extra `os.name == "nt"` cases; the gitleaks-only case is skipped without gitleaks.
 - `.github/workflows/tests.yml`: CI, test-guard + test-git-hooks on macos-latest and windows-latest (Git Bash, symlinks on, python3 shim).
 - `tests/test-git-hooks`: global git hooks.
-- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not).
+- `tests/run-triggers` with `tests/triggers.json`: skill trigger evals (`expect` must load, `avoid` must not); `--timeout` for slow local models; it counts Skill calls only, so IA locale routing is scored by `route-skill.py --eval`.
 
 ## Outside the repo (this machine)
 - `~/.claude/settings.json`: hooks, `env` (DO_NOT_TRACK, MCP_TIMEOUT), `deniedMcpServers` and `skillListingBudgetFraction`, all written by `install.sh`; `enabledPlugins` by the plugin manager.
