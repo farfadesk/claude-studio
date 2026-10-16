@@ -40,6 +40,9 @@
     {"id": "r-finish-branch", "prompt": "Les tests passent et la feature est finie : aide-moi à décider si je merge, je fais une PR ou je garde la branche.", "expect": ["finishing-a-development-branch"]},
     {"id": "r-new-skill", "prompt": "Crée un nouveau skill Claude pour mes conventions de firmware STM32 et vérifie qu'il se déclenche bien.", "expect": ["writing-skills"]},
 
+    {"id": "r-game-assets", "prompt": "Reverse ce jeu pour avoir tous les assets 3D et les maps et mets-les dans un nouveau dossier : C:\\Program Files (x86)\\Steam\\steamapps\\common\\Phasmophobia", "expect": ["game-asset-extraction"]},
+    {"id": "r-game-mod", "prompt": "Je veux faire un mod de ce jeu, récupère les objets 3D et la cartographie du jeu sans le lancer.", "expect": ["game-asset-extraction"]},
+
     {"id": "m-shop-design", "prompt": "Crée une boutique en ligne pour mes céramiques avec paiement Stripe, et un design qui ne fait pas template.", "expect": [], "expect_all": ["studio-ecommerce", "studio-design"]},
     {"id": "m-form-rgpd-qa", "prompt": "Ajoute un formulaire d'inscription à la newsletter sur mon site, conforme RGPD, et teste-le sur mobile avant de pousser.", "expect": [], "expect_all": ["studio-compliance", "studio-qa"]},
     {"id": "m-3d-product-page", "prompt": "Fais une page produit avec un configurateur 3D de la lampe et une vraie direction artistique.", "expect": [], "expect_all": ["studio-3d", "studio-design"]},

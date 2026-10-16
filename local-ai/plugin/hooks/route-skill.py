@@ -182,7 +182,8 @@ def agents_preloading():
 AUTONOMY = ("[IA locale] Work as an autonomous agent: do the task yourself with your tools (Bash or PowerShell, "
             "Glob, Grep, Read, Edit, Write, Agent) and keep going until it is done. Never tell the user to run a "
             "command or open a file you can run or open yourself; run it and use the result. Paths the user gives "
-            "are real: list and read them. Ask only for a decision that is truly the user's (taste, money, "
+            "are real: list and read them (find files by name with Glob or Get-ChildItem; Grep searches inside "
+            "file contents and finds nothing in binaries). Ask only for a decision that is truly the user's (taste, money, "
             "something destructive); for anything else pick the sensible default and say which.")
 
 

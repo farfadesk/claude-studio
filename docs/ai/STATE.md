@@ -180,6 +180,15 @@ destructive actions, and a registry that shows what is really installed.
   `GATEGUARD_BASH_ROUTINE_DISABLED=1;` (copied from the ecc GateGuard message; an inline shell var does not reach
   the hook, studio-guard unaffected). Not tested on the OFME copy, by choice.
 
+- 2026-10-17 IA locale skill `game-asset-extraction` (local-ai/plugin/skills): the Phasmophobia method (inventory, engine
+  detection, Unity via UnityPy 1.25.4 / AssetRipper 2.0.0, Unreal via repak 0.2.3 + retoc 0.1.5, UE4 meshes via UE
+  Viewer, UE5 needs FModel GUI; Desktop/<Game>-cartographie; no launch, stop on AES or anti-cheat). Router picks it
+  (2 new cases pass). Autonomy directive now says Glob/Get-ChildItem, not Grep, to find files. End-to-end on
+  Phasmophobia (owner's Steam copy) FAILED: the heretic 20B still used Grep 5/6 times, recommended the archived
+  AssetStudio and handed the user commands; nothing extracted. A 20B model does not chain this workflow even with the
+  skill injected: it would need a single deterministic command (owner to decide). Test session moved out of the
+  owner's Phasmophobia project.
+
 ## Next
 - Owner: send a first message in the IA locale window, then check it reached LM Studio (server log). Mac launcher still opens VS Code.
 - On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
