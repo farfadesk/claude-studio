@@ -102,25 +102,23 @@ destructive actions, and a registry that shows what is really installed.
   GitHub yet). test-guard parallelized (thread pool + barriers) and test repos skip the global git hooks:
   27 s -> ~10 s on this Mac (>100 s not reproduced), still 148/148; test-git-hooks 15/15. Windows count is
   higher because of ~38 Windows-only cases (Git Bash paths, PowerShell), not a different suite.
+- 2026-10-16 IA locale benchmark on the PC (RTX 4070 Ti 12 GB, 31 GB RAM; LM Studio logged in as farfadeskk, LM Link
+  sees the Mac and the PC). Model kept: `openai/gpt-oss-20b` (already in local-ai/settings.json), loaded with
+  `lms load openai/gpt-oss-20b -c 65536 --parallel 1 -y`. gpt-oss: coding task (2 bugs + run test) passed in 6 min;
+  guard denied `watch-skill setup --yes` from a local-model tool call (verified); trigger subset 5/12: all 5 negatives
+  pass, 0/7 positives (it never calls Skill), 1 LM Studio "peg-native format" 500. So IA locale gets rules + guard,
+  not skill routing. Devstral Small 2 (2512) unusable as is: its LM Studio Jinja template raises "Only user, assistant
+  and tool roles are supported, got system" on every Claude Code request (0/12, coding and guard never ran).
+  `tests/run-triggers` fixed for Windows (UTF-8 decoding; a process we kill exits 1 there, not -9) and got `--timeout`.
 
 ## Next
-- HAND-OFF to a session on the PC (2026-10-16): finish IA locale there. Status: Mac logged in to LM Studio as
-  `farfadeskk`, LM Link online but "Found 0 devices"; on the PC `lms` is not on PATH and
-  `%LOCALAPPDATA%/Programs/LM Studio/resources/app/.webpack/lms.exe` does not exist (LM Studio maybe not installed:
-  `git pull` then install-windows.bat installs it with winget). Steps: (1) install/locate LM Studio, open it once,
-  `lms bootstrap`, new shell, `lms whoami` = farfadeskk, `lms link enable`, `lms link status` shows the Mac;
-  (2) `lms get openai/gpt-oss-20b -y` and `lms get mistralai/devstral-small-2-2512 -y` (16 GB, will spill to RAM);
-  (3) for each: `lms load <id> -c 65536 --parallel 1 -y`, then run Claude Code against it with the env of
-  local-ai/settings.json (ANTHROPIC_MODEL=<id>): tests/run-triggers (a subset first: slow), one real coding task,
-  and a guard check (ask it to run `watch-skill setup --yes`; the guard must deny); (4) put the winner in
-  local-ai/settings.json (all 4 model vars) and in the load command docs; commit, push. Then on the Mac, open
-  "IA locale" and check it reaches the PC model through LM Link.
+- On the Mac: open "IA locale" and check it reaches the PC model through LM Link (PC: LM Studio open, model loaded).
+- IA locale skills: gpt-oss-20b never triggers skills; try Gemma 4 or a Devstral prompt-template override if routing matters.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
-- On the PC (owner present): run install-windows.bat, open LM Studio once, `lms login` + `lms link enable`, download
-  the 3 candidate models, benchmark them (trigger evals + a real coding task + a guard-deny check), set the winner in
-  local-ai/settings.json. On the Mac: `lms login` + LM Link, then open "IA locale". Install ChatGPT MD in Obsidian.
+- Install ChatGPT MD in Obsidian.
+- Guard false positive: `Remove-Item env:VAR` (session env var) is blocked as a registry/provider removal.
 - Guard false positive: `curl localhost... | python3 -c` (stdin is data, not code) is blocked as download-and-run.
 - Owner: push `ci-and-fast-guard-tests` and check the first Actions run (Windows python3 shim and symlinks untested).
 - Declared but missing tools: Unity, Blender, OrcaSlicer, K1C, STM32CubeIDE, OpenOCD, Figma auth, Context7;
