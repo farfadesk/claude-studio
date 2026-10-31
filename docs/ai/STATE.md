@@ -96,8 +96,15 @@ destructive actions, and a registry that shows what is really installed.
   higher because of ~38 Windows-only cases (Git Bash paths, PowerShell), not a different suite.
 - 2026-10-16: `tests/run-triggers` fixed for Windows (reads `claude` output as UTF-8; a process the runner kills
   exits 1 there, not -9, so that is no longer counted as an error) and got a `--timeout` option. Kept (general test infra).
+- 2026-10-31 (macOS): updated to `963c04c` (was 16 behind), `install.sh` rerun. Fixed the post-commit vault hook:
+  `_dispatch` still passed `ChatGPT_MD` to `git add`, which fails once vault-index stops writing it (no vault commit).
+  test-guard 148/148, test-git-hooks 15/15 (14 before the fix). doctor: 3 problems, all from the headless `claude`
+  session (OAuth expired: account skills and the guard probe unseen); rerun after `claude` login.
 
 ## Next
+- Owner, Mac cleanup after the IA locale abandon: `rm -rf ~/.ia-locale`; `~/.lmstudio` (models) if unwanted. The vault
+  on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
+  doesn't show the removal yet.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
 - Owner: disable the sp-global plugin in the app (its MCP is denied, its
   skills cannot work); restart the app to confirm the denied servers are gone; push when ready.
