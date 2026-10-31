@@ -102,7 +102,7 @@ destructive actions, and a registry that shows what is really installed.
   session (OAuth expired: account skills and the guard probe unseen); rerun after `claude` login.
 
 ## Next
-- Owner, Mac cleanup after the IA locale abandon: `rm -rf ~/.ia-locale`; `~/.lmstudio` (models) if unwanted. The vault
+- Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.
 - Owner, once per machine: open `~/Obsidian/Studio` in Obsidian and enable the Obsidian Git plugin (auto commit+sync).
