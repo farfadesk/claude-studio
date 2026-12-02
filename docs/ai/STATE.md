@@ -107,9 +107,9 @@ destructive actions, and a registry that shows what is really installed.
   gone, clone blocked by the auto-mode classifier), `claude` CLI not on PATH (desktop app only, plugin checks skipped).
 
 ## Next
-- Owner, PC: restore the img2threejs submodule (`git submodule add https://github.com/img2threejs/img2threejs.git
-  vendor/img2threejs`, checkout `6e60b5e`, commit) and install the Claude Code CLI, then rerun install.sh + verify-windows.bat.
-- Owner, PC: the repo came from a zip (fresh root `4be5656`, no remote): decide re-clone from GitHub vs keep and graft.
+- 2026-12-02 PC: re-cloned from GitHub (owner) into ~/claude-studio-clone with submodules and core.symlinks;
+  the zip tree was identical to bb86c48. The guard refuses moving ~/claude-studio: owner swaps the folders,
+  then runs install.sh and verify-windows.bat. Install the Claude Code CLI (plugin checks need it).
 - Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.
