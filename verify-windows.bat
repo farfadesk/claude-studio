@@ -30,8 +30,9 @@ if not exist "%S%\.git" (
 call :ok "repo in %S%"
 git -C "%S%" fetch -q 2>nul
 if errorlevel 1 (call :warn "could not reach GitHub, skipped the up-to-date check") else (
+  set "BEHIND="
   for /f %%n in ('git -C "%S%" rev-list --count HEAD..@{u} 2^>nul') do set "BEHIND=%%n"
-  if "!BEHIND!"=="0" (call :ok "repo up to date with GitHub") else (call :warn "repo is !BEHIND! commit(s) behind GitHub, run install-windows.bat again")
+  if "!BEHIND!"=="" (call :warn "no upstream branch, skipped the up-to-date check: the repo is not a clone of GitHub") else if "!BEHIND!"=="0" (call :ok "repo up to date with GitHub") else (call :warn "repo is !BEHIND! commit(s) behind GitHub, run install-windows.bat again")
 )
 if exist "%S%\vendor\img2threejs\SKILL.md" (call :ok "img2threejs submodule present") else (call :fail "img2threejs submodule missing")
 set "SYM="

@@ -101,7 +101,15 @@ destructive actions, and a registry that shows what is really installed.
   test-guard 148/148, test-git-hooks 15/15 (14 before the fix). doctor: 3 problems, all from the headless `claude`
   session (OAuth expired: account skills and the guard probe unseen); rerun after `claude` login.
 
+- 2026-12-02 (PC, after the zip import): test-guard 185/185 (39 s), test-git-hooks 15/15 (86 s), build-index 0.9 s /
+  7.7 KB, valid hook JSON, no unmapped skill. verify-windows.bat: 20 ok, 1 warn, 3 fail. Fixed its "behind" check, which
+  printed "repo is  commit(s) behind" with no upstream. Remaining fails: img2threejs submodule lost by the zip (gitlink
+  gone, clone blocked by the auto-mode classifier), `claude` CLI not on PATH (desktop app only, plugin checks skipped).
+
 ## Next
+- Owner, PC: restore the img2threejs submodule (`git submodule add https://github.com/img2threejs/img2threejs.git
+  vendor/img2threejs`, checkout `6e60b5e`, commit) and install the Claude Code CLI, then rerun install.sh + verify-windows.bat.
+- Owner, PC: the repo came from a zip (fresh root `4be5656`, no remote): decide re-clone from GitHub vs keep and graft.
 - Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.
