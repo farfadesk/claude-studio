@@ -101,18 +101,24 @@ destructive actions, and a registry that shows what is really installed.
   test-guard 148/148, test-git-hooks 15/15 (14 before the fix). doctor: 3 problems, all from the headless `claude`
   session (OAuth expired: account skills and the guard probe unseen); rerun after `claude` login.
 
-- 2026-12-02 (PC, after the zip import): test-guard 185/185 (39 s), test-git-hooks 15/15 (86 s), build-index 0.9 s /
-  7.7 KB, valid hook JSON, no unmapped skill. verify-windows.bat: 20 ok, 1 warn, 3 fail. Fixed its "behind" check, which
-  printed "repo is  commit(s) behind" with no upstream. Remaining fails: img2threejs submodule lost by the zip (gitlink
-  gone, clone blocked by the auto-mode classifier), `claude` CLI not on PATH (desktop app only, plugin checks skipped).
+- 2026-12-02 PC, zip import to full install: re-cloned from GitHub (zip tree = bb86c48), img2threejs submodule back,
+  install.sh rerun. Claude Code CLI 2.1.334 native in ~/.local/bin (added to the user PATH), the 8 plugins of
+  plugins.yaml, watch-skill CLI 1.4.3 (uv). verify-windows.bat 32 ok / 0 warn / 0 fail from a terminal using the registry
+  PATH; test-guard 185/185, test-git-hooks 15/15, index: every plugin ✓, no unmapped skill. Fixed: install.sh
+  --plugins (Python prints CRLF on Windows, so the marketplace "-" got a trailing CR and set -e killed the loop;
+  the official marketplace is now added for @claude-plugins-official ids, a fresh CLI didn't know it; failed adds or
+  installs are reported and the loop and the uv step go on; checked offline with stub claude/uv);
+  verify-windows.bat (no-upstream message, expected plugins read from plugins.yaml instead of 5 hardcoded, says
+  when claude is installed but not on PATH).
 
 ## Next
-- 2026-12-02 PC: swapped to a fresh GitHub clone (old tree in ~/claude-studio.zip-backup-20261202), install.sh rerun:
-  verify-windows.bat 23 ok / 1 fail (`claude` CLI not on PATH). Install the Claude Code CLI, then `install.sh --plugins`.
-- 2026-12-02 PC: "No python3 with PyYAML" from a real terminal was not install.sh's Python lookup: the Claude desktop app
-  redirects AppData\Roaming, so `pip install --user` run from a Claude session lands in the app's private copy only.
-  Fixed by installing PyYAML from the user's own terminal; install.sh then passed there. Install Python packages
-  from a real terminal, not from Claude's Bash tool.
+- Windows lessons (2026-12-02): the Claude desktop app redirects AppData\Roaming for its own tools, so pip --user, uv
+  or npm installs meant for the system must run in a real terminal; `install.ps1 stable` downloads a second binary when
+  stable != latest (use the default); the native installer doesn't put ~/.local/bin on PATH.
+- PC notes: text-to-cad 0.11.22 declares no MCP server (skills only) and skipped its npm packages (package.json
+  overrides); universal-modder's fal MCP stays denied; ponytail userConfig at defaults (local ledger, no webhook).
+  A 0-byte ~/.local/share/claude/versions/2.1.331 is left from a stalled install (harmless on channel latest; the guard
+  refuses deleting it). Terminals opened from the Claude app see the new PATH after an app restart.
 - Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.

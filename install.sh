@@ -202,13 +202,23 @@ mkdir -p "$CLAUDE_DIR/skills" "$CLAUDE_DIR/agents"
 if [ "$MODE" = "--plugins" ]; then
   # Claude Code plugins listed in registry/plugins.yaml (user scope). Run it yourself: it installs third-party code.
   PYTHON="$(find_python)" || { echo "No python3 with PyYAML found." >&2; exit 1; }
-  "$PYTHON" - "$STUDIO/registry/plugins.yaml" <<'PY' | while read -r id marketplace; do
+  # tr: Python on Windows ends lines with \r\n, which would turn "-" into "-\r".
+  "$PYTHON" - "$STUDIO/registry/plugins.yaml" <<'PY' | tr -d '\r' | while read -r id marketplace; do
 import sys, yaml
 for p in yaml.safe_load(open(sys.argv[1]))["plugins"]:
     print(p["id"], p.get("marketplace", "-"))
 PY
-    [ "$marketplace" != "-" ] && claude plugin marketplace add "$marketplace"
-    claude plugin install "$id" --scope user && echo "  plugin  $id"
+    # A fresh Claude Code install doesn't always know the official marketplace (seen on Windows, 2026-12-02).
+    if [ "$marketplace" = "-" ] && [ "${id#*@}" = "claude-plugins-official" ]; then
+      marketplace="anthropics/claude-plugins-official"
+    fi
+    # A failed marketplace add (e.g. already added) must not stop the loop under set -e;
+    # the install below fails loudly if the marketplace is really missing.
+    if [ "$marketplace" != "-" ]; then
+      claude plugin marketplace add "$marketplace" || echo "  warn    marketplace $marketplace not added"
+    fi
+    # Report a failed install and go on: a failure on the last plugin would otherwise end the script (pipefail).
+    if claude plugin install "$id" --scope user; then echo "  plugin  $id"; else echo "  FAIL    plugin $id"; fi
   done
   # watch-skill's MCP server is a separate CLI; text-to-cad needs uvx. Never run `watch-skill setup`.
   if command -v uv >/dev/null 2>&1; then

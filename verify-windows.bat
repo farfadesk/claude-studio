@@ -74,13 +74,18 @@ echo.
 echo == Claude Code and plugins
 where claude >nul 2>&1
 if errorlevel 1 (
-  call :fail "claude not found: install Claude Code, then run install-windows.bat again"
+  if exist "%USERPROFILE%\.local\bin\claude.exe" (
+    call :fail "claude is installed in %USERPROFILE%\.local\bin but that folder is not on PATH: add it to the user PATH, then open a new terminal"
+  ) else (
+    call :fail "claude not found: install Claude Code, then run install-windows.bat again"
+  )
   goto :summary
 )
 call :ok "claude found"
 set "LIST=%TEMP%\studio-plugins.txt"
 call claude plugin list > "%LIST%" 2>&1
-for %%p in (superpowers@claude-plugins-official ponytail@ponytail humanizer@humanizer diagram-design@diagram-design impeccable@impeccable) do (
+rem The expected plugins are the "  - id:" lines of registry\plugins.yaml.
+for /f "tokens=3" %%p in ('findstr /r /c:"^  - id: " "%S%\registry\plugins.yaml"') do (
   findstr /i /c:"%%p" "%LIST%" >nul
   if errorlevel 1 (call :fail "plugin %%p not installed") else (call :ok "plugin %%p installed")
 )
