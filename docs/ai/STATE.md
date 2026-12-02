@@ -107,9 +107,10 @@ destructive actions, and a registry that shows what is really installed.
   gone, clone blocked by the auto-mode classifier), `claude` CLI not on PATH (desktop app only, plugin checks skipped).
 
 ## Next
-- 2026-12-02 PC: re-cloned from GitHub (owner) into ~/claude-studio-clone with submodules and core.symlinks;
-  the zip tree was identical to bb86c48. The guard refuses moving ~/claude-studio: owner swaps the folders,
-  then runs install.sh and verify-windows.bat. Install the Claude Code CLI (plugin checks need it).
+- 2026-12-02 PC: swapped to a fresh GitHub clone (old tree in ~/claude-studio.zip-backup-20261202), install.sh rerun:
+  verify-windows.bat 23 ok / 1 fail (`claude` CLI not on PATH). Install the Claude Code CLI, then `install.sh --plugins`.
+- install.sh run from PowerShell (`bash -lc`) finds the WindowsApps python3 stub, not ~/bin/python3: "No python3 with
+  PyYAML". find_python only tries python3; configure_hook calls `env python3` directly.
 - Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.
