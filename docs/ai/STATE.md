@@ -109,8 +109,10 @@ destructive actions, and a registry that shows what is really installed.
 ## Next
 - 2026-12-02 PC: swapped to a fresh GitHub clone (old tree in ~/claude-studio.zip-backup-20261202), install.sh rerun:
   verify-windows.bat 23 ok / 1 fail (`claude` CLI not on PATH). Install the Claude Code CLI, then `install.sh --plugins`.
-- install.sh run from PowerShell (`bash -lc`) finds the WindowsApps python3 stub, not ~/bin/python3: "No python3 with
-  PyYAML". find_python only tries python3; configure_hook calls `env python3` directly.
+- 2026-12-02 PC: "No python3 with PyYAML" from a real terminal was not install.sh's Python lookup: the Claude desktop app
+  redirects AppData\Roaming, so `pip install --user` run from a Claude session lands in the app's private copy only.
+  Fixed by installing PyYAML from the user's own terminal; install.sh then passed there. Install Python packages
+  from a real terminal, not from Claude's Bash tool.
 - Owner, Mac cleanup after the IA locale abandon: `~/.ia-locale` removed 2026-10-31; `~/.lmstudio` (models) if unwanted. The vault
   on this Mac still tracks `ChatGPT_MD/agents/Consignes studio.md` and has the chatgpt-md plugin staged; its remote
   doesn't show the removal yet.
